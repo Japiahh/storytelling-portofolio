@@ -12,13 +12,13 @@ const CHAPTERS = {
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=52",
+    src: "chapters/ch2-train/index.html?v=53",
     accent: "#8db2ff",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=72",
+    src: "chapters/ch3-wakeup/index.html?v=73",
     accent: "#6fb6ff",
   },
   4: {

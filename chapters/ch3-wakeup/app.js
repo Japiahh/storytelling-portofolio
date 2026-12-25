@@ -52,22 +52,22 @@ const ALL_ROOM2_KEYS = [
 ];
 
 const DEFAULT_ROOM2_LAYOUT = {
-  desk:   { x: 0,    y: 196, scale: 1.00, rot: 0, flip: false, visible: true, z: 30 },
-  chair:  { x: 192,  y: 412, scale: 1.00, rot: 0, flip: false, visible: true, z: 35 },
-  rack:   { x: 332,  y: 356, scale: 1.00, rot: 0, flip: false, visible: true, z: 20 },
-  tv:     { x: 310,  y: 176, scale: 1.00, rot: 0, flip: false, visible: true, z: 10 },
-  sofa:   { x: 564,  y: 520, scale: 1.00, rot: 0, flip: false, visible: true, z: 45 },
-  sofa2:  { x: 924,  y: 558, scale: 0.96, rot: 0, flip: false, visible: true, z: 60 },
-  table:  { x: 764,  y: 590, scale: 1.00, rot: 0, flip: false, visible: true, z: 50 },
-  char:   { footX: 995, footY: 540, scale: 1.00, rot: 0, flip: false, visible: true, z: 25 },
-  poster: { x: 202,  y: 106, scale: 0.88, rot: 0, flip: false, visible: true, z: 11 },
-  neon:   { x: 48,   y: 118, scale: 0.84, rot: 0, flip: false, visible: true, z: 12 },
-  shelf:  { x: 106,  y: 72,  scale: 0.86, rot: 0, flip: false, visible: true, z: 13 },
-  vinyl:  { x: 472,  y: 388, scale: 0.90, rot: 0, flip: false, visible: true, z: 22 },
-  guitar: { x: 1226, y: 422, scale: 0.92, rot: 0, flip: false, visible: true, z: 24 },
-  cat:    { x: 606,  y: 562, scale: 0.68, rot: 0, flip: false, visible: true, z: 48 },
-  books:  { x: 494,  y: 606, scale: 0.78, rot: 0, flip: false, visible: true, z: 40 },
-  snacks: { x: 856,  y: 610, scale: 0.72, rot: 0, flip: false, visible: true, z: 54 },
+  desk:   { x: -152, y: 136, scale: 1.24, rot: 0,   flip: false, visible: true,  z: 30 },
+  chair:  { x: 32,   y: 391, scale: 1.44, rot: 0,   flip: false, visible: true,  z: 35 },
+  rack:   { x: 230,  y: 334, scale: 1.30, rot: 0,   flip: false, visible: true,  z: 24 },
+  tv:     { x: 320,  y: 192, scale: 1.00, rot: 0,   flip: false, visible: true,  z: 10 },
+  sofa:   { x: 745,  y: 392, scale: 1.64, rot: -6,  flip: true,  visible: true,  z: 45 },
+  sofa2:  { x: 920,  y: 550, scale: 1.84, rot: -2,  flip: false, visible: true,  z: 60 },
+  table:  { x: 615,  y: 548, scale: 1.62, rot: -6,  flip: true,  visible: true,  z: 52 },
+  char:   { footX: 1001, footY: 547, scale: 1.04, rot: 0, flip: false, visible: true, z: 25 },
+  poster: { x: 197,  y: 191, scale: 0.88, rot: 0,   flip: false, visible: true,  z: 11 },
+  neon:   { x: 530,  y: 28,  scale: 0.84, rot: -10, flip: true,  visible: false, z: 12 },
+  shelf:  { x: 359,  y: 165, scale: 0.82, rot: 32,  flip: false, visible: false, z: 5  },
+  vinyl:  { x: 357,  y: 400, scale: 0.90, rot: 2,   flip: true,  visible: true,  z: 20 },
+  guitar: { x: 1223, y: 343, scale: 1.16, rot: 0,   flip: false, visible: true,  z: 24 },
+  cat:    { x: 610,  y: 568, scale: 0.68, rot: 0,   flip: false, visible: true,  z: 48 },
+  books:  { x: 642,  y: 564, scale: 0.78, rot: 0,   flip: false, visible: true,  z: 52 },
+  snacks: { x: 693,  y: 552, scale: 0.80, rot: 4,   flip: false, visible: true,  z: 54 },
 };
 
 function loadRoom2Layout() {
