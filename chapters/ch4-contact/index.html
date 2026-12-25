@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 04 // Contact — Citra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <main class="ch4-stage" id="ch4Stage">
+    <!-- Fullscreen 60fps 2.5D Live2D Memorial-Lobby Canvas -->
+    <canvas id="ch4Canvas" aria-label="Chapter 4 Daytime Cafe Live2D Scene"></canvas>
+
+    <!-- Soft warm daytime arrival fade-in veil -->
+    <div class="daylight-veil" id="daylightVeil" aria-hidden="true"></div>
+
+    <!-- Top-Right Memorial Lobby Controls -->
+    <header class="l2d-top-bar">
+      <button class="l2d-pill-btn" id="focusBtn" type="button" title="Hide or show interface (H)">
+        <span class="pill-dot"></span>
+        <span id="focusLabel">FOCUS L2D</span>
+      </button>
+      <button class="l2d-pill-btn is-active" id="soundBtn" type="button">SOUND: ON</button>
+    </header>
+
+    <!-- LEFT 1/3 UNIFIED COLUMN: 50% Pure Auto-Scrolling Contact Feed + 50% Citra Chat Queue (Zero Empty Gap!) -->
+    <div class="left-hud-column" id="leftHudColumn">
+      <section class="notif-carousel-wrap" id="notifCarouselWrap" aria-label="Contact Social Notifications">
+        <div class="notif-viewport" id="notifViewport">
+          <div class="notif-train-track" id="notifTrainTrack"></div>
+        </div>
+      </section>
+
+      <aside class="citra-chat-stack" id="citraChatStack" aria-live="polite" aria-label="Citra Conversation">
+        <div class="chat-feed" id="chatFeed"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../../shared/gen_bgm.js?v=3"></script>
+  <script src="ch4.js?v=12"></script>
+</body>
+</html>

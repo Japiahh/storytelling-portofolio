@@ -1,0 +1,215 @@
+// Master Multi-Chapter Portfolio Router
+// Supports dual-iframe seamless underlay streaming so Chapter 1 -> Chapter 2
+// transitions with ZERO flash, ZERO reload gap, and ZERO audio interruption!
+
+const CHAPTERS = {
+  1: {
+    id: 1,
+    shortLabel: "CH.01 // CTRA",
+    src: "chapters/ch1-detective/index.html?v=19",
+    accent: "#e8b46c",
+  },
+  2: {
+    id: 2,
+    shortLabel: "CH.02 // THE TRAIN",
+    src: "chapters/ch2-train/index.html?v=52",
+    accent: "#8db2ff",
+  },
+  3: {
+    id: 3,
+    shortLabel: "CH.03 // WAKE UP",
+    src: "chapters/ch3-wakeup/index.html?v=72",
+    accent: "#6fb6ff",
+  },
+  4: {
+    id: 4,
+    shortLabel: "CH.04 // CONTACT",
+    src: "chapters/ch4-contact/index.html?v=13",
+    accent: "#38a2ff",
+  },
+};
+
+let activeFrame = document.getElementById("frameA");
+let underlayFrame = document.getElementById("frameB");
+let stagedUnderlayCh = null;
+
+const routerVeil = document.getElementById("routerVeil");
+const chapterDock = document.getElementById("chapterDock");
+const dockToggle = document.getElementById("dockToggle");
+const dockMenu = document.getElementById("dockMenu");
+const dockActiveLabel = document.getElementById("dockActiveLabel");
+const dockDot = chapterDock.querySelector(".dock-dot");
+const dockItems = Array.from(document.querySelectorAll(".dock-item"));
+
+let activeChapterId = 1;
+let isSwitching = false;
+
+function getRequestedChapterFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = Number(params.get("ch"));
+  if (CHAPTERS[raw]) return raw;
+  return 1;
+}
+
+function updateDockUI(chId) {
+  const meta = CHAPTERS[chId] || CHAPTERS[1];
+  dockActiveLabel.textContent = meta.shortLabel;
+  if (dockDot) {
+    dockDot.style.background = meta.accent;
+    dockDot.style.boxShadow = `0 0 8px ${meta.accent}`;
+  }
+  dockItems.forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.ch) === chId);
+  });
+}
+
+function syncUrl(chId) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("ch", String(chId));
+    window.history.replaceState({}, "", url.toString());
+  } catch (_) {}
+}
+
+function clearUnderlay() {
+  stagedUnderlayCh = null;
+  if (!underlayFrame) return;
+  underlayFrame.hidden = true;
+  underlayFrame.className = "chapter-frame is-underlay";
+  if (underlayFrame.src && underlayFrame.src !== "about:blank") {
+    underlayFrame.src = "about:blank";
+  }
+}
+
+// Preload target chapter directly in the live underlay iframe behind the active chapter!
+function stageUnderlayChapter(chId) {
+  const target = CHAPTERS[chId];
+  if (!target || !underlayFrame) return;
+  if (stagedUnderlayCh === chId) return;
+  stagedUnderlayCh = chId;
+  underlayFrame.className = "chapter-frame is-underlay";
+  underlayFrame.hidden = false;
+  const sep = target.src.includes("?") ? "&" : "?";
+  underlayFrame.src = `${target.src}${sep}standby=1`;
+}
+
+// Promote the already-rendered live underlay iframe straight to active with ZERO reload & ZERO audio cut!
+function promoteUnderlayChapter(chId) {
+  if (stagedUnderlayCh !== chId || !underlayFrame || underlayFrame.hidden) {
+    navigateToChapter(chId, { instant: true, force: true });
+    return;
+  }
+
+  const oldActive = activeFrame;
+  activeFrame = underlayFrame;
+  underlayFrame = oldActive;
+  stagedUnderlayCh = null;
+
+  activeFrame.className = "chapter-frame is-active";
+  activeFrame.hidden = false;
+  underlayFrame.className = "chapter-frame is-underlay";
+  underlayFrame.hidden = true;
+
+  activeChapterId = chId;
+  updateDockUI(chId);
+  syncUrl(chId);
+
+  try {
+    const activateType = chId === 3 ? "CH3_ACTIVATE" : "CH2_ACTIVATE";
+    activeFrame.contentWindow.postMessage({ type: activateType }, "*");
+    activeFrame.contentWindow.focus();
+  } catch (_) {}
+
+  // Cleanly unload the previous chapter right after promotion (already 100% transparent!)
+  setTimeout(() => {
+    if (underlayFrame && stagedUnderlayCh === null) {
+      underlayFrame.src = "about:blank";
+    }
+  }, 120);
+}
+
+function navigateToChapter(chId, opts = {}) {
+  const target = CHAPTERS[chId];
+  if (!target) return;
+  if (isSwitching && !opts.force) return;
+
+  const instant = Boolean(opts.instant);
+  isSwitching = true;
+  activeChapterId = chId;
+  updateDockUI(chId);
+  syncUrl(chId);
+  clearUnderlay();
+
+  const loadSrc = () => {
+    activeFrame.className = "chapter-frame is-active";
+    activeFrame.hidden = false;
+    activeFrame.onload = () => {
+      try { activeFrame.contentWindow.focus(); } catch (_) {}
+      setTimeout(() => {
+        routerVeil.classList.remove("active");
+        isSwitching = false;
+      }, instant ? 40 : 220);
+    };
+    activeFrame.src = target.src;
+  };
+
+  if (instant) {
+    loadSrc();
+  } else {
+    routerVeil.classList.add("active");
+    setTimeout(loadSrc, 340);
+  }
+}
+
+function setDockOpen(open) {
+  chapterDock.classList.toggle("open", open);
+  dockToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  dockMenu.hidden = !open;
+}
+
+dockToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setDockOpen(dockMenu.hidden);
+});
+
+dockItems.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ch = Number(btn.dataset.ch);
+    setDockOpen(false);
+    if (ch !== activeChapterId) {
+      navigateToChapter(ch);
+    }
+  });
+});
+
+window.addEventListener("click", (e) => {
+  if (!chapterDock.contains(e.target)) {
+    setDockOpen(false);
+  }
+});
+
+// Listen for seamless cross-chapter handoff & underlay streaming events
+window.addEventListener("message", (e) => {
+  if (!e.data || typeof e.data !== "object") return;
+  const msg = e.data;
+  if (msg.type === "PORTFOLIO_NAV" && CHAPTERS[msg.chapter]) {
+    navigateToChapter(msg.chapter, { instant: Boolean(msg.instant) });
+  } else if (msg.type === "PORTFOLIO_STAGE_UNDERLAY" && CHAPTERS[msg.chapter]) {
+    stageUnderlayChapter(msg.chapter);
+  } else if (msg.type === "PORTFOLIO_CLEAR_UNDERLAY") {
+    clearUnderlay();
+  } else if (msg.type === "PORTFOLIO_UNDERLAY_AUDIO" && underlayFrame && !underlayFrame.hidden) {
+    try {
+      const volType = stagedUnderlayCh === 3 ? "CH3_SET_STANDBY_VOLUME" : "CH2_SET_STANDBY_VOLUME";
+      underlayFrame.contentWindow.postMessage(
+        { type: volType, level: Number(msg.level) || 0, soundOn: msg.soundOn !== false },
+        "*"
+      );
+    } catch (_) {}
+  } else if (msg.type === "PORTFOLIO_PROMOTE_UNDERLAY" && CHAPTERS[msg.chapter]) {
+    promoteUnderlayChapter(msg.chapter);
+  }
+});
+
+// Boot directly into requested chapter (default: Chapter 1 — Agent CTRA)
+navigateToChapter(getRequestedChapterFromURL(), { instant: true, force: true });

@@ -1,0 +1,1730 @@
+:root {
+  --bg-night: #060814;
+  --ink-light: #e2e8ff;
+  --accent-blue: #6fb6ff;
+  --accent-pink: #d47bff;
+  --panel-bg: rgba(8, 11, 24, 0.86);
+  --panel-border: rgba(111, 182, 255, 0.42);
+
+  /* Minimal Pixel Comms Palette */
+  --char-bg: #080c17;
+  --char-border: #6fb6ff;
+  --char-text: #dcecff;
+
+  --target-bg: #1b090f;
+  --target-border: #ff4764;
+  --target-text: #ffe0e6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  background-color: var(--bg-night);
+  color: var(--ink-light);
+  font-family: "Press Start 2P", monospace;
+  overflow: hidden;
+  user-select: none;
+}
+
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-night);
+}
+
+#sceneCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Standby underlay state while Chapter 2 lighter-to-Ch3 reveal fades in smoothly */
+.hud-top,
+.scroll-prompt,
+.progress-rail {
+  transition: opacity 0.85s ease;
+}
+
+body.is-standby .hud-top,
+body.is-standby .scroll-prompt,
+body.is-standby .progress-rail {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Top HUD */
+.hud-top {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-badge,
+.hud-controls {
+  pointer-events: auto;
+}
+
+.hud-dev-badge {
+  border-color: var(--target-border);
+  color: var(--target-text);
+  background: rgba(27, 9, 15, 0.88);
+}
+
+.dev-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--target-border);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel-bg);
+  border: 2px solid var(--panel-border);
+  box-shadow: 4px 4px 0 rgba(3, 5, 14, 0.92);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-blue);
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pixel-btn {
+  appearance: none;
+  background: var(--panel-bg);
+  color: var(--ink-light);
+  border: 2px solid var(--panel-border);
+  box-shadow: 4px 4px 0 rgba(3, 5, 14, 0.92);
+  padding: 10px 12px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.pixel-btn:hover {
+  border-color: var(--accent-blue);
+  color: #ffffff;
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(3, 5, 14, 0.92);
+}
+
+.pixel-btn-primary {
+  border-color: var(--accent-pink);
+  color: #fff;
+}
+
+/* ========================================================
+   MINIMAL PIXELATED COMMS UI (Black-Blue Char / Red Target)
+   ======================================================== */
+.px-comms-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.px-dot-red {
+  width: 8px;
+  height: 8px;
+  background: var(--target-border);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Frame 0: Minimal static pixel incoming alert */
+.px-call-alert {
+  position: absolute;
+  top: 16vh;
+  right: 10%;
+  padding: 18px 26px;
+  background: rgba(27, 9, 15, 0.62);
+  border: 2px solid rgba(255, 71, 100, 0.82);
+  box-shadow: 5px 5px 0 rgba(3, 5, 14, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s steps(4), visibility 0.2s steps(4);
+}
+
+.px-call-alert.visible {
+  opacity: 0.82;
+  visibility: visible;
+  animation: holoBlinkAlert 4.2s steps(2, end) infinite;
+}
+
+.px-call-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--target-border);
+}
+
+.px-call-msg {
+  font-family: "VT323", monospace;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--target-text);
+}
+
+/* Frames 1..7: Larger, fuller translucent pixel chatbox filling the right open area */
+.px-chat-box {
+  position: absolute;
+  top: 9vh;
+  right: 4%;
+  width: min(640px, 50vw);
+  min-height: 76vh;
+  background: rgba(7, 10, 20, 0.56);
+  border: 2px solid rgba(111, 182, 255, 0.44);
+  box-shadow:
+    6px 6px 0 rgba(3, 5, 14, 0.65),
+    0 0 18px rgba(111, 182, 255, 0.14);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transition:
+    opacity 0.2s steps(4),
+    left 0.28s ease,
+    right 0.28s ease,
+    top 0.28s ease,
+    width 0.28s ease,
+    min-height 0.28s ease,
+    visibility 0.2s steps(4);
+}
+
+/* Subtle holographic pixel scanlines across chatbox */
+.px-chat-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(111, 182, 255, 0.045) 3px,
+    rgba(111, 182, 255, 0.045) 4px
+  );
+}
+
+.px-chat-box.visible {
+  opacity: 0.78;
+  visibility: visible;
+  pointer-events: auto;
+  animation: holoBlinkBox 5.4s steps(2, end) infinite;
+}
+
+/* Frame 8 (char at 65%..93%): fill left empty space right up to character without overlapping */
+.px-chat-box.dock-f8 {
+  right: auto;
+  left: 2.5%;
+  top: 8.5vh;
+  width: 61vw;
+  min-height: 82vh;
+  padding: 20px 26px;
+  gap: 15px;
+}
+
+/* Frame 9 (char at 71%..97%): expand into newly freed empty space without overlapping */
+.px-chat-box.dock-f9 {
+  right: auto;
+  left: 2.5%;
+  top: 8.5vh;
+  width: 67vw;
+  min-height: 82vh;
+  padding: 20px 26px;
+  gap: 15px;
+}
+
+/* Frame 10 (char at 84%..100%): expand across empty room right up to exiting character */
+.px-chat-box.dock-f10 {
+  right: auto;
+  left: 2.5%;
+  top: 8.5vh;
+  width: 79vw;
+  min-height: 82vh;
+  padding: 22px 28px;
+  gap: 16px;
+}
+
+.px-chat-box.dock-f8 .px-chat-messages,
+.px-chat-box.dock-f9 .px-chat-messages,
+.px-chat-box.dock-f10 .px-chat-messages {
+  max-height: 73vh;
+  gap: 13px;
+}
+
+.px-chat-box.dock-f8 .px-msg,
+.px-chat-box.dock-f9 .px-msg,
+.px-chat-box.dock-f10 .px-msg {
+  font-size: 26px;
+  padding: 11px 16px;
+}
+
+.px-chat-box.dock-f8 .px-msg.system,
+.px-chat-box.dock-f9 .px-msg.system,
+.px-chat-box.dock-f10 .px-msg.system {
+  font-size: 9px;
+  padding: 5px 11px;
+}
+
+.px-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(111, 182, 255, 0.28);
+}
+
+.px-chat-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--target-text);
+}
+
+.px-chat-status {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--char-border);
+}
+
+.px-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.px-chat-messages::-webkit-scrollbar {
+  display: none;
+}
+
+.px-msg.typing-bubble {
+  letter-spacing: 0.22em;
+  min-width: 68px;
+  text-align: center;
+  opacity: 0.92;
+}
+
+.px-chat-status.typing-rara {
+  color: var(--target-border);
+}
+
+.px-chat-status.typing-char {
+  color: var(--char-border);
+}
+
+.px-chat-status.typing-lulu {
+  color: #ffd65c;
+}
+
+/* ========================================================
+   ROOM 2 IDLE GROUP CHAT (RARA + LULU) & DOOMSCROLL FEED
+   Floats cleanly in the open night-sky panoramic window
+   ======================================================== */
+.px-room2-box {
+  right: auto;
+  left: 38.5%;
+  top: 13vh;
+  width: min(470px, 34vw);
+  min-height: 0;
+  height: 33vh;
+  padding: 10px 14px;
+  gap: 8px;
+  background: rgba(10, 14, 46, 0.50);
+  border: 2px solid rgba(138, 162, 255, 0.42);
+  pointer-events: none;
+  transition: left 0.45s ease, top 0.45s ease, width 0.45s ease, height 0.45s ease, opacity 0.25s steps(4);
+}
+
+/* Portrait smartphone proportion (~9:16) docked closer to the balcony character when doomscrolling */
+.px-room2-box.mode-ig {
+  left: 55.5%;
+  top: 17vh;
+  width: clamp(174px, 21.5vh, 212px);
+  height: clamp(286px, 37.5vh, 368px);
+  padding: 7px 8px;
+  gap: 5px;
+  background: rgba(248, 249, 255, 0.90);
+  border-color: rgba(208, 214, 236, 0.94);
+  box-shadow:
+    5px 5px 0 rgba(8, 11, 32, 0.55),
+    0 0 18px rgba(215, 224, 255, 0.24);
+}
+
+.px-room2-box.mode-ig::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(24, 30, 72, 0.03) 3px,
+    rgba(24, 30, 72, 0.03) 4px
+  );
+}
+
+.px-room2-box.mode-ig .px-chat-header {
+  border-bottom-color: rgba(188, 196, 224, 0.72);
+  padding-bottom: 5px;
+}
+
+.px-room2-box.mode-ig .px-chat-title {
+  color: #16192c;
+  font-size: 6.5px;
+  letter-spacing: 0.04em;
+  gap: 5px;
+}
+
+.px-room2-box.mode-ig .px-chat-status {
+  color: #e1306c;
+  font-size: 6.5px;
+}
+
+.px-room2-box.mode-ig .r2-dev-mini {
+  background: rgba(235, 238, 250, 0.95);
+  color: #1a203c;
+  border-color: rgba(140, 152, 196, 0.75);
+  padding: 2px 4px;
+  font-size: 6px;
+}
+
+.px-room2-box.mode-ig .r2-ig-stories {
+  gap: 6px;
+  padding-bottom: 5px;
+  overflow: hidden;
+}
+
+.px-room2-box.mode-ig .r2-ig-ring {
+  width: 18px;
+  height: 18px;
+  padding: 1.5px;
+}
+
+.px-room2-box.mode-ig .r2-ig-story-name {
+  font-size: 4.8px;
+}
+
+.px-room2-box.mode-ig .r2-feed-track {
+  gap: 7px;
+}
+
+.px-room2-box.mode-ig .r2-post {
+  padding: 5px 6px;
+  gap: 4px;
+}
+
+.px-room2-box.mode-ig .r2-post-avatar {
+  width: 12px;
+  height: 12px;
+}
+
+.px-room2-box.mode-ig .r2-post-handle {
+  font-size: 6px;
+}
+
+.px-room2-box.mode-ig .r2-post-loc {
+  font-size: 11.5px;
+}
+
+.px-room2-box.mode-ig .r2-post-more {
+  font-size: 6px;
+}
+
+.px-room2-box.mode-ig .r2-post-media {
+  height: 70px;
+}
+
+.px-room2-box.mode-ig .r2-ig-actions {
+  font-size: 8px;
+}
+
+.px-room2-box.mode-ig .r2-ig-actions-left {
+  gap: 8px;
+}
+
+.px-room2-box.mode-ig .r2-ig-likes {
+  font-size: 5.5px;
+}
+
+.px-room2-box.mode-ig .r2-post-body {
+  font-size: 14px;
+  line-height: 1.08;
+}
+
+.px-room2-box.mode-ig .r2-post-body strong {
+  font-size: 5.5px;
+  margin-right: 4px;
+}
+
+.px-room2-box.mode-ig .r2-ig-nav {
+  padding-top: 4px;
+  font-size: 7.5px;
+}
+
+.px-room2-box.visible {
+  opacity: 0.74;
+  pointer-events: none;
+}
+
+.px-room2-box.mode-ig.visible {
+  opacity: 0.86;
+}
+
+.px-room2-box .px-chat-header {
+  padding-bottom: 7px;
+}
+
+.px-room2-box .px-chat-title {
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.px-room2-box .px-chat-status {
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.px-room2-box .px-chat-messages {
+  max-height: none;
+  flex: 1;
+  gap: 7px;
+}
+
+.px-room2-box .px-msg {
+  max-width: 90%;
+  padding: 6px 10px;
+  font-size: 19px;
+  line-height: 1.12;
+}
+
+.px-msg.lulu {
+  align-self: flex-start;
+  background: rgba(36, 28, 8, 0.72);
+  border: 2px solid rgba(255, 214, 92, 0.88);
+  border-left-width: 5px;
+  color: #fff3c4;
+}
+
+.px-msg-sender {
+  display: block;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  opacity: 0.92;
+}
+
+.px-msg.incoming .px-msg-sender {
+  color: var(--target-border);
+}
+
+.px-msg.lulu .px-msg-sender {
+  color: #ffd65c;
+}
+
+.px-dot-r2 {
+  width: 8px;
+  height: 8px;
+  background: #ffd65c;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.px-dot-r2.disconnected {
+  background: #6c74a8;
+}
+
+.px-dot-r2.feed-live {
+  background: #e1306c;
+}
+
+.r2-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.r2-dev-mini {
+  pointer-events: auto;
+  appearance: none;
+  background: rgba(14, 18, 48, 0.88);
+  color: var(--char-text);
+  border: 1px solid rgba(111, 182, 255, 0.55);
+  padding: 3px 6px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.r2-dev-mini:hover {
+  border-color: var(--target-border);
+  color: #ffffff;
+}
+
+/* Instagram-style Pixel Doomscrolling Feed */
+.r2-doomscroll {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.r2-ig-stories {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(188, 196, 224, 0.68);
+  flex-shrink: 0;
+}
+
+.r2-ig-story {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.r2-ig-ring {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 2px solid #e1306c;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r2-ig-ring.seen {
+  border-color: #c2c9de;
+}
+
+.r2-ig-ring-inner {
+  width: 100%;
+  height: 100%;
+}
+
+.r2-ig-story-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: 5.5px;
+  color: #2c3252;
+}
+
+.r2-ig-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.r2-feed-track {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  will-change: transform;
+}
+
+.r2-post {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #d5dcee;
+  box-shadow: 2px 2px 0 rgba(20, 26, 60, 0.14);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r2-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.r2-post-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.r2-post-avatar {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid #e1306c;
+}
+
+.r2-post-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.r2-post-handle {
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  color: #16192c;
+  letter-spacing: 0.03em;
+}
+
+.r2-post-loc {
+  font-family: "VT323", monospace;
+  font-size: 13px;
+  line-height: 1;
+  color: #636b8e;
+}
+
+.r2-post-more {
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  color: #5b6386;
+  letter-spacing: 0.1em;
+}
+
+.r2-post-media {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  background: #12175c;
+  border: 1px solid #cdd5ea;
+  overflow: hidden;
+}
+
+.r2-post-media canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.r2-ig-heart-pop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 20px;
+  color: #ff2d55;
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.18s steps(3), transform 0.18s steps(3);
+  pointer-events: none;
+}
+
+.r2-ig-heart-pop.show {
+  opacity: 0.96;
+  transform: scale(1.1);
+}
+
+.r2-ig-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  color: #242a46;
+}
+
+.r2-ig-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.r2-like.liked {
+  color: #ff2d55;
+}
+
+.r2-ig-likes {
+  font-family: "Press Start 2P", monospace;
+  font-size: 6.5px;
+  color: #16192c;
+}
+
+.r2-post-body {
+  font-family: "VT323", monospace;
+  font-size: 17px;
+  line-height: 1.1;
+  color: #1f243d;
+}
+
+.r2-post-body strong {
+  font-family: "Press Start 2P", monospace;
+  font-size: 6.5px;
+  color: #16192c;
+  margin-right: 6px;
+}
+
+.r2-post-tags {
+  color: #3858c8;
+}
+
+.r2-ig-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-top: 5px;
+  border-top: 1px solid rgba(188, 196, 224, 0.72);
+  font-family: "Press Start 2P", monospace;
+  font-size: 8px;
+  color: #7c84a8;
+  flex-shrink: 0;
+}
+
+.r2-ig-nav .ig-nav-icon.active {
+  color: #16192c;
+}
+
+/* Crisp Pixel Message Rows (translucent faded opacity) */
+.px-msg {
+  max-width: 88%;
+  padding: 10px 15px;
+  font-family: "VT323", monospace;
+  font-size: 24px;
+  line-height: 1.18;
+  letter-spacing: 0.02em;
+  box-shadow: 3px 3px 0 rgba(3, 5, 14, 0.68);
+}
+
+/* Target side: Red (left-aligned) */
+.px-msg.incoming {
+  align-self: flex-start;
+  background: rgba(27, 9, 15, 0.68);
+  border: 2px solid rgba(255, 71, 100, 0.85);
+  border-left-width: 5px;
+  color: var(--target-text);
+}
+
+/* Character side: Black-Blue (right-aligned) */
+.px-msg.outgoing {
+  align-self: flex-end;
+  background: rgba(8, 12, 23, 0.7);
+  border: 2px solid rgba(111, 182, 255, 0.85);
+  border-right-width: 5px;
+  color: var(--char-text);
+}
+
+/* Minimal system tag */
+.px-msg.system {
+  align-self: center;
+  max-width: 100%;
+  padding: 4px 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  background: rgba(12, 16, 30, 0.65);
+  border: 2px solid rgba(111, 182, 255, 0.25);
+  color: rgba(175, 205, 255, 0.82);
+  box-shadow: none;
+}
+
+/* Scroll prompt (minimal, static) */
+.scroll-prompt {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--panel-bg);
+  border: 2px solid var(--panel-border);
+  box-shadow: 4px 4px 0 rgba(3, 5, 14, 0.92);
+  z-index: 16;
+  transition: opacity 0.25s steps(4);
+}
+
+.scroll-prompt.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.prompt-text {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ink-light);
+}
+
+.prompt-arrow {
+  font-size: 10px;
+  color: var(--accent-blue);
+}
+
+/* Ending caption */
+.ending-caption {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  background: var(--panel-bg);
+  border: 2px solid rgba(111, 182, 255, 0.45);
+  box-shadow: 4px 4px 0 rgba(3, 5, 14, 0.95);
+  z-index: 16;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s steps(4);
+}
+
+.ending-caption.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ending-caption p {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-light);
+}
+
+.ending-caption .pixel-btn-primary {
+  border-color: var(--accent-blue);
+  color: var(--char-text);
+  animation: scrollHintPulse 1.8s steps(2, end) infinite;
+}
+
+@keyframes scrollHintPulse {
+  0%, 100% { border-color: var(--accent-blue); color: #ffffff; }
+  50% { border-color: rgba(111, 182, 255, 0.45); color: var(--char-text); }
+}
+
+/* Post-Transition Room 2 Interactable Showcase Callouts (auto-hides when LULU joins chat) */
+.r2-showcase-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 23;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.r2-showcase-layer.visible {
+  opacity: 1;
+}
+
+.r2-scan-banner {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(7, 10, 28, 0.88);
+  border: 2px solid rgba(111, 182, 255, 0.72);
+  box-shadow: 4px 4px 0 rgba(3, 5, 16, 0.88);
+  font-family: "Press Start 2P", monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: #dbe8ff;
+  white-space: nowrap;
+}
+
+.r2-scan-dot {
+  width: 6px;
+  height: 6px;
+  background: #6fb6ff;
+  animation: r2ScanBlink 0.9s steps(2, end) infinite;
+}
+
+@keyframes r2ScanBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.r2-showcase-card {
+  position: fixed;
+  transform: translate(-50%, -50%) translateY(6px);
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 148px;
+  max-width: 186px;
+  padding: 6px 8px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(120, 160, 255, 0.05) 0px,
+      rgba(120, 160, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    rgba(7, 10, 28, 0.90);
+  border: 2px solid rgba(111, 182, 255, 0.78);
+  box-shadow: 4px 4px 0 rgba(3, 5, 16, 0.90);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.r2-showcase-layer.visible .r2-showcase-card.shown {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(0px);
+}
+
+.r2-showcase-card.accent-red {
+  border-color: rgba(255, 78, 118, 0.84);
+}
+
+.r2-showcase-card.accent-emerald {
+  border-color: rgba(176, 190, 255, 0.88);
+}
+
+.r2-showcase-card:hover {
+  background: rgba(16, 24, 58, 0.95);
+}
+
+.r2-sc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 6.8px;
+  letter-spacing: 0.04em;
+  color: #edf4ff;
+  white-space: nowrap;
+}
+
+.r2-sc-dot {
+  width: 5px;
+  height: 5px;
+  background: #6fb6ff;
+  flex-shrink: 0;
+}
+
+.r2-showcase-card.accent-red .r2-sc-dot {
+  background: #ff547a;
+}
+
+.r2-showcase-card.accent-emerald .r2-sc-dot {
+  background: #b8c8ff;
+}
+
+.r2-sc-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: "VT323", monospace;
+  font-size: 13.5px;
+  line-height: 1.05;
+  color: #b4cbff;
+  white-space: nowrap;
+}
+
+.r2-sc-cta {
+  color: #ffd65c;
+  font-size: 12.5px;
+}
+
+/* Upgraded Holographic Pixel Repository / Object Inspector Card for Room 2 */
+.room-tooltip[hidden],
+.repo-topics[hidden],
+.repo-collab-row[hidden] {
+  display: none !important;
+}
+
+.room-tooltip {
+  position: fixed;
+  z-index: 28;
+  pointer-events: none;
+  width: 326px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px 9px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(120, 160, 255, 0.045) 0px,
+      rgba(120, 160, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    rgba(7, 10, 28, 0.92);
+  border: 2px solid rgba(111, 182, 255, 0.78);
+  box-shadow: 5px 5px 0 rgba(3, 5, 16, 0.92), inset 0 0 18px rgba(72, 118, 255, 0.14);
+  font-family: "Press Start 2P", monospace;
+  color: var(--char-text);
+}
+
+.room-tooltip.is-audio-card {
+  width: 274px;
+}
+
+.room-tooltip.accent-red {
+  border-color: rgba(255, 78, 118, 0.85);
+  box-shadow: 5px 5px 0 rgba(3, 5, 16, 0.92), inset 0 0 18px rgba(255, 71, 100, 0.14);
+}
+
+.room-tooltip.accent-emerald {
+  border-color: rgba(176, 190, 255, 0.88);
+  box-shadow: 5px 5px 0 rgba(3, 5, 16, 0.92), inset 0 0 18px rgba(164, 182, 255, 0.16);
+}
+
+.repo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(111, 182, 255, 0.28);
+}
+
+.room-tooltip.accent-red .repo-card-head {
+  border-bottom-color: rgba(255, 78, 118, 0.30);
+}
+
+.repo-card-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.repo-card-title {
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: #edf3ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-tooltip.accent-red .repo-card-title {
+  color: #ffe3ea;
+}
+
+.repo-card-branch {
+  flex-shrink: 0;
+  padding: 2px 5px;
+  font-size: 6.5px;
+  letter-spacing: 0.05em;
+  color: #a9caff;
+  background: rgba(24, 38, 86, 0.72);
+  border: 1px solid rgba(111, 182, 255, 0.42);
+}
+
+.room-tooltip.accent-red .repo-card-branch {
+  color: #ffb8c8;
+  background: rgba(68, 18, 36, 0.72);
+  border-color: rgba(255, 78, 118, 0.46);
+}
+
+.repo-card-slug {
+  font-family: "VT323", monospace;
+  font-size: 14px;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: rgba(154, 184, 248, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.repo-desc-viewport {
+  position: relative;
+  height: 54px;
+  overflow: hidden;
+  padding: 4px 6px;
+  background: rgba(4, 7, 20, 0.72);
+  border: 1px solid rgba(111, 182, 255, 0.24);
+}
+
+.room-tooltip.is-audio-card .repo-desc-viewport {
+  height: 38px;
+}
+
+.repo-desc-viewport.has-scroll::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background: linear-gradient(to bottom, rgba(4, 7, 20, 0), rgba(4, 7, 20, 0.88));
+  pointer-events: none;
+}
+
+.repo-desc-track {
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  line-height: 1.15;
+  color: #dce8ff;
+  will-change: transform;
+}
+
+.repo-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  font-family: "VT323", monospace;
+  font-size: 15px;
+  line-height: 1.1;
+  color: #c2d4ff;
+}
+
+.repo-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.repo-lang-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.repo-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.repo-topic-chip {
+  padding: 2px 5px;
+  font-family: "VT323", monospace;
+  font-size: 13px;
+  line-height: 1;
+  color: #b4d2ff;
+  background: rgba(24, 34, 82, 0.72);
+  border: 1px solid rgba(111, 182, 255, 0.34);
+}
+
+.room-tooltip.accent-red .repo-topic-chip {
+  color: #ffc2d2;
+  background: rgba(58, 16, 32, 0.72);
+  border-color: rgba(255, 78, 118, 0.36);
+}
+
+.repo-collab-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(111, 182, 255, 0.24);
+}
+
+.repo-collab-label {
+  font-size: 6.5px;
+  letter-spacing: 0.06em;
+  color: rgba(154, 184, 248, 0.82);
+  flex-shrink: 0;
+}
+
+.repo-collab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.repo-collab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  font-family: "VT323", monospace;
+  font-size: 14px;
+  line-height: 1.1;
+  color: #eef4ff;
+  background: rgba(34, 48, 108, 0.78);
+  border: 1px solid rgba(146, 178, 255, 0.44);
+}
+
+.repo-collab-dot {
+  width: 5px;
+  height: 5px;
+  background: #7cd4ff;
+  flex-shrink: 0;
+}
+
+.repo-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 6.5px;
+  letter-spacing: 0.07em;
+  color: rgba(164, 198, 255, 0.84);
+  padding-top: 4px;
+  border-top: 1px solid rgba(111, 182, 255, 0.20);
+}
+
+.room-tooltip.accent-red .repo-card-foot {
+  color: rgba(255, 166, 188, 0.88);
+  border-top-color: rgba(255, 78, 118, 0.22);
+}
+
+.tooltip-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-blue);
+  flex-shrink: 0;
+}
+
+.room-tooltip.accent-red .tooltip-dot {
+  background: var(--target-border);
+}
+
+.room-tooltip.accent-emerald .tooltip-dot {
+  background: #b6c4ff;
+}
+
+/* Dev Mode Room 2 Movable Object & Prop Inventory Toolbar */
+.dev-layout-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: rgba(7, 10, 26, 0.93);
+  border: 2px solid var(--target-border);
+  box-shadow: 5px 5px 0 rgba(3, 5, 16, 0.94);
+  pointer-events: auto;
+}
+
+.dev-layout-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dev-layout-controls-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(111, 182, 255, 0.24);
+}
+
+.dev-layout-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.dev-layout-bar .pixel-btn {
+  padding: 6px 8px;
+  font-size: 7.5px;
+  box-shadow: 2px 2px 0 rgba(3, 5, 14, 0.92);
+}
+
+.dev-layout-bar .prop-tab {
+  border-color: rgba(182, 140, 255, 0.50);
+  color: #e2d4ff;
+}
+
+.layout-tab.is-hidden {
+  opacity: 0.44;
+  text-decoration: line-through;
+  border-style: dashed;
+}
+
+.dev-layout-readout {
+  font-size: 7.5px;
+  letter-spacing: 0.05em;
+  color: var(--accent-blue);
+  padding: 0 4px;
+  min-width: 210px;
+  text-align: center;
+}
+
+.layout-tab.active,
+.pixel-btn.active-edit {
+  border-color: var(--target-border);
+  background: rgba(34, 12, 22, 0.92);
+  color: #ffffff;
+  opacity: 1;
+}
+
+.pixel-btn-save {
+  border-color: #5ce1ff;
+  color: #dffaff;
+}
+
+/* Progress rail */
+.progress-rail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: rgba(12, 18, 44, 0.85);
+  z-index: 22;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-blue);
+}
+
+@keyframes holoBlinkBox {
+  0%, 100% { opacity: 0.78; }
+  18% { opacity: 0.76; }
+  19% { opacity: 0.60; }
+  20% { opacity: 0.82; }
+  21% { opacity: 0.77; }
+  63% { opacity: 0.78; }
+  64% { opacity: 0.56; }
+  65% { opacity: 0.74; }
+  66% { opacity: 0.64; }
+  67% { opacity: 0.80; }
+  88% { opacity: 0.77; }
+  89% { opacity: 0.66; }
+  90% { opacity: 0.79; }
+}
+
+@keyframes holoBlinkAlert {
+  0%, 100% { opacity: 0.84; }
+  24% { opacity: 0.58; }
+  26% { opacity: 0.86; }
+  71% { opacity: 0.82; }
+  72% { opacity: 0.52; }
+  74% { opacity: 0.84; }
+}
+
+@media (max-width: 768px) {
+  .hud-top {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hud-controls {
+    flex-wrap: wrap;
+  }
+
+  .hud-badge,
+  .pixel-btn {
+    padding: 8px 10px;
+    font-size: 8px;
+  }
+
+  .px-chat-box,
+  .px-chat-box.dock-f8,
+  .px-chat-box.dock-f9,
+  .px-chat-box.dock-f10 {
+    top: auto;
+    bottom: 24px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    min-height: 0;
+  }
+
+  .px-call-alert {
+    top: 76px;
+    right: 14px;
+  }
+}
+
+/* =========================================================================
+   LULU 1m30s INCOMING CALLBACK NOTIFICATION + DIRECT CALL + CH3->CH4 TRANSITION
+   ========================================================================= */
+.r2-lulu-recall-btn {
+  pointer-events: auto;
+  appearance: none;
+  background: rgba(54, 40, 8, 0.92);
+  color: #ffd65c;
+  border: 1px solid rgba(255, 214, 92, 0.85);
+  padding: 3px 7px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  animation: luluPulseBorder 1.8s ease-in-out infinite;
+}
+
+.r2-lulu-recall-btn:hover {
+  background: #ffd65c;
+  color: #161104;
+}
+
+@keyframes luluPulseBorder {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 214, 92, 0.0); }
+  50%      { box-shadow: 0 0 10px rgba(255, 214, 92, 0.55); }
+}
+
+.lulu-call-banner {
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  right: 4px;
+  z-index: 25;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(24, 18, 6, 0.95);
+  border: 2px solid #ffd65c;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.72),
+    0 0 16px rgba(255, 214, 92, 0.34);
+  padding: 8px 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transform: translateY(-16px);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.lulu-call-banner.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.lcb-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  letter-spacing: 0.03em;
+}
+
+.lcb-dot {
+  width: 6px;
+  height: 6px;
+  background: #ffd65c;
+  flex-shrink: 0;
+  animation: lcbBlink 0.9s steps(2, end) infinite;
+}
+
+@keyframes lcbBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.2; }
+}
+
+.lcb-sender {
+  color: #ffd65c;
+  flex-shrink: 0;
+}
+
+.lcb-tag {
+  margin-left: auto;
+  color: #fff3c4;
+  font-size: 6px;
+  letter-spacing: 0.02em;
+  opacity: 0.88;
+  white-space: nowrap;
+}
+
+.lcb-sub {
+  font-family: "VT323", monospace;
+  font-size: 14.5px;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: #e6d6a6;
+}
+
+.lcb-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.lcb-btn {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  padding: 6px 3px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 6.5px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.lcb-accept {
+  background: #ffd65c;
+  color: #1a1303;
+  border-color: #fff0b8;
+}
+
+.lcb-accept:hover {
+  background: #ffe693;
+  transform: translateY(-1px);
+}
+
+.lcb-ignore {
+  background: rgba(255, 255, 255, 0.08);
+  color: #b7bdd9;
+  border-color: rgba(183, 189, 217, 0.35);
+}
+
+.lcb-ignore:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.px-room2-box.mode-lulu-call {
+  border-color: rgba(255, 214, 92, 0.78);
+  box-shadow:
+    6px 6px 0 rgba(3, 5, 14, 0.72),
+    0 0 24px rgba(255, 214, 92, 0.24);
+  pointer-events: auto;
+  opacity: 0.90;
+}
+
+/* Fullscreen Cinematic Transition: Deep Night -> Centered Epigraph -> Warm Morning Dawn */
+.ch4-cinematic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #05070d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 2.0s ease,
+    background-color 1.8s ease,
+    visibility 0s linear 2.0s;
+}
+
+.ch4-cinematic-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 2.0s ease,
+    background-color 1.8s ease,
+    visibility 0s linear 0s;
+}
+
+.ch4-cinematic-overlay.dawn-bloom {
+  background: #fffdf8;
+}
+
+.ch4-epigraph-wrap {
+  max-width: min(860px, 88vw);
+  text-align: center;
+}
+
+.ch4-epigraph {
+  margin: 0;
+  font-family: "Shippori Mincho", Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
+  color: rgba(246, 243, 236, 0.96);
+  text-shadow: 0 0 28px rgba(255, 236, 198, 0.24);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 1.5s ease,
+    transform 1.8s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 2.6s ease;
+}
+
+.ch4-epigraph.visible {
+  opacity: 1;
+  transform: translateY(0);
+  letter-spacing: 0.085em;
+}
+
+.ch4-epigraph.fade-out {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+}

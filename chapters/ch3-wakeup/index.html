@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Departure — Pixel Art Interactive Scene</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Shippori+Mincho:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=71" />
+</head>
+<body>
+  <div class="stage-viewport" id="stageViewport">
+    <canvas id="sceneCanvas" aria-label="Pixel art character waking up and walking off screen via right-click"></canvas>
+
+    <!-- Minimal Pixel HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="hud-badge" id="sceneBadge">
+          <span class="badge-dot"></span>
+          <span id="sceneLabel">01 / LOUNGING</span>
+        </div>
+        <div class="hud-badge hud-dev-badge" id="devBadge" hidden>
+          <span class="dev-dot"></span>
+          <span id="devLabel">DEV MODE</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="pixel-btn dev-only" id="prevBtn" type="button" title="Previous frame (Dev Mode)" hidden>
+          ◀ PREV
+        </button>
+        <button class="pixel-btn dev-only" id="jumpEndBtn" type="button" title="Jump to room transition (Dev Mode)" hidden>
+          ▶ TO TRANSITION
+        </button>
+        <button class="pixel-btn dev-only" id="editLayoutBtn" type="button" title="Toggle Room 2 Drag & Scale Layout Editor (Dev Mode)" hidden>
+          ✎ EDIT
+        </button>
+        <button class="pixel-btn" id="modeToggle" type="button" title="Toggle transition style">
+          BLEND: SMOOTH
+        </button>
+        <button class="pixel-btn" id="soundBtn" type="button">SOUND: ON</button>
+        <button class="pixel-btn dev-only" id="resetBtn" type="button" title="Reset to frame 1 (Dev Mode)" hidden>
+          ↺ RESET
+        </button>
+      </div>
+    </header>
+
+    <!-- Minimal Pixelated Comms Layer -->
+    <div class="px-comms-stage" id="commsStage" aria-live="polite">
+      <!-- Frame 0 (Beat 1): Minimal Pixel Incoming Alert (Red / RARA) -->
+      <div class="px-call-alert" id="pxCallAlert">
+        <div class="px-call-top">
+          <span class="px-dot-red"></span>
+          <span id="pxCallSender">RARA</span>
+        </div>
+        <div class="px-call-msg">INCOMING CALL</div>
+      </div>
+
+      <!-- Beats 2..21: Minimal Pixel Message Box -->
+      <aside class="px-chat-box" id="pxChatBox" aria-label="Pixel message conversation">
+        <div class="px-chat-header">
+          <div class="px-chat-title">
+            <span class="px-dot-red"></span>
+            <span id="pxContactName">RARA</span>
+          </div>
+          <span class="px-chat-status" id="pxStatusTag">LIVE</span>
+        </div>
+
+        <div class="px-chat-messages" id="pxChatMessages"></div>
+      </aside>
+
+      <!-- Room 2 Idle Holographic Group Chat (RARA + LULU + Character) -> Transitions into Doomscroll Feed -->
+      <aside class="px-chat-box px-room2-box" id="room2CommsBox" aria-label="Room 2 idle comms and social feed">
+        <div class="px-chat-header">
+          <div class="px-chat-title">
+            <span class="px-dot-r2" id="r2HeaderDot"></span>
+            <span id="r2HeaderTitle">GROUP // RARA · LULU</span>
+          </div>
+          <div class="r2-header-right">
+            <button class="r2-lulu-recall-btn" id="r2LuluRecallBtn" type="button" title="Answer Lulu's missed call" hidden>
+              ☎ LULU
+            </button>
+            <span class="px-chat-status" id="r2StatusTag">LIVE</span>
+            <button class="r2-dev-mini dev-only" id="r2SkipBtn" type="button" title="Advance Room 2 phase (Dev Mode)" hidden>
+              &gt;&gt;
+            </button>
+            <button class="r2-dev-mini dev-only" id="r2ReplayBtn" type="button" title="Replay Idle Chat (Dev Mode)" hidden>
+              ↺
+            </button>
+          </div>
+        </div>
+
+        <div class="px-chat-messages" id="r2ChatMessages"></div>
+
+        <!-- Endless Pixel Instagram-style Doomscroll Feed (shown after group chat disconnects) -->
+        <div class="r2-doomscroll" id="r2Doomscroll" hidden>
+          <!-- Incoming Callback Notification from LULU (appears after 1m30s of doomscrolling!) -->
+          <div class="lulu-call-banner" id="luluCallBanner" hidden>
+            <div class="lcb-head">
+              <span class="lcb-dot"></span>
+              <span class="lcb-sender">LULU</span>
+              <span class="lcb-tag">CALL</span>
+            </div>
+            <div class="lcb-sub">DIRECT LINE // SHIFT DEBRIEF</div>
+            <div class="lcb-actions">
+              <button class="lcb-btn lcb-accept" id="luluAcceptBtn" type="button">ACCEPT</button>
+              <button class="lcb-btn lcb-ignore" id="luluIgnoreBtn" type="button">IGNORE</button>
+            </div>
+          </div>
+          <div class="r2-ig-stories" id="r2IgStories"></div>
+          <div class="r2-ig-viewport">
+            <div class="r2-feed-track" id="r2FeedTrack"></div>
+          </div>
+          <div class="r2-ig-nav" aria-hidden="true">
+            <span class="ig-nav-icon active">⌂</span>
+            <span class="ig-nav-icon">⌕</span>
+            <span class="ig-nav-icon">⊞</span>
+            <span class="ig-nav-icon">▷</span>
+            <span class="ig-nav-icon">●</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Interaction prompt (fades out after first ArrowRight) -->
+    <div class="scroll-prompt" id="scrollPrompt">
+      <span class="prompt-text">PRESS [ → ] TO CONTINUE</span>
+      <span class="prompt-arrow">▶</span>
+    </div>
+
+    <!-- Scroll transition prompt when she has left the bedroom -->
+    <div class="ending-caption" id="endingCaption">
+      <p>SHE LEFT THE ROOM.</p>
+      <button class="pixel-btn pixel-btn-primary" id="scrollRoomBtn" type="button">
+        SCROLL TO NEXT ROOM ▼
+      </button>
+    </div>
+
+    <!-- Post-Transition Room 2 Interactable Showcase Callouts (shown until LULU joins chat) -->
+    <div class="r2-showcase-layer" id="r2ShowcaseLayer" aria-hidden="true"></div>
+
+    <!-- Upgraded Holographic Pixel Repository / Object Inspector Card -->
+    <div class="room-tooltip" id="roomTooltip" hidden>
+      <div class="repo-card-head">
+        <div class="repo-card-title-wrap">
+          <span class="tooltip-dot" id="tooltipDot"></span>
+          <span class="repo-card-title" id="tooltipText"></span>
+        </div>
+        <span class="repo-card-branch" id="repoBranchTag">main</span>
+      </div>
+      <div class="repo-card-slug" id="repoSlugLine"></div>
+      <div class="repo-desc-viewport" id="repoDescViewport">
+        <div class="repo-desc-track" id="repoDescTrack"></div>
+      </div>
+      <div class="repo-meta-grid" id="repoMetaGrid"></div>
+      <div class="repo-topics" id="repoTopics"></div>
+      <div class="repo-collab-row" id="repoCollabRow">
+        <span class="repo-collab-label">COLLAB</span>
+        <div class="repo-collab-list" id="repoCollabList"></div>
+      </div>
+      <div class="repo-card-foot" id="repoCardFoot">CLICK TO OPEN REPOSITORY ↗</div>
+    </div>
+
+    <!-- Dev Mode Room 2 Studio Layout & Prop Inventory Editor -->
+    <div class="dev-layout-bar" id="devLayoutBar" hidden>
+      <div class="dev-layout-rows">
+        <div class="dev-layout-group">
+          <button class="pixel-btn layout-tab active" data-target="desk" type="button">DESK</button>
+          <button class="pixel-btn layout-tab" data-target="chair" type="button">CHAIR</button>
+          <button class="pixel-btn layout-tab" data-target="rack" type="button">14U RACK</button>
+          <button class="pixel-btn layout-tab" data-target="tv" type="button">TV</button>
+          <button class="pixel-btn layout-tab" data-target="sofa" type="button">SOFA</button>
+          <button class="pixel-btn layout-tab" data-target="sofa2" type="button">SOFA 2</button>
+          <button class="pixel-btn layout-tab" data-target="table" type="button">TABLE</button>
+          <button class="pixel-btn layout-tab" data-target="char" type="button">CHAR</button>
+        </div>
+        <div class="dev-layout-group">
+          <button class="pixel-btn layout-tab prop-tab" data-target="poster" type="button">POSTER</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="neon" type="button">NEON</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="shelf" type="button">SHELF</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="vinyl" type="button">VINYL</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="guitar" type="button">GUITAR</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="cat" type="button">CAT</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="books" type="button">BOOKS</button>
+          <button class="pixel-btn layout-tab prop-tab" data-target="snacks" type="button">SNACKS</button>
+        </div>
+      </div>
+      <div class="dev-layout-controls-row">
+        <div class="dev-layout-readout" id="layoutReadout">X:0 Y:196 S:1.00 R:0° Z:30</div>
+        <div class="dev-layout-group">
+          <button class="pixel-btn" id="scaleDownBtn" type="button" title="Shrink (-)">-S</button>
+          <button class="pixel-btn" id="scaleUpBtn" type="button" title="Enlarge (+)">+S</button>
+          <button class="pixel-btn" id="rotLeftBtn" type="button" title="Rotate CCW (Q)">↺R</button>
+          <button class="pixel-btn" id="rotRightBtn" type="button" title="Rotate CW (E)">↻R</button>
+          <button class="pixel-btn" id="flipObjBtn" type="button" title="Mirror horizontally (F)">⇄ MIRROR</button>
+          <button class="pixel-btn" id="zBackBtn" type="button" title="Send backward ([)">▼Z</button>
+          <button class="pixel-btn" id="zFrontBtn" type="button" title="Bring forward (])">▲Z</button>
+          <button class="pixel-btn" id="toggleVisBtn" type="button" title="Show/Hide selected object (H)">HIDE</button>
+          <button class="pixel-btn pixel-btn-save" id="saveLayoutBtn" type="button" title="Save layout (S)">SAVE</button>
+          <button class="pixel-btn" id="copyLayoutBtn" type="button" title="Copy JSON config">COPY</button>
+          <button class="pixel-btn" id="resetLayoutBtn" type="button" title="Restore defaults">DEFAULT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cinematic Chapter 3 -> Chapter 4 Daylight Awakening Overlay -->
+    <div class="ch4-cinematic-overlay" id="ch4CinematicOverlay" aria-hidden="true">
+      <div class="ch4-epigraph-wrap">
+        <p class="ch4-epigraph" id="ch4Epigraph">She’s Citra now, even if she wasn’t before.</p>
+      </div>
+    </div>
+
+    <!-- Bottom pixel progress bar -->
+    <div class="progress-rail" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=71"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chapter 02 — The Train</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&family=Shippori+Mincho:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=31" />
+</head>
+<body>
+  <main class="train-stage" id="trainStage">
+    <canvas id="ch2Canvas" aria-label="Chapter 2 The Train Sakuga VFX diagonal scroll transition"></canvas>
+
+    <!-- Minimal Luminous HUD -->
+    <header class="ch2-hud">
+      <div class="hud-left">
+        <div class="hud-pill" id="eraBadge">
+          <span class="era-dot" id="eraDot"></span>
+          <span id="eraLabel">2022–2025 · SMK TELKOM BANDUNG</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="hud-btn" id="jumpSmkBtn" type="button" title="View SMK Era (0%)">SMK</button>
+        <button class="hud-btn" id="jumpSplitBtn" type="button" title="Preview 50% Diagonal Wipe">SPLIT 50%</button>
+        <button class="hud-btn" id="jumpUniBtn" type="button" title="View University Era (100%)">UNIV</button>
+        <button class="hud-btn" id="devToggleBtn" type="button" title="Toggle Prop Dev Layout Editor (Ctrl+Shift)" hidden>DEV: OFF</button>
+        <button class="hud-btn" id="soundBtn" type="button">SOUND: ON</button>
+      </div>
+    </header>
+
+    <!-- Subtle atmospheric top-left corner scrim (no box — keeps confident typography razor-sharp over bright window/straps) -->
+    <div class="era-scrim" id="eraScrim" aria-hidden="true"></div>
+
+    <!-- Confident Editorial Sakuga Typography Stack (crossfades smoothly between SMK & University eras) -->
+    <section class="era-editorial" id="eraEditorial" aria-live="polite">
+      <!-- ERA A: SMK TELKOM BANDUNG -->
+      <article class="era-copy active" id="eraCopyA">
+        <div class="era-year">JUL 2022 — MAY 2025 &nbsp;·&nbsp; BANDUNG &nbsp;·&nbsp; GRADE 89.93 / 100</div>
+        <h1 class="era-title">SMK Telkom Bandung</h1>
+        <div class="era-program">Computer Systems, Networking &amp; Telecommunications</div>
+        <p class="era-desc">
+          Vocational program emphasizing network installation, router &amp; switch configuration,
+          hardware maintenance, and troubleshooting. Relevant coursework: Networking,
+          Telecommunications, Operating Systems, Hardware Diagnostics — with hands-on
+          experience in PC assembly and laboratory equipment management.
+        </p>
+        <div class="era-rule" aria-hidden="true"></div>
+        <p class="era-philosophy">
+          “Back then, every cable had a clear end, and every afternoon felt long enough to keep.”
+        </p>
+      </article>
+
+      <!-- ERA B: TELKOM UNIVERSITY -->
+      <article class="era-copy" id="eraCopyB">
+        <div class="era-year">SEP 2025 — PRESENT &nbsp;·&nbsp; BANDUNG</div>
+        <h1 class="era-title">Telkom University</h1>
+        <div class="era-program">Computer Science Bachelor Degree (S.Kom.)</div>
+        <p class="era-desc">
+          Pursuing S.Kom. in Computer Science with a focus on software engineering, algorithms,
+          and Artificial Intelligence. Relevant coursework: Data Structures &amp; Algorithms,
+          Operating Systems, Computer Networks, Databases, and Software Engineering.
+        </p>
+        <div class="era-rule" aria-hidden="true"></div>
+        <p class="era-philosophy">
+          “The window never stops moving—you only notice how far you have come when the sky changes color.”
+        </p>
+      </article>
+    </section>
+
+    <!-- Bottom Scroll Cue / Next Chapter Trigger -->
+    <div class="scroll-cue" id="scrollCue">
+      <span id="scrollCueText">scroll to move forward in time</span>
+      <span class="cue-arrow" id="scrollCueArrow">⌄</span>
+    </div>
+
+    <button class="finish-cue" id="nextChBtn" type="button" hidden>
+      <span>enter to finish</span>
+    </button>
+
+    <!-- Cinematic Chapter 2 -> Chapter 3 Outro Sequence:
+         7.5s slow fade to pitch black -> Cyberpunk Pixel Glitch (type -> crash -> binary -> crash -> type -> repeat -> select all -> delete -> pure black)
+         -> Lighter SFX -> Cigarette Ember lights up FIRST -> Dim Chapter 3 room fades in seamlessly! -->
+    <section class="ch3-outro-stage" id="ch3OutroStage" hidden aria-label="Transition to Chapter 3">
+      <div class="outro-veil" id="outroVeil"></div>
+      <div class="outro-scanlines" id="outroScanlines" aria-hidden="true"></div>
+      <div class="cyber-terminal-wrap" id="cyberTerminalWrap" hidden>
+        <div class="cyber-terminal" id="cyberTerminal"><span class="cyber-text" id="cyberText"></span><span class="cyber-cursor" id="cyberCursor">█</span></div>
+      </div>
+      <canvas class="lighter-ember-canvas" id="lighterEmberCanvas" aria-hidden="true"></canvas>
+    </section>
+
+    <!-- Subtle Minimal Achievement Memory Modal (opens when clicking SMK/Univ props on bench or floor) -->
+    <div class="prop-modal" id="propModal" hidden role="dialog" aria-modal="true" aria-labelledby="propTitle">
+      <div class="prop-card">
+        <button class="prop-close" id="propCloseBtn" type="button" aria-label="Close">×</button>
+        <div class="prop-card-top">
+          <div class="prop-thumb-wrap">
+            <img class="prop-thumb" id="propThumb" alt="" />
+          </div>
+          <div class="prop-head">
+            <div class="prop-eyebrow" id="propEyebrow">CERTIFICATION</div>
+            <h2 class="prop-title" id="propTitle">Achievement Title</h2>
+            <div class="prop-period" id="propPeriod">2022–2025</div>
+          </div>
+        </div>
+        <p class="prop-summary" id="propSummary"></p>
+        <ul class="prop-list" id="propList"></ul>
+      </div>
+    </div>
+
+    <!-- Prop Dev Layout Editor Panel (toggled via Ctrl + Shift) -->
+    <aside class="dev-panel" id="devPanel" hidden aria-label="Chapter 2 Prop Layout Dev Tools">
+      <div class="dev-panel-head">
+        <span class="dev-title">DEV · PROP LAYOUT</span>
+        <button class="dev-mini-btn" id="devCloseBtn" type="button">×</button>
+      </div>
+      <div class="dev-hint">Drag prop on canvas to move · Select below to tune</div>
+      <div class="dev-prop-list" id="devPropList"></div>
+      <div class="dev-controls" id="devControls">
+        <div class="dev-row">
+          <label>SIZE <span id="devValSize">0.14</span></label>
+          <input id="devRangeSize" type="range" min="0.05" max="0.55" step="0.002" />
+        </div>
+        <div class="dev-row">
+          <label>SQUASH Y <span id="devValSquash">1.00</span></label>
+          <input id="devRangeSquash" type="range" min="0.45" max="1.25" step="0.01" />
+        </div>
+        <div class="dev-row">
+          <label>ROTATE <span id="devValRot">0°</span></label>
+          <input id="devRangeRot" type="range" min="-35" max="35" step="0.5" />
+        </div>
+        <div class="dev-btn-grid">
+          <button class="dev-action-btn" id="devMirrorBtn" type="button">MIRROR X</button>
+          <button class="dev-action-btn" id="devHideBtn" type="button">HIDE / SHOW</button>
+          <button class="dev-action-btn dev-accent" id="devSaveBtn" type="button">SAVE</button>
+          <button class="dev-action-btn" id="devCopyBtn" type="button">COPY JSON</button>
+          <button class="dev-action-btn dev-danger" id="devResetBtn" type="button">RESET</button>
+        </div>
+        <div class="dev-coords" id="devCoords">x: 0.000 · y: 0.000</div>
+      </div>
+    </aside>
+
+    <!-- Ultra-thin Sakuga Scroll Progress Hairline -->
+    <div class="wipe-rail" aria-hidden="true">
+      <div class="wipe-fill" id="wipeFill"></div>
+    </div>
+  </main>
+
+  <script src="../../shared/gen_bgm.js?v=2"></script>
+  <script src="ch2.js?v=52"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Raw working source folders (not referenced by production site)
+asetbab1/
+asetbab2/
+
+# Internal prompt drafts
+**/ASSET_PROMPTS.md
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.tmp.png
+*.bak
+.vscode/
+.idea/

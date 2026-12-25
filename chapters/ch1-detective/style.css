@@ -1,0 +1,1129 @@
+:root {
+  --noir-bg: #0c0907;
+  --noir-amber: #e8b46c;
+  --noir-amber-soft: rgba(232, 180, 108, 0.42);
+  --noir-crimson: #c93b4b;
+  --noir-ink: #f4ece1;
+  --paper-bg: #f1e6cf;
+  --paper-edge: #c9b590;
+  --paper-ink: #221b14;
+  --paper-muted: #5a4c3c;
+  --ctra-blue: #6fb6ff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--noir-bg);
+  color: var(--noir-ink);
+  font-family: "Inter", system-ui, sans-serif;
+  user-select: none;
+}
+
+.ch1-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--noir-bg);
+}
+
+#ch1Canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Top HUD */
+.ch1-hud {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  background: rgba(14, 10, 8, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 180, 108, 0.34);
+  border-radius: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--noir-ink);
+}
+
+.hud-pill[hidden],
+.hud-btn[hidden],
+.dossier-layer[hidden],
+.twist-caption[hidden],
+.blackout-stage[hidden],
+.scroll-debug-pill[hidden] {
+  display: none !important;
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--noir-amber);
+  box-shadow: 0 0 8px rgba(232, 180, 108, 0.85);
+}
+
+.hud-dev {
+  border-color: rgba(201, 59, 75, 0.65);
+  color: #ffc5cc;
+}
+
+.dev-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--noir-crimson);
+}
+
+.hud-btn {
+  appearance: none;
+  padding: 7px 12px;
+  background: rgba(14, 10, 8, 0.74);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 180, 108, 0.30);
+  border-radius: 6px;
+  color: #f0e6d8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.hud-btn:hover {
+  border-color: var(--noir-amber);
+  background: rgba(34, 24, 16, 0.90);
+}
+
+.hud-btn.dev-only {
+  border-color: rgba(201, 59, 75, 0.45);
+  color: #ffd8dc;
+}
+
+/* ========================================================
+   PART 1: PRA-MULAI (Enlarged Smooth Anime Visual Novel Textbox)
+   ======================================================== */
+.pra-caption-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(880px, calc(100vw - 44px));
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.pra-caption-wrap.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+
+.pra-caption-card {
+  padding: 22px 30px 18px;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(16, 12, 10, 0.86), rgba(9, 7, 6, 0.94));
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(232, 180, 108, 0.40);
+  border-left: 5px solid var(--ctra-blue);
+  border-radius: 10px;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.66);
+}
+
+.pra-speaker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pra-speaker-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ctra-blue);
+}
+
+.pra-beat-dots {
+  display: inline-flex;
+  gap: 7px;
+}
+
+.pra-beat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(232, 180, 108, 0.28);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.pra-beat-dot.active {
+  background: var(--noir-amber);
+  transform: scale(1.28);
+}
+
+.pra-line {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(24px, 2.35vw, 29px);
+  line-height: 1.4;
+  color: #fbf4ea;
+  min-height: 44px;
+}
+
+.pra-hint {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 14px;
+  font-size: 13px;
+  color: rgba(232, 180, 108, 0.84);
+  transition: opacity 0.25s ease;
+}
+
+.pra-hint.is-typing {
+  opacity: 0;
+}
+
+.pra-arrow {
+  display: inline-block;
+  animation: arrowNudge 1.4s ease-in-out infinite;
+}
+
+@keyframes arrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+
+/* ========================================================
+   PART 2: DOKUMEN (Full-Focus Darkened Backdrop + Big CV Dossier + Side Desk Props)
+   ======================================================== */
+.dossier-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 24px 24px;
+  background: rgba(5, 4, 4, 0.80);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.dossier-layer.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dossier-workbench {
+  width: min(1120px, calc(100vw - 36px));
+  height: min(675px, calc(100vh - 84px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 178px;
+  gap: 24px;
+  align-items: stretch;
+  transform: translateY(24px) scale(0.985);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.dossier-layer.visible .dossier-workbench {
+  transform: translateY(0) scale(1);
+}
+
+.dossier-layer.sliding-away .dossier-workbench {
+  transform: translateY(-190px) scale(0.76) rotate(1.6deg);
+  opacity: 0;
+}
+
+.dossier-folder {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transform: rotate(-0.22deg);
+}
+
+.dossier-folder.stamp-shake {
+  animation: dossierStampShake 0.28s ease-out;
+}
+
+@keyframes dossierStampShake {
+  0%   { transform: rotate(-0.22deg) scale(1); }
+  25%  { transform: rotate(0.45deg) scale(0.988) translateY(3px); }
+  60%  { transform: rotate(-0.35deg) scale(1.003); }
+  100% { transform: rotate(-0.22deg) scale(1); }
+}
+
+.dossier-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-left: 14px;
+  flex-shrink: 0;
+}
+
+.dossier-tab {
+  appearance: none;
+  padding: 9px 15px;
+  background: #c7b18a;
+  border: 1px solid #96805b;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: #423424;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.dossier-tab:hover {
+  background: #dec9a4;
+}
+
+.dossier-tab.active {
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+  transform: translateY(1px);
+}
+
+.dossier-case-id {
+  margin-left: auto;
+  margin-bottom: 7px;
+  padding: 4px 10px;
+  background: rgba(14, 10, 8, 0.86);
+  border: 1px solid rgba(232, 180, 108, 0.42);
+  border-radius: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--noir-amber);
+}
+
+.dossier-paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(182, 148, 98, 0.16), transparent 46%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(90, 70, 42, 0.032) 0px,
+      rgba(90, 70, 42, 0.032) 1px,
+      transparent 1px,
+      transparent 26px
+    ),
+    var(--paper-bg);
+  border: 1.5px solid var(--paper-edge);
+  border-radius: 4px 10px 10px 10px;
+  box-shadow:
+    0 30px 76px rgba(0, 0, 0, 0.80),
+    inset 0 0 38px rgba(132, 98, 52, 0.18);
+  color: var(--paper-ink);
+  overflow: hidden;
+}
+
+.dossier-paper-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 28px 18px;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(118, 92, 58, 0.55) rgba(212, 194, 160, 0.35);
+}
+
+.dossier-stamp-bg {
+  position: absolute;
+  top: 20px;
+  right: 126px;
+  padding: 5px 12px;
+  border: 2px solid rgba(182, 38, 52, 0.58);
+  color: rgba(182, 38, 52, 0.64);
+  font-family: "Special Elite", monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+
+.dossier-page {
+  display: none;
+}
+
+.dossier-page.active {
+  display: block;
+}
+
+.paper-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.paper-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: #7c5e3a;
+  margin-bottom: 6px;
+}
+
+.paper-name {
+  font-family: "Special Elite", "Cinzel", serif;
+  font-size: clamp(20px, 2.3vw, 27px);
+  letter-spacing: 0.04em;
+  color: #16100a;
+  line-height: 1.15;
+}
+
+.paper-meta {
+  margin-top: 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--paper-muted);
+}
+
+.paper-photo-slot {
+  width: 84px;
+  height: 94px;
+  padding: 5px;
+  background: #fdf9f0;
+  border: 1px solid #bca682;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.18);
+  transform: rotate(2.4deg);
+  flex-shrink: 0;
+}
+
+.photo-inner {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #27201a, #17120e);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  color: #e8b46c;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.photo-code,
+.photo-sub {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.photo-mark {
+  font-family: "Cinzel", serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #f6ead4;
+}
+
+.paper-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(84, 64, 40, 0.50), rgba(84, 64, 40, 0.10));
+  margin: 14px 0;
+}
+
+.paper-section {
+  margin-bottom: 16px;
+}
+
+.section-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #7d451e;
+  margin-bottom: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(125, 69, 30, 0.22);
+}
+
+.paper-body {
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #241b13;
+}
+
+.cv-entry {
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  background: rgba(255, 251, 240, 0.52);
+  border: 1px solid rgba(146, 118, 78, 0.26);
+  border-left: 3px solid #8a562d;
+  border-radius: 4px;
+}
+
+.cv-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #1a130c;
+}
+
+.cv-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #785535;
+}
+
+.cv-inline-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: #785535;
+}
+
+.cv-bullets {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #2c2219;
+}
+
+.cv-proj-meta {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(120, 90, 56, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #6b5238;
+}
+
+.cv-proj-meta a {
+  color: #8f2230;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(143, 34, 48, 0.45);
+}
+
+.cv-proj-meta a:hover {
+  color: #b81d32;
+}
+
+.paper-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.paper-tags span {
+  padding: 5px 10px;
+  background: rgba(94, 68, 38, 0.13);
+  border: 1px solid rgba(94, 68, 38, 0.30);
+  border-radius: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2f2216;
+}
+
+.cv-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cv-link-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  background: rgba(255, 251, 240, 0.62);
+  border: 1px solid rgba(136, 108, 70, 0.32);
+  border-radius: 5px;
+  text-decoration: none;
+  color: #241b13;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+a.cv-link-tile:hover {
+  border-color: #9e2d3b;
+  background: rgba(255, 246, 232, 0.94);
+}
+
+.tile-k {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #7d451e;
+}
+
+.tile-v {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #221912;
+  word-break: break-word;
+}
+
+/* Understated Diegetic Seal Footer on the Paper */
+.dossier-footer {
+  flex-shrink: 0;
+  padding: 12px 26px 14px;
+  background: rgba(226, 210, 180, 0.56);
+  border-top: 1px solid rgba(94, 68, 38, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dossier-note {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: rgba(84, 64, 42, 0.72);
+}
+
+.stamp-target-box {
+  position: relative;
+  appearance: none;
+  flex-shrink: 0;
+  min-width: 176px;
+  height: 46px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1.5px dashed rgba(146, 48, 56, 0.42);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.stamp-target-box:hover {
+  background: rgba(166, 28, 45, 0.06);
+  border-color: rgba(166, 28, 45, 0.78);
+}
+
+.stamp-box-hint {
+  font-family: "Special Elite", monospace;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  color: rgba(146, 48, 56, 0.52);
+  transition: color 0.22s ease, opacity 0.18s ease;
+}
+
+.stamp-target-box:hover .stamp-box-hint {
+  color: rgba(166, 28, 45, 0.88);
+}
+
+.stamp-target-box.stamped .stamp-box-hint {
+  opacity: 0;
+}
+
+.stamped-ink-mark {
+  position: absolute;
+  padding: 4px 12px;
+  border: 2.5px solid #a61c2d;
+  color: #a61c2d;
+  font-family: "Special Elite", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: rotate(-4deg) scale(2.1);
+  pointer-events: none;
+}
+
+.stamp-target-box.stamped .stamped-ink-mark {
+  animation: inkStampSlam 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes inkStampSlam {
+  0%   { opacity: 0; transform: rotate(-10deg) scale(2.15); }
+  70%  { opacity: 0.96; transform: rotate(-3.5deg) scale(0.95); }
+  100% { opacity: 0.92; transform: rotate(-4deg) scale(1); }
+}
+
+/* ========================================================
+   DIEGETIC PHYSICAL DESK OBJECTS (NO UI BOXES / NO LABELS!)
+   Loose physical artifacts resting beside the open file
+   ======================================================== */
+.dossier-props-tray {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 46px 6px 14px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.diegetic-obj {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.obj-copy  { transform: rotate(5deg); }
+.obj-card  { transform: rotate(-7deg); }
+.obj-stamp { transform: rotate(3deg); }
+
+.obj-copy:hover  { transform: rotate(1.5deg) translateY(-6px) scale(1.06); filter: drop-shadow(0 16px 24px rgba(232, 180, 108, 0.20)); }
+.obj-card:hover  { transform: rotate(-2deg) translateY(-6px) scale(1.06);  filter: drop-shadow(0 16px 24px rgba(232, 180, 108, 0.20)); }
+.obj-stamp:hover { transform: rotate(0deg) translateY(-7px) scale(1.07);   filter: drop-shadow(0 18px 26px rgba(190, 42, 60, 0.36)); }
+
+.obj-stamp.stamping .wood-stamp-assembly {
+  transform: translateY(14px) scale(0.94);
+}
+
+/* Whisper label — invisible until gently hovered! */
+.obj-whisper {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: rgba(236, 222, 198, 0.78);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.obj-whisper.whisper-red {
+  color: rgba(240, 134, 146, 0.88);
+}
+
+.diegetic-obj:hover .obj-whisper,
+.diegetic-obj.copied .obj-whisper {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Object 1: Loose Aged Paper-Clipped Carbon Slip (PDF Download) */
+.slip-paper {
+  position: relative;
+  width: 84px;
+  height: 102px;
+  padding: 16px 12px 12px;
+  background: linear-gradient(155deg, #efe4cc, #d9c7a4);
+  border: 1px solid #b59e74;
+  border-radius: 2px;
+  box-shadow: 4px 12px 26px rgba(0, 0, 0, 0.72), inset 0 0 18px rgba(120, 88, 46, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.slip-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(225deg, rgba(16, 12, 10, 0.86) 50%, #c4af88 50%);
+}
+
+.slip-clip {
+  position: absolute;
+  top: -11px;
+  left: 14px;
+  width: 12px;
+  height: 28px;
+  border: 2px solid #cfd4de;
+  border-radius: 6px;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.slip-stamp {
+  align-self: flex-start;
+  padding: 2px 6px;
+  border: 1.5px solid rgba(132, 62, 34, 0.72);
+  color: rgba(132, 62, 34, 0.85);
+  font-family: "Special Elite", monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  transform: rotate(-5deg);
+}
+
+.slip-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slip-lines i {
+  display: block;
+  height: 2.5px;
+  background: rgba(68, 52, 34, 0.42);
+  border-radius: 1px;
+}
+
+.slip-lines i:nth-child(2) { width: 82%; }
+.slip-lines i:nth-child(3) { width: 58%; }
+
+/* Object 2: Vintage Cream Engraved Calling Card (Copy Email) */
+.engraved-card {
+  width: 112px;
+  height: 64px;
+  padding: 10px 12px;
+  background: linear-gradient(160deg, #f6efe0, #e1d2b6);
+  border: 1px solid #bca682;
+  border-radius: 2px;
+  box-shadow: 4px 12px 26px rgba(0, 0, 0, 0.72), inset 0 0 14px rgba(124, 92, 50, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ec-monogram {
+  font-family: "Cinzel", serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #241911;
+}
+
+.ec-rule {
+  width: 34px;
+  height: 1px;
+  background: rgba(146, 48, 56, 0.58);
+}
+
+.ec-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: #6b563f;
+  text-transform: uppercase;
+}
+
+/* Object 3: Physical Turned-Walnut Rubber Stamp + Crimson Ink Tin */
+.wood-stamp-assembly {
+  position: relative;
+  width: 82px;
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.78));
+}
+
+.ws-knob {
+  width: 30px;
+  height: 26px;
+  border-radius: 15px 15px 9px 9px;
+  background: radial-gradient(circle at 35% 30%, #b8784a, #5c3118 68%, #2e160a);
+  border: 1px solid rgba(224, 174, 122, 0.42);
+}
+
+.ws-neck {
+  width: 14px;
+  height: 12px;
+  margin-top: -3px;
+  background: linear-gradient(90deg, #3c1e0e, #8a512d 42%, #2c1509);
+}
+
+.ws-block {
+  width: 74px;
+  height: 16px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, #8f5631, #4a2612);
+  border: 1px solid rgba(212, 158, 108, 0.42);
+}
+
+.ws-rubber {
+  width: 68px;
+  height: 6px;
+  background: linear-gradient(180deg, #7d1924, #4a0c13);
+  border-radius: 0 0 2px 2px;
+}
+
+.ink-tin {
+  margin-top: -16px;
+  width: 96px;
+  height: 24px;
+  padding: 4px 6px;
+  background: linear-gradient(180deg, #3c3633, #1b1715);
+  border: 1px solid rgba(188, 174, 158, 0.32);
+  border-radius: 4px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.78);
+}
+
+.ink-tin-pad {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 45%, #b82638, #630f1a);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* ========================================================
+   PART 3A: ENLARGED TWIST CAPTION
+   ======================================================== */
+.twist-caption {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: min(680px, calc(100vw - 44px));
+  text-align: center;
+  padding: 16px 28px;
+  background: rgba(8, 6, 6, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(232, 180, 108, 0.34);
+  border-radius: 8px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(24px, 2.5vw, 31px);
+  letter-spacing: 0.03em;
+  color: #f8eee2;
+  pointer-events: none;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.45s ease;
+}
+
+.shot-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 232, 196, 0.96), rgba(232, 148, 86, 0.72) 48%, rgba(16, 8, 6, 0.92) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+/* ========================================================
+   PART 3B: BLACKOUT PHILOSOPHY & 2-STAGE SCROLL INTO BAB 2
+   ======================================================== */
+/* When in Blackout Stage, make Ch1 document transparent so the live Ch2 underlay shines cleanly through #blackoutVeil! */
+html.in-blackout,
+body.in-blackout,
+body.in-blackout .ch1-stage {
+  background: transparent !important;
+}
+
+body.in-blackout #ch1Canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blackout-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  overflow: hidden;
+  background: transparent;
+}
+
+.blackout-veil {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.philosophy-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 4vw;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+/* Porter Robinson "Nurture" iconic airy Mincho serif wordmark style */
+.philosophy-lines {
+  width: 94vw;
+  max-width: 1460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 4.2vh, 52px);
+}
+
+.philosophy-line {
+  font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(38px, 5.8vw, 98px);
+  line-height: 1.16;
+  letter-spacing: 0.34em;
+  padding-left: 0.22em; /* optically balances wide trailing letter-spacing */
+  color: #f5f5f2;
+  text-shadow: 0 0 38px rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  filter: blur(22px);
+  transform: scale(1.03) translateY(8px);
+  transition:
+    opacity 2.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 2.9s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 3.0s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 2.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, filter, transform, letter-spacing;
+}
+
+.philosophy-line.revealed {
+  opacity: 1;
+  filter: blur(0px);
+  letter-spacing: 0.20em;
+  transform: scale(1) translateY(0);
+}
+
+.philosophy-line.accent-final {
+  font-size: clamp(30px, 4.3vw, 72px);
+  color: rgba(245, 245, 242, 0.90);
+}
+
+.scroll-down-cue {
+  position: absolute;
+  bottom: 4.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: "Shippori Mincho", "Yu Mincho", serif;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.38em;
+  color: rgba(245, 245, 242, 0.46);
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 2.2s ease, filter 2.2s ease;
+}
+
+.scroll-down-cue.visible {
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.cue-chevron {
+  font-size: 18px;
+  animation: floatDown 1.8s ease-in-out infinite;
+}
+
+@keyframes floatDown {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+.scroll-debug-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 32;
+  padding: 6px 11px;
+  background: rgba(12, 14, 24, 0.85);
+  border: 1px solid rgba(138, 178, 255, 0.45);
+  border-radius: 5px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #cfe0ff;
+}
+
+@media (max-width: 860px) {
+  .dossier-workbench {
+    grid-template-columns: 1fr;
+    height: calc(100vh - 76px);
+  }
+  .dossier-props-tray {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  .tray-caption {
+    display: none;
+  }
+  .desk-prop-card {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px;
+  }
+  .dossier-stamp-bg {
+    display: none;
+  }
+  .cv-links-grid {
+    grid-template-columns: 1fr;
+  }
+  .dossier-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

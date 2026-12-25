@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mochamad Rizkyka — Interactive Story Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/router.css?v=2" />
+</head>
+<body>
+  <main class="portfolio-shell" id="portfolioShell">
+    <iframe
+      id="frameA"
+      class="chapter-frame is-active"
+      title="Interactive Portfolio Chapter"
+      allow="autoplay"
+      allowtransparency="true"
+    ></iframe>
+    <iframe
+      id="frameB"
+      class="chapter-frame is-underlay"
+      title="Preloaded Portfolio Chapter"
+      allow="autoplay"
+      allowtransparency="true"
+      hidden
+    ></iframe>
+
+    <!-- Cross-chapter smooth transition veil -->
+    <div class="router-veil" id="routerVeil" aria-hidden="true"></div>
+
+    <!-- Discreet bottom-left Chapter Switcher for quick review & visitor navigation -->
+    <nav class="chapter-dock" id="chapterDock" aria-label="Chapter Navigation">
+      <button class="chapter-dock-toggle" id="dockToggle" type="button" aria-expanded="false">
+        <span class="dock-dot"></span>
+        <span id="dockActiveLabel">CH.01 // CTRA</span>
+        <span class="dock-caret">▴</span>
+      </button>
+      <div class="chapter-dock-menu" id="dockMenu" hidden>
+        <button class="dock-item" data-ch="1" type="button">
+          <span class="dock-num">01</span>
+          <span class="dock-info">
+            <strong>AGENT CTRA</strong>
+            <small>Detective · Dossier &amp; Proxy</small>
+          </span>
+        </button>
+        <button class="dock-item" data-ch="2" type="button">
+          <span class="dock-num">02</span>
+          <span class="dock-info">
+            <strong>THE TRAIN</strong>
+            <small>Education &amp; Journey · Sakuga</small>
+          </span>
+        </button>
+        <button class="dock-item" data-ch="3" type="button">
+          <span class="dock-num">03</span>
+          <span class="dock-info">
+            <strong>THE WAKE UP</strong>
+            <small>Cyberpunk Penthouse · Repositories</small>
+          </span>
+        </button>
+        <button class="dock-item" data-ch="4" type="button">
+          <span class="dock-num">04</span>
+          <span class="dock-info">
+            <strong>CONTACT</strong>
+            <small>Daytime Terrace · Live2D</small>
+          </span>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <script src="shared/router.js?v=14"></script>
+</body>
+</html>
