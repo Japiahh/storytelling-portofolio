@@ -397,7 +397,7 @@ body.nav-open .vita-nav-trigger {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  padding: 22px 22px 20px;
+  padding: 22px 22px 0;
   background: #faf9f6;
   border-right: 1px solid rgba(20, 20, 24, 0.12);
   box-shadow: 16px 0 48px rgba(0, 0, 0, 0.28);
@@ -439,12 +439,13 @@ body.nav-open .vita-nav-drawer {
   border-color: rgba(20, 20, 24, 0.14);
 }
 
-/* Minimalist Header: Large Centered Logo Only */
+/* Minimalist Header: Large Centered Logo Only (no divider line) */
 .vita-drawer-head {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 0 4px;
+  padding: 12px 0 18px;
+  flex-shrink: 0;
 }
 
 .vita-drawer-logo {
@@ -455,23 +456,18 @@ body.nav-open .vita-nav-drawer {
   filter: drop-shadow(0 6px 14px rgba(173, 118, 16, 0.16));
 }
 
-.vita-drawer-divider {
-  height: 1px;
-  margin: 16px 0 18px;
-  background: linear-gradient(90deg, transparent, rgba(20, 20, 24, 0.16), transparent);
-  flex-shrink: 0;
-}
-
-/* STATE A: Locked Gimmick View (Lulu + No-Entry Sign + Bubble) */
+/* STATE A: Locked Gimmick View (Large Lulu anchored flush to bottom + Bubble) */
 .vita-locked-view {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 8px 4px 12px;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 -22px;
+  padding: 0;
   text-align: center;
+  overflow: hidden;
 }
 
 .vita-locked-view[hidden] {
@@ -480,7 +476,8 @@ body.nav-open .vita-nav-drawer {
 
 .vita-bubble {
   position: relative;
-  max-width: 248px;
+  margin: 0 22px;
+  max-width: 260px;
   padding: 12px 15px;
   border-radius: 14px;
   background: #ffffff;
@@ -491,6 +488,8 @@ body.nav-open .vita-nav-drawer {
   font-size: 14.5px;
   line-height: 1.45;
   color: #1c1c22;
+  z-index: 2;
+  flex-shrink: 0;
 }
 
 .vita-bubble::after {
@@ -507,19 +506,14 @@ body.nav-open .vita-nav-drawer {
 }
 
 .vita-lulu-locked {
-  width: min(246px, 88%);
+  width: 108%;
+  max-height: 62vh;
   height: auto;
   display: block;
   object-fit: contain;
-  margin-top: 2px;
-}
-
-.vita-locked-tag {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  color: rgba(20, 20, 24, 0.34);
+  object-position: bottom center;
+  margin-bottom: -2px;
+  flex-shrink: 0;
 }
 
 /* STATE B: Unlocked 2-Section Menu (Dev Tools + Navigation) */
@@ -529,6 +523,7 @@ body.nav-open .vita-nav-drawer {
   flex-direction: column;
   gap: 0;
   min-height: 0;
+  padding-bottom: 22px;
 }
 
 .vita-unlocked-view[hidden] {
