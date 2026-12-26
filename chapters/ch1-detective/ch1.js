@@ -298,12 +298,15 @@ function presentCompositedFrame(fisheyeStrength, centerX, centerY) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(glProg);
 
+    const isPortrait = canvas.width < canvas.height;
+    const effFisheye = isPortrait ? fisheyeStrength * 0.65 : fisheyeStrength;
+
     // Pass 1: Background Noir Office -> FULL Dramatic Fisheye + Optical Edge CA + Corner Vignette
-    drawWebGLLayer(bgBuf, fisheyeStrength, 0.012, 0.36 + fisheyeStrength * 0.22, centerX, centerY);
+    drawWebGLLayer(bgBuf, effFisheye, 0.012, 0.36 + effFisheye * 0.22, centerX, centerY);
     // Pass 2: Agent CTRA -> 0.0 Fisheye (100% Pure, Crisp, Un-Warped Anime Proportions!)
     drawWebGLLayer(charBuf, 0.0, 0.0, 0.0, centerX, centerY);
     // Pass 3: Foreground Mahogany Desk -> FULL Matching Fisheye Curvature wrapping in front of CTRA!
-    drawWebGLLayer(deskBuf, fisheyeStrength, 0.0, 0.24 + fisheyeStrength * 0.16, centerX, centerY);
+    drawWebGLLayer(deskBuf, effFisheye, 0.0, 0.24 + effFisheye * 0.16, centerX, centerY);
   } else if (ctx2dFallback) {
     ctx2dFallback.clearRect(0, 0, canvas.width, canvas.height);
     ctx2dFallback.drawImage(bgBuf, 0, 0, canvas.width, canvas.height);
@@ -1399,10 +1402,17 @@ function drawCtraAnimeRig(w, h, t, lampPower) {
     pose === "slouch" ? -0.025 : pose === "startled" ? 0.02 : pose === "smug" ? 0.018 : 0;
 
   // Intimate prominent close-up POV sizing (100% pure un-warped anime proportions + clean ahoge headroom!)
-  const drawSize = Math.min(w * 0.66, h * 0.90) * zoom;
-  const baseCx = w * 0.50 - mouse.sx * 20;
+  const isPortrait = w < h && w <= 820;
+  const drawSize = isPortrait
+    ? Math.min(w * 1.18, h * 0.58) * zoom
+    : Math.min(w * 0.66, h * 0.90) * zoom;
+  const baseCx = isPortrait
+    ? w * 0.49 - mouse.sx * 12
+    : w * 0.50 - mouse.sx * 20;
   // Framed clearly above the lowered fisheye desk with generous top headroom for ahoge & fedora!
-  const baseCy = h * (phase === "dossier" ? 0.45 : 0.51) - mouse.sy * 10 + springs.bodyY.value * 0.55;
+  const baseCy = isPortrait
+    ? h * (phase === "dossier" ? 0.50 : 0.535) - mouse.sy * 8 + springs.bodyY.value * 0.45
+    : h * (phase === "dossier" ? 0.45 : 0.51) - mouse.sy * 10 + springs.bodyY.value * 0.55;
 
   const curImg = ch1Imgs[activePoseKey];
   const oldImg = ch1Imgs[prevPoseKey];
@@ -1463,12 +1473,18 @@ function drawForegroundDeskAndDust(w, h, t, dt, lampPower) {
 
   if (deskImg && deskImg.complete && deskImg.naturalWidth > 0) {
     // Pulled-back, lower foreground desk so it frames the bottom ~22-26% cleanly without hiding CTRA's torso/hands!
-    const deskScale = Math.max(w / deskImg.naturalWidth, (h * 0.88) / deskImg.naturalHeight) * (1.03 * zoom);
+    const isPortrait = w < h && w <= 820;
+    const deskScale = isPortrait
+      ? Math.max((w * 1.48) / deskImg.naturalWidth, (h * 0.52) / deskImg.naturalHeight) * zoom
+      : Math.max(w / deskImg.naturalWidth, (h * 0.88) / deskImg.naturalHeight) * (1.03 * zoom);
     const dw = deskImg.naturalWidth * deskScale;
     const dh = deskImg.naturalHeight * deskScale;
-    const dx = (w - dw) * 0.5 - px;
-    // Push desk down cleanly so wooden desktop sits around y ≈ 74%..77% of screen!
-    const dy = h - dh * 0.80 - py * 0.5;
+    const dx = (w - dw) * 0.5 - (isPortrait ? px * 0.45 : px);
+    // On portrait, align flat wooden tabletop (centerTopY = 59.6%) at y ≈ 71.5% of screen so it
+    // sits prominently above the bottom dialogue box while cleanly covering CTRA's torso cut edge!
+    const dy = isPortrait
+      ? h * 0.715 - dh * 0.596 - py * 0.35
+      : h - dh * 0.80 - py * 0.5;
 
     // Soft warm glow cast by the emerald banker's lamp bulb (full-canvas fillRect so zero hard clipping edge!)
     ctx.save();

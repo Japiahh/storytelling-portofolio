@@ -17,7 +17,7 @@ const CHAPTERS = {
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=34",
+    src: "chapters/ch1-detective/index.html?v=35",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
