@@ -97,6 +97,7 @@ const vitaLockedView = document.getElementById("vitaLockedView");
 const vitaUnlockedView = document.getElementById("vitaUnlockedView");
 const vitaDevModeBtn = document.getElementById("vitaDevModeBtn");
 const vitaSoundBtn = document.getElementById("vitaSoundBtn");
+const vitaResetAchieveBtn = document.getElementById("vitaResetAchieveBtn");
 const vitaChapterTools = document.getElementById("vitaChapterTools");
 const vitaNavItems = Array.from(document.querySelectorAll(".vita-nav-item"));
 const vitaAchievementToast = document.getElementById("vitaAchievementToast");
@@ -313,6 +314,17 @@ if (vitaSoundBtn) {
     } catch (_) {}
     updateVitaNavUI();
     syncFrameSound(activeFrame);
+  });
+}
+
+if (vitaResetAchieveBtn) {
+  vitaResetAchieveBtn.addEventListener("click", () => {
+    storyCompleted = false;
+    try {
+      localStorage.removeItem(STORY_DONE_KEY);
+    } catch (_) {}
+    hideAchievementToast();
+    setGlobalDevMode(false);
   });
 }
 
