@@ -27,7 +27,7 @@ const CHAPTERS = {
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=80",
+    src: "chapters/ch3-wakeup/index.html?v=81",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
