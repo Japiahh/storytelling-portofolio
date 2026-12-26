@@ -1739,6 +1739,32 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); setEditLayoutMode(false); return; }
   }
 
+  if (devMode) {
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Backspace") {
+      e.preventDefault();
+      stepBackward();
+      return;
+    } else if (e.key === "r" || e.key === "R") {
+      resetScene();
+      return;
+    }
+  }
+
+  if (roomIndex === 0 && !roomTransition) {
+    const ignoredKeys = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "Tab", "Escape"]);
+    if (
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !ignoredKeys.has(e.key) &&
+      !/^F\d{1,2}$/.test(e.key)
+    ) {
+      e.preventDefault();
+      stepForward();
+      return;
+    }
+  }
+
   if (e.key === "ArrowRight") {
     e.preventDefault();
     stepForward();
@@ -1751,14 +1777,6 @@ window.addEventListener("keydown", (e) => {
       enterNextRoom();
     }
     return;
-  }
-
-  if (!devMode) return;
-  if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "Backspace") {
-    e.preventDefault();
-    stepBackward();
-  } else if (e.key === "r" || e.key === "R") {
-    resetScene();
   }
 });
 
@@ -5573,5 +5591,17 @@ canvas.addEventListener("click", (e) => {
     window.open(hit.url, "_blank", "noopener,noreferrer");
   }
 });
+
+// Click anywhere on the stage in Room 1 (outside interactive controls) to advance beats effortlessly
+const stageViewportEl = document.getElementById("stageViewport");
+if (stageViewportEl) {
+  stageViewportEl.addEventListener("click", (e) => {
+    if (roomIndex !== 0 || roomTransition || editLayoutMode) return;
+    if (e.target && e.target.closest && e.target.closest("button, a, input, .hud-top, .dev-layout-bar")) {
+      return;
+    }
+    stepForward();
+  });
+}
 
 loadAllLayers();
