@@ -114,7 +114,9 @@ window.addEventListener("resize", resizeHandsCanvas);
 resizeHandsCanvas();
 
 let lastFrameTime = performance.now();
+let handsLoopActive = true;
 function renderCoverHands(now) {
+  if (!handsLoopActive || isEnteringCh1) return;
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
   const t = now * 0.001;
@@ -181,18 +183,12 @@ function renderCoverHands(now) {
 
     if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
       hctx.save();
-      hctx.shadowColor = "rgba(12, 12, 18, 0.24)";
-      hctx.shadowBlur = 16;
-      hctx.shadowOffsetY = 8;
       hctx.translate(ox + reachWave * 6.5 - mouse.sx * 8, oy + breathPerp - mouse.sy * 4);
       hctx.drawImage(handImgs.handLulu, 0, 0, drawW, drawH);
       hctx.restore();
     }
     if (handImgs.handCitra && handImgs.handCitra.complete && handImgs.handCitra.naturalWidth > 0) {
       hctx.save();
-      hctx.shadowColor = "rgba(12, 12, 18, 0.22)";
-      hctx.shadowBlur = 16;
-      hctx.shadowOffsetY = 8;
       hctx.translate(ox - reachWave * 6.5 - mouse.sx * 8, oy - breathPerp * 0.85 - mouse.sy * 4);
       hctx.drawImage(handImgs.handCitra, 0, 0, drawW, drawH);
       hctx.restore();
@@ -243,9 +239,20 @@ function renderCoverHands(now) {
     hctx.restore();
   }
 
-  requestAnimationFrame(renderCoverHands);
+  if (currentPage === 0) {
+    requestAnimationFrame(renderCoverHands);
+  } else {
+    handsLoopActive = false;
+  }
 }
 requestAnimationFrame(renderCoverHands);
+
+function resumeHandsLoop() {
+  if (handsLoopActive || isEnteringCh1) return;
+  handsLoopActive = true;
+  lastFrameTime = performance.now();
+  requestAnimationFrame(renderCoverHands);
+}
 
 // =========================================================================
 // PAGE 2: LULU PROLOGUE VISUAL NOVEL (11 Beats + Ch.1 Detective Teaser!)
@@ -673,11 +680,9 @@ async function enterChapter1() {
 
   // Pre-warm audio context inside user gesture so silver coin SFX always rings cleanly!
   ensureAudioCtx();
+  handsLoopActive = false;
 
   const hasRouter = Boolean(window.parent && window.parent !== window);
-  if (hasRouter) {
-    window.parent.postMessage({ type: "PORTFOLIO_STAGE_UNDERLAY", chapter: 1 }, "*");
-  }
 
   if (!ch1IntroStage || !ch1IntroVeil) {
     if (hasRouter) {
@@ -688,22 +693,27 @@ async function enterChapter1() {
     return;
   }
 
-  // Stage 1: Smooth fade to pure pitch black over the Prologue stage
+  // Stage 1: Smooth 60fps fade to pure pitch black BEFORE mounting heavy Ch1 underlay!
   ch1IntroStage.hidden = false;
   ch1IntroVeil.style.transition = "none";
   ch1IntroVeil.style.opacity = "0";
   void ch1IntroVeil.offsetWidth;
-  ch1IntroVeil.style.transition = "opacity 1.05s cubic-bezier(0.25, 0.1, 0.25, 1)";
+  ch1IntroVeil.style.transition = "opacity 0.95s cubic-bezier(0.25, 0.1, 0.25, 1)";
   ch1IntroVeil.style.opacity = "1";
 
-  await waitMsFixed(1100);
+  await waitMsFixed(1020);
+
+  // Now that the screen is 100% black, silently stage Chapter 1 in standby mode (paused 0% GPU!)
+  if (hasRouter) {
+    window.parent.postMessage({ type: "PORTFOLIO_STAGE_UNDERLAY", chapter: 1 }, "*");
+  }
 
   // Make Cover document transparent behind #ch1IntroVeil (100% solid black)
   // so the final veil fade directly reveals Chapter 1's live rainy office with ZERO reload flash!
   document.documentElement.classList.add("in-ch1-reveal");
   document.body.classList.add("in-ch1-reveal");
 
-  await waitMsFixed(420);
+  await waitMsFixed(380);
 
   // Stage 2: Absurd Noir Fairy-Tale Narration ("Once upon a time...")
   if (ch1IntroEyebrow) ch1IntroEyebrow.classList.add("is-visible");
@@ -891,6 +901,7 @@ function goToPage(pageIdx) {
   } else {
     stopLuluVoice();
     resetPrologueStage();
+    resumeHandsLoop();
   }
 }
 

@@ -416,6 +416,8 @@ const dustMotes = Array.from({ length: 28 }, () => ({
 const URL_PARAMS = new URLSearchParams(window.location.search);
 let isStandby = URL_PARAMS.get("standby") === "1";
 let standbyVol = isStandby ? 0.0 : 1.0;
+let loopRunning = !isStandby;
+let standbySingleFrameRendered = false;
 if (isStandby) {
   document.body.classList.add("is-standby");
 }
@@ -1581,7 +1583,35 @@ function loop(now) {
   }
 
   updateAudioLevels();
+  if (loopRunning) {
+    requestAnimationFrame(loop);
+  }
+}
+
+function ensureLoopRunning() {
+  if (loopRunning) return;
+  loopRunning = true;
+  lastTime = performance.now();
   requestAnimationFrame(loop);
+}
+
+function renderOneStandbyFrame() {
+  if (loopRunning) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const t = performance.now() / 1000;
+  const lampPower = Math.max(0.25, springs.lampDim.value);
+  ctx = bgCtx;
+  ctx.clearRect(0, 0, w, h);
+  drawNoirOfficeBackground(w, h, t, 0.016, lampPower);
+  ctx = charCtx;
+  ctx.clearRect(0, 0, w, h);
+  drawCtraAnimeRig(w, h, t, lampPower);
+  ctx = deskCtx;
+  ctx.clearRect(0, 0, w, h);
+  drawForegroundDeskAndDust(w, h, t, 0.016, lampPower);
+  presentCompositedFrame(springs.fisheye.value, 0.50, 0.46);
+  standbySingleFrameRendered = true;
 }
 
 // =========================================================================
@@ -1721,6 +1751,9 @@ window.addEventListener("message", (e) => {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     standbyVol = level;
     audioOn = e.data.soundOn !== false;
+    if (level > 0.005) {
+      ensureLoopRunning();
+    }
     if (audioOn && level > 0.01) {
       try {
         startAudioEngine();
@@ -1733,6 +1766,7 @@ window.addEventListener("message", (e) => {
     isStandby = false;
     standbyVol = 1.0;
     document.body.classList.remove("is-standby");
+    ensureLoopRunning();
     try {
       if (localStorage.getItem("portfolio_sound_pref") === "off") audioOn = false;
       else audioOn = true;
@@ -1750,11 +1784,18 @@ window.addEventListener("message", (e) => {
   }
 });
 
-window.addEventListener("resize", resizeCanvases);
+window.addEventListener("resize", () => {
+  resizeCanvases();
+  if (isStandby && !loopRunning) renderOneStandbyFrame();
+});
 initFisheyeWebGL();
 resizeCanvases();
 loadCh1Assets();
 if (!isStandby) {
   enterPart1(0);
+  requestAnimationFrame(loop);
+} else {
+  // Render just 1 crisp standby frame once assets settle -> 0% CPU/GPU usage during Cover narration!
+  setTimeout(renderOneStandbyFrame, 350);
+  setTimeout(renderOneStandbyFrame, 1100);
 }
-requestAnimationFrame(loop);

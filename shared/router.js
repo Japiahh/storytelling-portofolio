@@ -6,14 +6,14 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=11",
+    src: "chapters/ch0-cover/index.html?v=12",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=23",
+    src: "chapters/ch1-detective/index.html?v=24",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
