@@ -1133,3 +1133,8 @@ body.in-blackout #ch1Canvas {
     align-items: stretch;
   }
 }
+
+/* Hide per-chapter session HUD buttons for clean global navbar redesign */
+.ch1-hud {
+  display: none !important;
+}

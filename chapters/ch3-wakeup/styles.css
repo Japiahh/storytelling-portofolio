@@ -1783,3 +1783,8 @@ body.is-standby .progress-rail {
   transform: translateY(-6px);
   transition: opacity 1.2s ease, transform 1.2s ease;
 }
+
+/* Hide per-chapter session HUD buttons for clean global navbar redesign */
+.hud-top {
+  display: none !important;
+}

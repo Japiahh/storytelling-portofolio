@@ -739,3 +739,9 @@ body.in-ch1-reveal .cover-stage {
     height: 86vh;
   }
 }
+
+/* Hide per-chapter session HUD buttons for clean global navbar redesign */
+.vn-top-bar,
+.ch1-intro-skip {
+  display: none !important;
+}

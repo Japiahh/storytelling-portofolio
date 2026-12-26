@@ -895,3 +895,8 @@ body.in-outro-reveal .wipe-rail {
   width: 0%;
   background: linear-gradient(90deg, #9ce6ff, #ffd699);
 }
+
+/* Hide per-chapter session HUD buttons for clean global navbar redesign */
+.ch2-hud {
+  display: none !important;
+}

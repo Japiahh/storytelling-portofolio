@@ -285,3 +285,8 @@ body {
   font-size: 11px;
   color: rgba(196, 204, 224, 0.72);
 }
+
+/* Temporarily hide old chapter dock while designing the new global navbar */
+#chapterDock {
+  display: none !important;
+}

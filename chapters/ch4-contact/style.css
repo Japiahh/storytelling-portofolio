@@ -719,3 +719,8 @@ body {
     padding: 58px 12px 62px 12px;
   }
 }
+
+/* Hide per-chapter session HUD buttons for clean global navbar redesign */
+.l2d-top-bar {
+  display: none !important;
+}
