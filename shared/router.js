@@ -6,7 +6,7 @@ const CHAPTERS = {
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=20",
+    src: "chapters/ch1-detective/index.html?v=21",
     accent: "#e8b46c",
   },
   2: {

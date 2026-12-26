@@ -1014,13 +1014,13 @@ function enterBlackoutScrollStage() {
   }
   updateBlackoutVisuals();
 
-  // Crisp pure-black pause (~0.95s), then each phrase dissolves smoothly out of soft blur
+  // Contemplative pure-black pause (~2.8s), then each phrase dissolves slowly out of soft blur
   const lineEls = Array.from(philosophyLinesEl.querySelectorAll(".philosophy-line"));
   lineEls.forEach((el, idx) => {
     twistTimers.push(
       setTimeout(() => {
         el.classList.add("revealed");
-      }, 950 + idx * 1250)
+      }, 2800 + idx * 3100)
     );
   });
 
@@ -1028,7 +1028,7 @@ function enterBlackoutScrollStage() {
     setTimeout(() => {
       blackoutReadyToScroll = true;
       scrollDownCue.classList.add("visible");
-    }, 950 + lineEls.length * 1150)
+    }, 2800 + lineEls.length * 3050)
   );
 }
 
