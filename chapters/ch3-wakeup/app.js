@@ -5240,6 +5240,16 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_PAUSE") {
+    isPaused = Boolean(e.data.paused);
+    if (isPaused) {
+      if (ambCtx && ambCtx.state === "running") ambCtx.suspend().catch(() => {});
+      if (lofiCtx && lofiCtx.state === "running") lofiCtx.suspend().catch(() => {});
+    } else {
+      doomLastTick = performance.now();
+      if (ambCtx && ambCtx.state === "suspended" && ambientOn) ambCtx.resume().catch(() => {});
+      if (lofiCtx && lofiCtx.state === "suspended" && ambientOn && !lofiUserMuted) lofiCtx.resume().catch(() => {});
+    }
   } else if (e.data.type === "CH3_SET_STANDBY_VOLUME") {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     ch3StandbySoundAllowed = e.data.soundOn !== false;
@@ -5275,7 +5285,13 @@ window.addEventListener("message", (e) => {
   }
 });
 
+let isPaused = false;
 function renderLoop(now = 0) {
+  if (isPaused) {
+    doomLastTick = now;
+    requestAnimationFrame(renderLoop);
+    return;
+  }
   const t = now / 1000;
   currentFrame += (targetFrame - currentFrame) * 0.16;
   if (Math.abs(targetFrame - currentFrame) < 0.002) currentFrame = targetFrame;

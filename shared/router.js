@@ -6,35 +6,35 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=17",
+    src: "chapters/ch0-cover/index.html?v=18",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=28",
+    src: "chapters/ch1-detective/index.html?v=29",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=57",
+    src: "chapters/ch2-train/index.html?v=58",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=81",
+    src: "chapters/ch3-wakeup/index.html?v=82",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
   4: {
     id: 4,
     shortLabel: "CH.04 // CONTACT",
-    src: "chapters/ch4-contact/index.html?v=18",
+    src: "chapters/ch4-contact/index.html?v=19",
     accent: "#38a2ff",
     luluQuip: "Ch.04: She's finally just Citra!",
   },
@@ -53,11 +53,54 @@ const dockDot = chapterDock.querySelector(".dock-dot");
 const dockItems = Array.from(document.querySelectorAll(".dock-item"));
 const chibiMascotBtn = document.getElementById("chibiMascotBtn");
 const chibiTooltip = document.getElementById("chibiTooltip");
+const vitaNavTrigger = document.getElementById("vitaNavTrigger");
+const vitaNavDrawer = document.getElementById("vitaNavDrawer");
+const vitaNavClose = document.getElementById("vitaNavClose");
+const stagePauseScrim = document.getElementById("stagePauseScrim");
 
 let activeChapterId = 0;
 let isSwitching = false;
 let globalDevMode = false;
 let parentCtrlShiftArmed = false;
+let navOpen = false;
+
+function syncFramePause(frame) {
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.postMessage({ type: "PORTFOLIO_PAUSE", paused: navOpen }, "*");
+  } catch (_) {}
+}
+
+function setNavOpen(open) {
+  navOpen = Boolean(open);
+  document.body.classList.toggle("nav-open", navOpen);
+  if (vitaNavTrigger) {
+    vitaNavTrigger.setAttribute("aria-expanded", navOpen ? "true" : "false");
+  }
+  if (vitaNavDrawer) {
+    vitaNavDrawer.setAttribute("aria-hidden", navOpen ? "false" : "true");
+  }
+  if (navOpen) {
+    setDockOpen(false);
+  }
+  syncFramePause(activeFrame);
+  if (!navOpen && activeFrame && activeFrame.contentWindow) {
+    try { activeFrame.contentWindow.focus(); } catch (_) {}
+  }
+}
+
+if (vitaNavTrigger) {
+  vitaNavTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setNavOpen(!navOpen);
+  });
+}
+if (vitaNavClose) {
+  vitaNavClose.addEventListener("click", () => setNavOpen(false));
+}
+if (stagePauseScrim) {
+  stagePauseScrim.addEventListener("click", () => setNavOpen(false));
+}
 
 function syncFrameDevMode(frame) {
   if (!frame || !frame.contentWindow) return;
@@ -76,6 +119,11 @@ function setGlobalDevMode(on, fromChild = false) {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && navOpen) {
+    e.preventDefault();
+    setNavOpen(false);
+    return;
+  }
   if ((e.ctrlKey && e.key === "Shift") || (e.shiftKey && e.key === "Control")) {
     if (!e.repeat && !parentCtrlShiftArmed) {
       parentCtrlShiftArmed = true;
@@ -197,6 +245,7 @@ function navigateToChapter(chId, opts = {}) {
     activeFrame.onload = () => {
       try {
         syncFrameDevMode(activeFrame);
+        if (navOpen) syncFramePause(activeFrame);
         activeFrame.contentWindow.focus();
       } catch (_) {}
       setTimeout(() => {

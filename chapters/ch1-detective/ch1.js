@@ -1532,7 +1532,13 @@ function drawForegroundDeskAndDust(w, h, t, dt, lampPower) {
 // MAIN 60FPS ANIMATION LOOP
 // =========================================================================
 let lastTime = performance.now();
+let isPaused = false;
 function loop(now) {
+  if (isPaused) {
+    lastTime = now;
+    if (loopRunning) requestAnimationFrame(loop);
+    return;
+  }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
   const t = now / 1000;
@@ -1753,6 +1759,14 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_PAUSE") {
+    isPaused = Boolean(e.data.paused);
+    if (isPaused) {
+      if (actx && actx.state === "running") actx.suspend().catch(() => {});
+    } else {
+      lastTime = performance.now();
+      if (actx && actx.state === "suspended" && audioOn) actx.resume().catch(() => {});
+    }
   } else if (e.data.type === "CH1_SET_STANDBY_VOLUME") {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     standbyVol = level;

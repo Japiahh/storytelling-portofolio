@@ -115,8 +115,15 @@ resizeHandsCanvas();
 
 let lastFrameTime = performance.now();
 let handsLoopActive = true;
+let isPaused = false;
+let voicePausedByNav = false;
 function renderCoverHands(now) {
   if (!handsLoopActive || isEnteringCh1) return;
+  if (isPaused) {
+    lastFrameTime = now;
+    requestAnimationFrame(renderCoverHands);
+    return;
+  }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
   const t = now * 0.001;
@@ -953,8 +960,30 @@ function setDevMode(on, fromParent = false) {
 }
 
 window.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "PORTFOLIO_DEV_MODE") {
+  if (!e.data || typeof e.data !== "object") return;
+  if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_PAUSE") {
+    isPaused = Boolean(e.data.paused);
+    if (isPaused) {
+      if (currentVoiceAudio && !currentVoiceAudio.paused) {
+        try { currentVoiceAudio.pause(); voicePausedByNav = true; } catch (_) {}
+      }
+      if (sfxCtx && sfxCtx.state === "running") {
+        sfxCtx.suspend().catch(() => {});
+      }
+    } else {
+      lastFrameTime = performance.now();
+      if (sfxCtx && sfxCtx.state === "suspended" && soundEnabled) {
+        sfxCtx.resume().catch(() => {});
+      }
+      if (voicePausedByNav && currentVoiceAudio && soundEnabled) {
+        voicePausedByNav = false;
+        currentVoiceAudio.play().catch(() => {});
+      } else {
+        voicePausedByNav = false;
+      }
+    }
   }
 });
 

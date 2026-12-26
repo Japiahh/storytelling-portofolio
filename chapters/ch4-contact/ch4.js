@@ -1250,8 +1250,14 @@ function getDecoupledL2dState(t, nowMs, dt) {
 // =========================================================================
 let citraScreenRect = { x: 0, y: 0, w: 0, h: 0 };
 let lastTime = performance.now();
+let isPaused = false;
 
 function loop(now) {
+  if (isPaused) {
+    lastTime = now;
+    requestAnimationFrame(loop);
+    return;
+  }
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
   const t = now / 1000;
@@ -1521,8 +1527,17 @@ function setDevMode(on, fromParent = false) {
 }
 
 window.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "PORTFOLIO_DEV_MODE") {
+  if (!e.data || typeof e.data !== "object") return;
+  if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_PAUSE") {
+    isPaused = Boolean(e.data.paused);
+    if (isPaused) {
+      if (actx && actx.state === "running") actx.suspend().catch(() => {});
+    } else {
+      lastTime = performance.now();
+      if (actx && actx.state === "suspended" && audioOn) actx.resume().catch(() => {});
+    }
   }
 });
 

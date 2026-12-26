@@ -7,30 +7,76 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared/router.css?v=5" />
+  <link rel="stylesheet" href="shared/router.css?v=6" />
 </head>
 <body>
   <main class="portfolio-shell" id="portfolioShell">
-    <iframe
-      id="frameA"
-      class="chapter-frame is-active"
-      title="Interactive Portfolio Chapter"
-      allow="autoplay"
-      allowtransparency="true"
-    ></iframe>
-    <iframe
-      id="frameB"
-      class="chapter-frame is-underlay"
-      title="Preloaded Portfolio Chapter"
-      allow="autoplay"
-      allowtransparency="true"
-      hidden
-    ></iframe>
+    <!-- Vita Neural Collective Off-Canvas Push Sidebar (1/5 viewport width, Lulu gold & black) -->
+    <aside class="vita-nav-drawer" id="vitaNavDrawer" aria-label="Vita Neural Collective Navigation" aria-hidden="true">
+      <div class="vita-drawer-head">
+        <div class="vita-brand">
+          <img class="vita-drawer-logo" src="shared/assets/vita_logo_lulu.png?v=1" alt="Vita Neural Collective" draggable="false" />
+          <div class="vita-brand-text">
+            <span class="vita-brand-top">VITA NEURAL</span>
+            <span class="vita-brand-sub">COLLECTIVE</span>
+          </div>
+        </div>
+        <button class="vita-nav-close" id="vitaNavClose" type="button" aria-label="Close navigation" title="Close (Esc)">×</button>
+      </div>
 
-    <!-- Cross-chapter smooth transition veil -->
-    <div class="router-veil" id="routerVeil" aria-hidden="true"></div>
+      <div class="vita-drawer-divider" aria-hidden="true"></div>
 
-    <!-- Global Chibi Lulu Narrator Mascot + Chapter Switcher Navbar (visible across all chapters!) -->
+      <div class="vita-drawer-body">
+        <div class="vita-drawer-placeholder">
+          <span class="vita-paused-dot" aria-hidden="true"></span>
+          <span>MENU · PAUSED</span>
+        </div>
+      </div>
+
+      <div class="vita-drawer-foot">
+        <span class="vita-foot-title">Ritrovare la Vita</span>
+      </div>
+    </aside>
+
+    <!-- Entire Active Stage pushes right by 1/5 viewport & grays out when navbar opens -->
+    <div class="stage-push-wrap" id="stagePushWrap">
+      <iframe
+        id="frameA"
+        class="chapter-frame is-active"
+        title="Interactive Portfolio Chapter"
+        allow="autoplay"
+        allowtransparency="true"
+      ></iframe>
+      <iframe
+        id="frameB"
+        class="chapter-frame is-underlay"
+        title="Preloaded Portfolio Chapter"
+        allow="autoplay"
+        allowtransparency="true"
+        hidden
+      ></iframe>
+
+      <!-- Cross-chapter smooth transition veil -->
+      <div class="router-veil" id="routerVeil" aria-hidden="true"></div>
+
+      <!-- Click-to-resume scrim over paused grayscale content -->
+      <div class="stage-pause-scrim" id="stagePauseScrim" aria-hidden="true"></div>
+    </div>
+
+    <!-- Unobtrusive Top-Left Vita Neural Collective Trigger (Lulu gold & black) -->
+    <button
+      class="vita-nav-trigger"
+      id="vitaNavTrigger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="vitaNavDrawer"
+      aria-label="Open Vita Neural Collective menu"
+      title="Vita Neural Collective"
+    >
+      <img class="vita-trigger-img" src="shared/assets/vita_logo_lulu.png?v=1" alt="Vita Neural Collective" draggable="false" />
+    </button>
+
+    <!-- Global Chibi Lulu Narrator Mascot + Chapter Switcher Navbar (Dev Mode only) -->
     <nav class="chapter-dock" id="chapterDock" aria-label="Chapter Navigation">
       <div class="dock-mascot-bar">
         <button class="chibi-mascot-btn" id="chibiMascotBtn" type="button" aria-label="Lulu Narrator Menu" title="Lulu · Chapter Menu">
@@ -84,6 +130,6 @@
     </nav>
   </main>
 
-  <script src="shared/router.js?v=42"></script>
+  <script src="shared/router.js?v=43"></script>
 </body>
 </html>
