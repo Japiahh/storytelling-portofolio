@@ -1784,10 +1784,10 @@ body.is-standby .progress-rail {
   transition: opacity 1.2s ease, transform 1.2s ease;
 }
 
-/* Hide per-chapter session HUD buttons & prompts for clean global navbar redesign */
-.hud-top,
-.scroll-prompt,
-.ending-caption,
-.progress-rail {
+/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
+body:not(.dev-mode-active) .hud-top,
+body:not(.dev-mode-active) .scroll-prompt,
+body:not(.dev-mode-active) .ending-caption,
+body:not(.dev-mode-active) .progress-rail {
   display: none !important;
 }

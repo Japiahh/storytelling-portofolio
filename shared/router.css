@@ -286,7 +286,7 @@ body {
   color: rgba(196, 204, 224, 0.72);
 }
 
-/* Temporarily hide old chapter dock while designing the new global navbar */
-#chapterDock {
+/* Show chapter dock & switcher only when Dev Mode (Ctrl+Shift) is active */
+body:not(.dev-mode-active) #chapterDock {
   display: none !important;
 }

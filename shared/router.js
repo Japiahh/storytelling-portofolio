@@ -6,35 +6,35 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=14",
+    src: "chapters/ch0-cover/index.html?v=15",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=26",
+    src: "chapters/ch1-detective/index.html?v=27",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=55",
+    src: "chapters/ch2-train/index.html?v=56",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=77",
+    src: "chapters/ch3-wakeup/index.html?v=78",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
   4: {
     id: 4,
     shortLabel: "CH.04 // CONTACT",
-    src: "chapters/ch4-contact/index.html?v=17",
+    src: "chapters/ch4-contact/index.html?v=18",
     accent: "#38a2ff",
     luluQuip: "Ch.04: She's finally just Citra!",
   },
@@ -56,6 +56,36 @@ const chibiTooltip = document.getElementById("chibiTooltip");
 
 let activeChapterId = 0;
 let isSwitching = false;
+let globalDevMode = false;
+let parentCtrlShiftArmed = false;
+
+function syncFrameDevMode(frame) {
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.postMessage({ type: "PORTFOLIO_DEV_MODE", active: globalDevMode }, "*");
+  } catch (_) {}
+}
+
+function setGlobalDevMode(on, fromChild = false) {
+  globalDevMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", globalDevMode);
+  if (!globalDevMode) setDockOpen(false);
+  if (!fromChild) {
+    syncFrameDevMode(activeFrame);
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey && e.key === "Shift") || (e.shiftKey && e.key === "Control")) {
+    if (!e.repeat && !parentCtrlShiftArmed) {
+      parentCtrlShiftArmed = true;
+      setGlobalDevMode(!globalDevMode);
+    }
+  }
+});
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Control" || e.key === "Shift") parentCtrlShiftArmed = false;
+});
 
 function getRequestedChapterFromURL() {
   const params = new URLSearchParams(window.location.search);
@@ -137,6 +167,7 @@ function promoteUnderlayChapter(chId) {
   try {
     const activateType = chId === 1 ? "CH1_ACTIVATE" : chId === 3 ? "CH3_ACTIVATE" : "CH2_ACTIVATE";
     activeFrame.contentWindow.postMessage({ type: activateType }, "*");
+    syncFrameDevMode(activeFrame);
     activeFrame.contentWindow.focus();
   } catch (_) {}
 
@@ -164,7 +195,10 @@ function navigateToChapter(chId, opts = {}) {
     activeFrame.className = "chapter-frame is-active";
     activeFrame.hidden = false;
     activeFrame.onload = () => {
-      try { activeFrame.contentWindow.focus(); } catch (_) {}
+      try {
+        syncFrameDevMode(activeFrame);
+        activeFrame.contentWindow.focus();
+      } catch (_) {}
       setTimeout(() => {
         routerVeil.classList.remove("active");
         isSwitching = false;
@@ -235,7 +269,9 @@ window.addEventListener("click", (e) => {
 window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   const msg = e.data;
-  if (msg.type === "PORTFOLIO_NAV" && CHAPTERS[msg.chapter]) {
+  if (msg.type === "PORTFOLIO_DEV_MODE") {
+    setGlobalDevMode(Boolean(msg.active), true);
+  } else if (msg.type === "PORTFOLIO_NAV" && CHAPTERS[msg.chapter]) {
     navigateToChapter(msg.chapter, { instant: Boolean(msg.instant) });
   } else if (msg.type === "PORTFOLIO_STAGE_UNDERLAY" && CHAPTERS[msg.chapter]) {
     stageUnderlayChapter(msg.chapter);

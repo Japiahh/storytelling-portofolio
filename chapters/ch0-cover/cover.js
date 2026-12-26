@@ -943,7 +943,32 @@ window.addEventListener("touchend", (e) => {
   else if (dy < -40 && currentPage === 1) goToPage(0);
 }, { passive: true });
 
+let devMode = false;
+let ctrlShiftArmed = false;
+
+function setDevMode(on, fromParent = false) {
+  devMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", devMode);
+  if (!fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_DEV_MODE", active: devMode }, "*");
+  }
+}
+
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "PORTFOLIO_DEV_MODE") {
+    setDevMode(Boolean(e.data.active), true);
+  }
+});
+
 window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey && e.key === "Shift") || (e.shiftKey && e.key === "Control")) {
+    if (!e.repeat && !ctrlShiftArmed) {
+      ctrlShiftArmed = true;
+      setDevMode(!devMode);
+    }
+    return;
+  }
+
   if (isEnteringCh1) {
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();
@@ -971,4 +996,8 @@ window.addEventListener("keydown", (e) => {
       advanceVnDialogue();
     }
   }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Control" || e.key === "Shift") ctrlShiftArmed = false;
 });

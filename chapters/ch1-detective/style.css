@@ -1134,9 +1134,9 @@ body.in-blackout #ch1Canvas {
   }
 }
 
-/* Hide per-chapter session HUD buttons & prompts for clean global navbar redesign */
-.ch1-hud,
-.scroll-down-cue,
-.scroll-debug-pill {
+/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
+body:not(.dev-mode-active) .ch1-hud,
+body:not(.dev-mode-active) .scroll-down-cue,
+body:not(.dev-mode-active) .scroll-debug-pill {
   display: none !important;
 }

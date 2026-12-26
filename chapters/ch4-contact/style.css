@@ -720,7 +720,7 @@ body {
   }
 }
 
-/* Hide per-chapter session HUD buttons for clean global navbar redesign */
-.l2d-top-bar {
+/* Show per-chapter session HUD buttons only in Dev Mode (Ctrl+Shift) */
+body:not(.dev-mode-active) .l2d-top-bar {
   display: none !important;
 }

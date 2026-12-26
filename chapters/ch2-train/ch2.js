@@ -1265,7 +1265,9 @@ if (!isStandby) {
 // Listen for seamless router standby volume & zero-gap activation messages from Chapter 1!
 window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
-  if (e.data.type === "CH2_SET_STANDBY_VOLUME") {
+  if (e.data.type === "PORTFOLIO_DEV_MODE") {
+    setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "CH2_SET_STANDBY_VOLUME") {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     audioOn = e.data.soundOn !== false;
     soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
@@ -2567,8 +2569,9 @@ function savePropLayout(flashBtn = false) {
   } catch (_) {}
 }
 
-function setDevMode(on) {
+function setDevMode(on, fromParent = false) {
   devMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", devMode);
   if (devPanel) devPanel.hidden = !devMode;
   if (devToggleBtn) {
     devToggleBtn.hidden = false;
@@ -2577,6 +2580,9 @@ function setDevMode(on) {
   if (devMode) {
     closePropModal();
     syncDevInspector();
+  }
+  if (!fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_DEV_MODE", active: devMode }, "*");
   }
 }
 

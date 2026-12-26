@@ -1534,8 +1534,9 @@ function resetScene() {
   renderMessagesInstantUpTo(0);
 }
 
-function setDevMode(enabled) {
-  devMode = enabled;
+function setDevMode(enabled, fromParent = false) {
+  devMode = Boolean(enabled);
+  document.body.classList.toggle("dev-mode-active", devMode);
   devBadge.hidden = !devMode;
   prevBtn.hidden = !devMode;
   jumpEndBtn.hidden = !devMode;
@@ -1545,6 +1546,9 @@ function setDevMode(enabled) {
   r2ReplayBtn.hidden = !devMode;
   if (!devMode) {
     setEditLayoutMode(false);
+  }
+  if (!fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_DEV_MODE", active: devMode }, "*");
   }
 }
 
@@ -5213,7 +5217,9 @@ if (!ch3IsStandby) {
 // Listen for seamless router activation & standby audio fade-in from Chapter 2's lighter outro!
 window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
-  if (e.data.type === "CH3_SET_STANDBY_VOLUME") {
+  if (e.data.type === "PORTFOLIO_DEV_MODE") {
+    setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "CH3_SET_STANDBY_VOLUME") {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     ch3StandbySoundAllowed = e.data.soundOn !== false;
     if (!ch3StandbySoundAllowed) {

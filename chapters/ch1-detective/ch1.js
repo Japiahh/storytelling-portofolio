@@ -1695,13 +1695,17 @@ window.addEventListener("touchmove", (e) => {
 
 // Keyboard controls + Dev Mode (Ctrl + Shift)
 let ctrlShiftArmed = false;
-function setDevMode(on) {
-  devMode = on;
+function setDevMode(on, fromParent = false) {
+  devMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", devMode);
   devBadge.hidden = !devMode;
   [jumpPart1Btn, jumpPart2Btn, jumpPart3Btn, jumpBlackoutBtn].forEach((b) => {
     b.hidden = !devMode;
   });
   if (phase === "blackout") updateBlackoutVisuals();
+  if (!fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_DEV_MODE", active: devMode }, "*");
+  }
 }
 
 window.addEventListener("keydown", (e) => {
@@ -1747,7 +1751,9 @@ jumpBlackoutBtn.addEventListener("click", () => {
 // Seamless standby activation & volume swell when revealed from Cover cinematic intro!
 window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
-  if (e.data.type === "CH1_SET_STANDBY_VOLUME") {
+  if (e.data.type === "PORTFOLIO_DEV_MODE") {
+    setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "CH1_SET_STANDBY_VOLUME") {
     const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
     standbyVol = level;
     audioOn = e.data.soundOn !== false;

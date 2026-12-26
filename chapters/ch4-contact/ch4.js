@@ -1509,12 +1509,40 @@ function toggleFocusUi() {
   if (focusLabel) focusLabel.textContent = uiHidden ? "SHOW UI" : "FOCUS L2D";
 }
 
+let devMode = false;
+let ctrlShiftArmed = false;
+
+function setDevMode(on, fromParent = false) {
+  devMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", devMode);
+  if (!fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_DEV_MODE", active: devMode }, "*");
+  }
+}
+
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "PORTFOLIO_DEV_MODE") {
+    setDevMode(Boolean(e.data.active), true);
+  }
+});
+
 if (focusBtn) focusBtn.addEventListener("click", toggleFocusUi);
 window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey && e.key === "Shift") || (e.shiftKey && e.key === "Control")) {
+    if (!e.repeat && !ctrlShiftArmed) {
+      ctrlShiftArmed = true;
+      setDevMode(!devMode);
+    }
+    return;
+  }
   if (e.key === "Escape" && linksExpanded) setLinksExpanded(false);
   else if (e.key === "h" || e.key === "H") toggleFocusUi();
   else if (e.key === "ArrowDown" && !linksExpanded) stepSocialCard(1);
   else if (e.key === "ArrowUp" && !linksExpanded) stepSocialCard(-1);
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Control" || e.key === "Shift") ctrlShiftArmed = false;
 });
 
 window.addEventListener("resize", resize);
