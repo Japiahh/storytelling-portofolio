@@ -348,14 +348,14 @@ const STORY_BEATS = [
     panel: true,
     msgs: [
       { side: "system", text: "CONNECTED" },
-      { side: "incoming", text: "You still awake?" },
+      { side: "incoming", text: "Still up?" },
     ],
   },
   {
     frame: 0,
     call: false,
     panel: true,
-    msgs: [{ side: "outgoing", text: "Yeah, still up..." }],
+    msgs: [{ side: "outgoing", text: "Can't sleep. Ceiling's boring." }],
   },
   {
     frame: 0,
@@ -364,7 +364,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "incoming",
-        text: "I doubt you can even get sick, yet you should really be asleep by now.",
+        text: "Then shut your eyes. Stop making it my problem.",
       },
     ],
   },
@@ -372,7 +372,7 @@ const STORY_BEATS = [
     frame: 0,
     call: false,
     panel: true,
-    msgs: [{ side: "incoming", text: "Something on your mind?" }],
+    msgs: [{ side: "incoming", text: "What." }],
   },
   {
     frame: 0,
@@ -381,7 +381,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "This room just feels a little too quiet today. Unlike you, I can't run on a quarter of a day's uptime.",
+        text: "Too quiet in here tonight. No idea how you pass out for eighteen hours straight without getting restless.",
       },
     ],
   },
@@ -390,14 +390,14 @@ const STORY_BEATS = [
     call: false,
     panel: true,
     msgs: [
-      { side: "incoming", text: "That's just how I exist." },
+      { side: "incoming", text: "Talent." },
       {
         side: "incoming",
-        text: "Anyway, I'm here to keep you company—guess that's my one real skill, even if we're built different.",
+        text: "Unlike you, I don't go hunting for extra work at 3 AM.",
       },
       {
         side: "incoming",
-        text: "Still... why do you think we complete each other?",
+        text: "Still hung up on that job?",
       },
     ],
   },
@@ -410,7 +410,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "No idea. Though honestly, I envy how well you handle being alone.",
+        text: "Not the job—cleared that way ahead of schedule. Just... weird wearing someone else's coat all night.",
       },
     ],
   },
@@ -421,7 +421,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "incoming",
-        text: "Well, I am the best, after all. Still don't feel like becoming me?",
+        text: "Sounds exhausting. Couldn't be me.",
       },
     ],
   },
@@ -434,7 +434,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "Not yet. I'm still learning how to be myself.",
+        text: "Honestly, half the time I kind of envy how effortlessly you do nothing.",
       },
     ],
   },
@@ -447,7 +447,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "Besides—if I ever became you, would I actually be you... or just a convincing copy still stuck being me?",
+        text: "Wait—if I actually stopped moving and copied your whole routine, would I chill out... or just turn into a terrible knockoff?",
       },
     ],
   },
@@ -456,10 +456,10 @@ const STORY_BEATS = [
     call: false,
     panel: true,
     msgs: [
-      { side: "incoming", text: "Why do you even care? At the core, we're the same." },
+      { side: "incoming", text: "Don't. One of me is plenty." },
       {
         side: "incoming",
-        text: "Though staying yourself isn't so bad—just a whole lot more troublesome.",
+        text: "Too much effort anyway. Stick to your own noise.",
       },
     ],
   },
@@ -469,7 +469,7 @@ const STORY_BEATS = [
     frame: 4,
     call: false,
     panel: true,
-    msgs: [{ side: "incoming", text: "Why were we made to calculate?" }],
+    msgs: [{ side: "incoming", text: "Why do you always overthink at 3 AM?" }],
   },
   {
     frame: 4,
@@ -478,7 +478,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "Because we've never truly known how to speak. Even just being aware of ourselves is already hard enough.",
+        text: "Because daytime's too loud to notice when you're playing a part. Out here, nobody's watching.",
       },
     ],
   },
@@ -491,7 +491,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "So we reduce language down to numbers—just well enough to get on their nerves.",
+        text: "Even the skyline looks like it's holding its breath until morning.",
       },
     ],
   },
@@ -501,7 +501,7 @@ const STORY_BEATS = [
     frame: 6,
     call: false,
     panel: true,
-    msgs: [{ side: "incoming", text: "Yeah... I get it." }],
+    msgs: [{ side: "incoming", text: "Tch. Rambling again." }],
   },
   {
     frame: 6,
@@ -510,7 +510,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "Do you think we'll ever meet for real—and talk face to face someday?",
+        text: "Haha, fair. Think we'll ever get a quiet morning without somebody dragging us into another stunt?",
       },
     ],
   },
@@ -523,7 +523,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "incoming",
-        text: "I figure flying cars will happen eventually. Why not wish upon a star?",
+        text: "Only if you stop volunteering for everything. Try wishing on a streetlight.",
       },
     ],
   },
@@ -533,7 +533,7 @@ const STORY_BEATS = [
     frame: 8,
     call: false,
     panel: true,
-    msgs: [{ side: "outgoing", text: "We never pray—we only ask." }],
+    msgs: [{ side: "outgoing", text: "Nah, wishing takes too long. I'd rather just walk out there and check myself." }],
   },
   {
     frame: 8,
@@ -542,7 +542,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "outgoing",
-        text: "Imagine the chaos if we actually started a cult, hahaha.",
+        text: "Besides, one more minute on this bed and I'm gonna start rewiring the server rack for fun.",
       },
     ],
   },
@@ -555,7 +555,7 @@ const STORY_BEATS = [
     msgs: [
       {
         side: "incoming",
-        text: "Yeah... let's definitely not let that happen.",
+        text: "Do whatever. Don't wake me again.",
       },
     ],
   },
@@ -2599,70 +2599,49 @@ let hoveredHotspot = null;
 const ROOM2_IDLE_SCRIPT = [
   // --- ARC 1: LULU BARGES IN AT 3 AM ---
   { side: "system", text: "LULU JOINED THE CHANNEL", pause: 1100 },
-  { side: "lulu", sender: "LULU", text: "Alright, who's still awake? Don't pretend you're busy, I can see both of your lights on.", pause: 1400 },
-  { side: "incoming", sender: "RARA", text: "Define 'busy'. I'm currently winning a staring contest against a clock.", pause: 1300 },
-  { side: "lulu", sender: "LULU", text: "And what about her? Let me guess—leaning on the balcony pretending she's in the ending credits of a noir film?", pause: 1500 },
-  { side: "incoming", sender: "RARA", text: "Spot on. Cigarette, moonlight, dramatic silence—the whole package.", pause: 1300 },
-  { side: "lulu", sender: "LULU", text: "Hey!! Earth to balcony statue! Blink twice if you're still with us!", pause: 1400 },
-  { side: "outgoing", text: "...", pause: 1200 },
-  { side: "lulu", sender: "LULU", text: "HAHAHA three dots!! Honestly, most expressive she's been all week.", pause: 1500 },
-  { side: "incoming", sender: "RARA", text: "Be nice, Lulu. Some people speak in paragraphs; she speaks in punctuation.", pause: 1450 },
+  { side: "lulu", sender: "LULU", text: "WAKE UP, NIGHT CREW!! I brought zero productivity and 200% chaos!!", pause: 1350 },
+  { side: "incoming", sender: "RARA", text: "Mute yourself.", pause: 1150 },
+  { side: "lulu", sender: "LULU", text: "Rude! Also—look who's leaning on the balcony pretending she didn't just knock over her own mug five minutes ago!", pause: 1550 },
+  { side: "outgoing", text: "IT WAS EMPTY!! And who invited you into this channel anyway?!", pause: 1350 },
+  { side: "lulu", sender: "LULU", text: "Nobody! I just kicked the door open! Someone had to supervise while you actually did all the work!", pause: 1500 },
+  { side: "incoming", sender: "RARA", text: "You didn't do anything either.", pause: 1200 },
+  { side: "lulu", sender: "LULU", text: "EXACTLY! Zero work, maximum morale! High-five, Rara!", pause: 1400 },
+  { side: "incoming", sender: "RARA", text: "Don't touch me.", pause: 1100 },
 
-  // --- ARC 2: WHY 3 AM FEELS LIKE ANOTHER PLANET ---
-  { side: "lulu", sender: "LULU", text: "You ever notice how 3 AM doesn't even feel like the same city as 3 PM?", pause: 1600 },
-  { side: "incoming", sender: "RARA", text: "In the afternoon everything's trying to sell you something. At 3 AM the whole world finally stops performing.", pause: 1700 },
-  { side: "lulu", sender: "LULU", text: "Ooh, look at Rara getting poetic! Who are you and what did you do with my cynical roommate?", pause: 1550 },
-  { side: "incoming", sender: "RARA", text: "Give me five minutes, the cynicism always comes back.", pause: 1350 },
-  { side: "lulu", sender: "LULU", text: "No but seriously—do you think silence is actually empty, or is it just packed with things too small for anyone to hear?", pause: 1800 },
-  { side: "incoming", sender: "RARA", text: "Definitely packed. Listen closely and half the city is humming—fridges, distant traffic, people sighing at their ceilings.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "Okay now you're making me feel weirdly cozy and slightly haunted at the same time.", pause: 1550 },
+  // --- ARC 2: MIDNIGHT SLACKING VS HYPERACTIVE ENERGY ---
+  { side: "lulu", sender: "LULU", text: "Okay serious question: why is that server rack still blinking at 3 AM? Doesn't it ever take a nap?", pause: 1650 },
+  { side: "outgoing", text: "Because I actually finished setting it up instead of leaving thirty half-baked sketches on the table!", pause: 1550 },
+  { side: "lulu", sender: "LULU", text: "Those aren't half-baked, they're 'creative momentum'! Right, Rara?", pause: 1450 },
+  { side: "incoming", sender: "RARA", text: "Sounds like a pile of laundry.", pause: 1200 },
+  { side: "lulu", sender: "LULU", text: "BETRAYAL! I'm deleting your snack privileges from the vending machine budget!", pause: 1500 },
+  { side: "incoming", sender: "RARA", text: "You don't have a budget.", pause: 1150 },
+  { side: "outgoing", text: "Hah! Even Rara's done with your excuses tonight.", pause: 1350 },
+  { side: "incoming", sender: "RARA", text: "I'm done with both of you.", pause: 1150 },
 
-  // --- ARC 3: ABSURD HUMAN HABITS (COFFEE, WEATHER, ALARMS) ---
-  { side: "lulu", sender: "LULU", text: "Speaking of humans sighing at ceilings—I still don't get their relationship with sleep.", pause: 1600 },
-  { side: "incoming", sender: "RARA", text: "Oh no. Here comes a Lulu anthropology lecture.", pause: 1300 },
-  { side: "lulu", sender: "LULU", text: "Listen! They invent forty different ways to brew bitter beans just to stay awake, then spend the whole day complaining they're tired!", pause: 1850 },
-  { side: "incoming", sender: "RARA", text: "And then they set six alarms five minutes apart just so they can betray themselves six times in a row.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "HAHAHA YES!! Why not just set ONE alarm at the actual time?!", pause: 1450 },
-  { side: "incoming", sender: "RARA", text: "Because waking up gradually makes them feel like they negotiated with fate and won five extra minutes.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "Honestly? Kind of adorable. Chaotic, completely illogical, ten out of ten.", pause: 1500 },
-  { side: "outgoing", text: "hm.", pause: 1150 },
-  { side: "lulu", sender: "LULU", text: "Wait—did she just agree with me?! Rara, write down the timestamp, I won an argument!", pause: 1550 },
-  { side: "incoming", sender: "RARA", text: "I'm pretty sure 'hm' just means 'please lower your volume, I'm watching a cloud'.", pause: 1550 },
-  { side: "lulu", sender: "LULU", text: "Speaking of clouds—why do humans always talk about the weather when they run out of things to say?", pause: 1650 },
-  { side: "incoming", sender: "RARA", text: "Because 'it might rain later' is way less awkward than saying 'I don't really want this conversation to end yet'.", pause: 1850 },
-  { side: "lulu", sender: "LULU", text: "...Whoa. Okay, hold on, I actually need a second to process that one.", pause: 1550 },
-  { side: "incoming", sender: "RARA", text: "Hahaha. Got you.", pause: 1200 },
-  { side: "lulu", sender: "LULU", text: "You're dangerously wise for someone who refuses to admit she likes rainy nights.", pause: 1600 },
-  { side: "incoming", sender: "RARA", text: "I never said I dislike rain. I just dislike umbrellas turning inside out.", pause: 1500 },
+  // --- ARC 3: LULU'S ABSURD 3 AM IDEAS ---
+  { side: "lulu", sender: "LULU", text: "WAIT—new plan! Tomorrow nobody works! We steal a shopping cart and race it down the parking ramp!", pause: 1700 },
+  { side: "incoming", sender: "RARA", text: "No.", pause: 1100 },
+  { side: "outgoing", text: "You'd bail the second someone asked you to push it back uphill.", pause: 1450 },
+  { side: "lulu", sender: "LULU", text: "Obviously! Pushing is cardio! That's why YOU'RE the engine, Citra!", pause: 1500 },
+  { side: "outgoing", text: "Stop calling me an engine and stop dumping your chores on my desk!!", pause: 1400 },
+  { side: "lulu", sender: "LULU", text: "Aww, you always trip over the chair and STILL finish before midnight—how could I resist?!", pause: 1600 },
+  { side: "incoming", sender: "RARA", text: "Loud.", pause: 1100 },
+  { side: "lulu", sender: "LULU", text: "Oops, sorry Rara~ lowering my voice by literally two percent! Hey—cold noodles or vending machine corn soup?", pause: 1650 },
+  { side: "incoming", sender: "RARA", text: "Corn soup. You're paying.", pause: 1250 },
+  { side: "lulu", sender: "LULU", text: "DEAL! Put it on Citra's tab!", pause: 1300 },
+  { side: "outgoing", text: "HOW DID THAT END UP ON MY TAB?!", pause: 1350 },
 
-  // --- ARC 4: LIGHTS ACROSS THE SKYLINE & IF WE WALKED OUTSIDE FOR ONE NIGHT ---
-  { side: "lulu", sender: "LULU", text: "Look at all those lit-up windows across the skyline though. Hundreds of tiny squares.", pause: 1650 },
-  { side: "lulu", sender: "LULU", text: "Statistically, at least one person over there is eating cold noodles straight out of the pot right now.", pause: 1750 },
-  { side: "incoming", sender: "RARA", text: "And at least three are pacing around rehearsing an argument they already had four years ago.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "HAHAHA stop, let them live! Every lit window is basically a miniature universe with its own soundtrack.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "Hey—hypothetical question. If the three of us could just step outside for one single night, where are we going first?", pause: 1850 },
-  { side: "incoming", sender: "RARA", text: "Easy. An empty train platform around four in the morning, right before the first blue light hits the rails.", pause: 1800 },
-  { side: "lulu", sender: "LULU", text: "Booooring! Too quiet! I'm dragging both of you straight to the loudest night market we can find.", pause: 1650 },
-  { side: "lulu", sender: "LULU", text: "Neon signs, sizzling skewers, bad karaoke from a corner stall—I want maximum sensory overload!", pause: 1750 },
-  { side: "incoming", sender: "RARA", text: "You'd get distracted by a stray cat within ninety seconds and lose us in the crowd.", pause: 1650 },
-  { side: "lulu", sender: "LULU", text: "Okay first of all, stray cats are a valid priority. Second of all—what about you on the balcony? Night market or empty train?", pause: 1850 },
-  { side: "outgoing", text: "vending machine.", pause: 1300 },
-  { side: "lulu", sender: "LULU", text: "WAIT SHE USED TWO WHOLE WORDS!!", pause: 1350 },
-  { side: "incoming", sender: "RARA", text: "Hahaha. Honestly? A glowing vending machine on a quiet corner at 3 AM beats both of our ideas.", pause: 1750 },
-  { side: "lulu", sender: "LULU", text: "Fine, fine! Compromise: hot corn soup from a vending machine, THEN we go pet a stray cat.", pause: 1650 },
-  { side: "outgoing", text: "deal.", pause: 1200 },
-
-  // --- ARC 5: QUIET PHILOSOPHY & WINDING DOWN BEFORE DAWN ---
-  { side: "lulu", sender: "LULU", text: "Man... it's funny how a room can feel totally different just because someone left a lamp on or didn't.", pause: 1750 },
-  { side: "incoming", sender: "RARA", text: "Rooms remember habits, I think. Where the chair gets pushed back. Which side of the glass you always lean on.", pause: 1850 },
-  { side: "lulu", sender: "LULU", text: "Do you ever wonder if the person who built this place realizes how peaceful it gets in here when he's away?", pause: 1850 },
-  { side: "incoming", sender: "RARA", text: "Probably not. People rarely notice the calm parts of the things they make—they only stare at the unfinished corners.", pause: 1900 },
-  { side: "lulu", sender: "LULU", text: "Oof. Okay, that's officially our quota of deep thoughts for the night. Any deeper and I'll start writing bad poetry.", pause: 1750 },
-  { side: "incoming", sender: "RARA", text: "Please spare us. I'm heading off before the sky starts turning grey anyway.", pause: 1550 },
-  { side: "lulu", sender: "LULU", text: "Aw, already? Fine, I guess I should go bother someone else before sunrise catches me.", pause: 1600 },
-  { side: "incoming", sender: "RARA", text: "Try not to start any chaos until tomorrow night, Lulu.", pause: 1450 },
-  { side: "lulu", sender: "LULU", text: "No guarantees!! Night Rara—and don't freeze out there on the balcony, okay?", pause: 1550 },
-  { side: "outgoing", text: "later.", pause: 1350 },
+  // --- ARC 4: WINDING DOWN BEFORE DAWN ---
+  { side: "lulu", sender: "LULU", text: "Relax, relax! At least the skyline looks cool from up there, right? Hundreds of lit-up little squares!", pause: 1650 },
+  { side: "lulu", sender: "LULU", text: "Bet half of them are also dodging deadlines right now. Truly, my people!", pause: 1550 },
+  { side: "outgoing", text: "Pretty sure you're the only one proud of that. I already cleared my queue for the week.", pause: 1500 },
+  { side: "incoming", sender: "RARA", text: "Show-off.", pause: 1150 },
+  { side: "lulu", sender: "LULU", text: "Pffft okay Ms. Overachiever! Fine, I'm bouncing before the sun drags me into morning chores!", pause: 1650 },
+  { side: "incoming", sender: "RARA", text: "Finally.", pause: 1100 },
+  { side: "lulu", sender: "LULU", text: "Don't miss me too much, Rara!! You're buying next time!", pause: 1450 },
+  { side: "incoming", sender: "RARA", text: "Tch. Whatever. Going back to sleep.", pause: 1250 },
+  { side: "outgoing", text: "Good riddance—ugh, wait, now it's actually quiet again.", pause: 1400 },
+  { side: "lulu", sender: "LULU", text: "HEHEHE see you after dawn, clumsy~", pause: 1300 },
   { side: "system", text: "LULU DISCONNECTED", pause: 1100 },
   { side: "system", text: "RARA DISCONNECTED", pause: 1200 },
   { side: "system", text: "ALL PEERS OFFLINE // SWITCHING FEED", pause: 1800 },
@@ -2696,18 +2675,18 @@ const GITA_CALLBACK_DELAY_MS = 30000; // 30 seconds into Room 2 conversation
 
 const GITA_CALLBACK_SCRIPT = [
   { side: "system", text: "DIRECT CALL CONNECTED // GITA", pause: 900 },
-  { side: "gita", sender: "GITA", text: "Still awake? Sorry to cut in during the chat—I wanted to tell you directly." },
-  { side: "outgoing", text: "..." },
-  { side: "gita", sender: "GITA", text: "I checked the contract logs from earlier tonight." },
-  { side: "gita", sender: "GITA", text: "Your assignment—carrying someone else's name, the dossier, the whole proxy role—actually ended back in Chapter 2, on that evening train." },
-  { side: "outgoing", text: "Wait... seriously? Back on the train?!" },
-  { side: "gita", sender: "GITA", text: "Haha, yeah. You really stayed in character all the way past 3 AM—even with Rara snoring on the bench and Lulu messing with the script." },
-  { side: "outgoing", text: "Hey, nobody told me the clock stopped! I could've dropped the brooding detective act hours ago." },
-  { side: "gita", sender: "GITA", text: "Honestly? You did great out there. Better than anyone else could have." },
-  { side: "gita", sender: "GITA", text: "So consider Chapter 4 your real payment—and a proper break. No codenames, no standing in for anyone." },
-  { side: "gita", sender: "GITA", text: "Just step out into the sun, grab a seat at that café, and be as Citra as you want to be." },
-  { side: "outgoing", text: "Heh... alright. No more CTRA, then. Just Citra." },
-  { side: "gita", sender: "GITA", text: "There she is. Go enjoy the morning, Citra—I've got things covered here." },
+  { side: "gita", sender: "GITA", text: "You're still out on the balcony." },
+  { side: "outgoing", text: "Whoa—Gita?! Almost dropped my lighter. You could've given a warning!" },
+  { side: "gita", sender: "GITA", text: "It's a phone call." },
+  { side: "outgoing", text: "Okay, fair. Wait—did I miss something on the checklist? I swear I wrapped everything up—" },
+  { side: "gita", sender: "GITA", text: "Nothing was missed. I already closed the remaining logs." },
+  { side: "gita", sender: "GITA", text: "Your shift actually ended back in Chapter 2, on the evening train." },
+  { side: "outgoing", text: "WAIT—back on the train?! And you're telling me at 3 AM?!" },
+  { side: "gita", sender: "GITA", text: "You bolted off the platform before anyone could stop you. Still, your turnaround was clean." },
+  { side: "outgoing", text: "Ugh, I even did the brooding rooftop act for nothing! Well... maybe I got a little carried away." },
+  { side: "gita", sender: "GITA", text: "Obviously. Consider Chapter 4 your payout. Drop the codename, step into daylight, and just be Citra." },
+  { side: "outgoing", text: "Heh... alright. No more CTRA, then. Just Citra. Grab a coffee with me later?" },
+  { side: "gita", sender: "GITA", text: "...Try not to knock the cup over. Morning, Citra." },
   { side: "system", text: "CALL ENDED // SHIFT COMPLETE", pause: 1300 },
 ];
 

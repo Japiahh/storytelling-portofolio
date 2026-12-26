@@ -269,47 +269,47 @@ const LULU_VN_SCRIPT = [
   {
     expr: "happy",
     voice: "assets/voice/lulu_01.mp3?v=1",
-    text: "Oh! Finally, a visitor! Hold on—before you step into Chapter 1, let me give you the backstage story on why this whole place is slightly unhinged.",
+    text: "Oh! Finally, a visitor! Hold on—before you step into Chapter 1, let me give you the backstage rundown on why this whole place is slightly unhinged.",
   },
   {
     expr: "proud",
     voice: "assets/voice/lulu_02.mp3?v=1",
-    text: "This portfolio isn't a plain resume—it's built around storytelling. Originally, we planned a grand medieval stage play for everyone to act in!",
+    text: "This portfolio isn't some stiff resume—it's a stage! Originally, the plan was a grand medieval play for everyone to act in!",
   },
   {
     expr: "tease",
     voice: "assets/voice/lulu_03.mp3?v=1",
-    text: "Heh~ Naturally, I cast myself as the magnificent Queen! And Citra? Well... as a roadside tree! What? We never get along, and bullying her is way too much fun!",
+    text: "Heh~ Naturally, I claimed the crown as the magnificent Queen—zero heavy lifting, maximum drama! And Citra? Roadside tree number three. Watching her scramble around trying to make a tree look productive would've been priceless!",
   },
   {
     expr: "confused",
     voice: "assets/voice/lulu_04.mp3?v=1",
-    text: "Then Rara insisted her only role should be sleeping—and somehow got stuck arguing a ridiculous contradiction about why medieval knights are always asleep on top of their horses?!",
+    text: "Then Rara wouldn't even get off the couch—just glared at the script, demanded her only line be snoring, and muttered some grumpy rant about why medieval knights keep falling asleep on their horses.",
   },
   {
     expr: "proud",
     voice: "assets/voice/lulu_05.mp3?v=1",
-    text: "Eventually Gita stepped in and suggested we stop arguing and just dump every single idea inside our heads straight into this portfolio.",
+    text: "Until Gita walked in, gave the room one freezing look, and settled the entire mess in four words: 'Stop bickering. Ship everything.'",
   },
   {
     expr: "excited",
     voice: "assets/voice/lulu_06.mp3?v=1",
-    text: "Turns out, 90% of the ideas that made it in came straight out of MY head! That's why every chapter has such a wildly contrasting theme!",
+    text: "Naturally, 90% of the wild ideas came straight out of MY head—and zero percent of the actual work! That's why every chapter jumps into a wildly contrasting theme!",
   },
   {
     expr: "tease",
     voice: "assets/voice/lulu_07.mp3?v=1",
-    text: "Wondering why Citra got stuck starring in EVERY chapter? Hehehe~ Easy! Every time I brainstormed a scenario, my first thought was 'how do I mess with Citra here?'—so she got cast in all of them!",
+    text: "Wondering why Citra got stuck starring in EVERY chapter? Hehehe~ Someone had to actually finish the job, and watching her trip over half the set and STILL finish ahead of schedule is peak comedy!",
   },
   {
     expr: "excited",
     voice: "assets/voice/lulu_10.mp3?v=1",
-    text: "So let me give you a tiny peek at Chapter 1! Our story opens on a famous detective who can supposedly do just about anything—cracking every mystery, building wild AI systems, and handling whatever impossible case lands on her desk.",
+    text: "So here's a tiny peek at Chapter 1! Our story opens on a famously chaotic detective who knocks over half her desk yet somehow cracks every cipher, builds wild systems, and clears impossible cases before her coffee cools.",
   },
   {
     expr: "tease",
     voice: "assets/voice/lulu_11.mp3?v=1",
-    text: "At least, that's the rumor! Tonight, a mysterious client sends her a sealed dossier—and let's just say, things are about to get very interesting for poor Citra~",
+    text: "At least, that's the rumor! Tonight, a mysterious client slides a sealed dossier across her desk—and let's just say, things are about to get very interesting for poor Citra~",
   },
   {
     expr: "happy",
@@ -569,7 +569,7 @@ if (vnTextbox) {
 // =========================================================================
 const CH1_INTRO_NARRATION = [
   "Once upon a time, in a rain-soaked city that took itself far too seriously…",
-  "…there lived a legendary detective so absurdly capable she could crack encrypted ciphers, train neural networks, and solve impossible cases before her coffee even cooled.",
+  "…there lived a notoriously reckless detective who knocked over half her own office, yet still cracked encrypted ciphers, built wild algorithms, and cleared impossible cases before her coffee even cooled.",
   "Then came the most terrifying fugitive since Jeff the Killer—whispered of in trembling alleys, feared by every syndicate and intelligence bureau on earth.",
   "His crime, after three exhaustive federal investigations? Absolutely nothing. Not a single jaywalk. Not even an overdue library book.",
   "Naturally, the High Council panicked—and placed the highest “Dead Only” bounty in recorded history on his head.",

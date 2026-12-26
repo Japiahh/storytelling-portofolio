@@ -10,14 +10,14 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=23",
+    src: "chapters/ch0-cover/index.html?v=24",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=35",
+    src: "chapters/ch1-detective/index.html?v=36",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
@@ -31,14 +31,14 @@ const CHAPTERS = {
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=88",
+    src: "chapters/ch3-wakeup/index.html?v=89",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
   4: {
     id: 4,
     shortLabel: "CH.04 // CONTACT",
-    src: "chapters/ch4-contact/index.html?v=24",
+    src: "chapters/ch4-contact/index.html?v=25",
     accent: "#38a2ff",
     luluQuip: "Ch.04: She's finally just Citra!",
   },

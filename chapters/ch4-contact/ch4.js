@@ -306,7 +306,7 @@ const SOCIAL_CARDS = [
     primaryHref: "mailto:mochamadrizkyka@gmail.com",
     isDownload: false,
     copyValue: "mochamadrizkyka@gmail.com",
-    reactLine: "Mail's ready to go. Go on, don't leave it sitting in drafts.",
+    reactLine: "Mail's primed and ready! Go on, send it before I accidentally knock the tab shut!",
   },
   {
     id: "linkedin",
@@ -320,7 +320,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343",
     isDownload: false,
     copyValue: null,
-    reactLine: "Ah, the formal version of the story—neat, verified, and surprisingly daytime-friendly.",
+    reactLine: "Ah, the tidy, verified version—way cleaner than my desk after a deadline, promise!",
   },
   {
     id: "github",
@@ -334,7 +334,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://github.com/Japiahh",
     isDownload: false,
     copyValue: null,
-    reactLine: "Opening the workshop? Careful—half of those commits were definitely written at 2 AM.",
+    reactLine: "Ooh, poking around the workshop? Careful—half of those were finished in a 2 AM sprint!",
   },
   {
     id: "kaggle",
@@ -348,7 +348,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://www.kaggle.com/mochamadrizkyka",
     isDownload: false,
     copyValue: null,
-    reactLine: "Checking out the Kaggle notebooks? Careful—there's a lot of late-night model tuning in there.",
+    reactLine: "Kaggle notebooks! Watch your step—there's an unreasonable amount of late-night tuning stacked in there.",
   },
   {
     id: "medium",
@@ -362,7 +362,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://medium.com/@mochamadrizkyka",
     isDownload: false,
     copyValue: null,
-    reactLine: "Oh, the reading corner! Nice choice—grab a chair, he actually likes explaining how things work.",
+    reactLine: "Reading corner unlocked! Pull up a chair—he actually makes the nerdy stuff fun to read.",
   },
   {
     id: "instagram",
@@ -376,7 +376,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://www.instagram.com/jafi_le/",
     isDownload: false,
     copyValue: null,
-    reactLine: "Peeking at the real-life feed? Much warmer lighting than Chapter 3's 3 AM doomscrolling, promise.",
+    reactLine: "Peeking at the real-life feed? Way better lighting than Chapter 3's 3 AM doomscroll, I swear!",
   },
   {
     id: "facebook",
@@ -390,7 +390,7 @@ const SOCIAL_CARDS = [
     primaryHref: "https://web.facebook.com/profile.php?id=100091518624849",
     isDownload: false,
     copyValue: null,
-    reactLine: "Classic choice—nothing beats a straightforward hello on the timeline.",
+    reactLine: "Ooh, going classic! Drop a quick hello over there—zero mystery required!",
   },
   {
     id: "cv",
@@ -404,7 +404,7 @@ const SOCIAL_CARDS = [
     primaryHref: "../ch1-detective/assets/CV_Mochamad_Rizkyka_Zainal_Rafii.pdf",
     isDownload: true,
     copyValue: null,
-    reactLine: "There you go—the clean copy, zero dramatic plot twists included this time!",
+    reactLine: "Clean copy secured! Zero dramatic plot twists, zero crooked lamps, I promise!",
   },
 ];
 
@@ -818,33 +818,33 @@ function pushCitraChat(text, expr = "smirk", isInterrupt = false, isEllipsis = f
 
 // ~2m 30s (150 seconds) Expressive Idle Monologue (27 thoughtful, witty, candid beats)
 const CITRA_IDLE_SCRIPT = [
-  { wait: 1.4,  expr: "smirk", text: "Look who finally stepped out of the night shift. Sunlight feels strange after all that neon, doesn't it?" },
-  { wait: 5.4,  expr: "wink",  text: "And before you ask—no fedora, no files, no dramatic gunshots today. I'm completely off the clock." },
-  { wait: 5.8,  expr: "calm",  text: "You can drop the code-name too. Back in that rainy office I was Agent CTRA—a stand-in, a proxy." },
-  { wait: 5.8,  expr: "smirk", text: "Here? Just Citra. That's my actual name. Not representing anyone anymore—just sitting across the table." },
-  { wait: 5.6,  expr: "laugh", text: "Honestly, carrying someone else's entire portfolio on my shoulders for three chapters was exhausting!" },
-  { wait: 5.5,  expr: "half",  text: "Well... okay, maybe the detective act was a little fun. Pulling the trigger right as you handed over your own dossier?" },
-  { wait: 5.4,  expr: "wink",  text: "Come on, admit it. You didn't expect the target on the paper to be you." },
-  { wait: 5.6,  expr: "calm",  text: "Funny how a piece of paper tries to flatten a whole person into bullet points and dates." },
-  { wait: 5.8,  expr: "half",  text: "Then on the train, everything softened. Summer sky turning into sunset, an empty seat slowly filling up with friends." },
-  { wait: 5.5,  expr: "laugh", text: "Rara sleeping with a comic book over her face in an unzipped jacket... classic her. She really cannot handle warm weather." },
-  { wait: 5.6,  expr: "smirk", text: "And Gita pretending to be the calm, composed one by the door while still keeping watch over everybody." },
-  { wait: 5.5,  expr: "calm",  text: "Growing up is weird like that. You rarely notice the exact mile where the sky changed color—you just look up and it's evening." },
-  { wait: 5.7,  expr: "half",  text: "And then 3 AM hits. Quiet room, humming fans, glowing screens, everyone offline except your own thoughts." },
-  { wait: 5.6,  expr: "smirk", text: "That's why I like this terrace. After a long night of building things in the dark, daylight makes everything feel lighter." },
-  { wait: 5.5,  expr: "wink",  text: "Wait—did we forget to order drinks again? Classic. At least the sunlight on this blue table looks nice enough." },
-  { wait: 5.6,  expr: "half",  text: "The breeze out here is nice too. Not loud like the train, not heavy like the rain—just enough to move my hair around." },
-  { wait: 5.5,  expr: "smirk", text: "You know, most people skim a portfolio in ten seconds and close the tab." },
-  { wait: 5.6,  expr: "laugh", text: "The fact that you're still sitting here listening to me ramble on a sunlit café terrace says a lot about you." },
-  { wait: 5.7,  expr: "calm",  text: "I guess every story stays half-written until someone on the other side of the screen decides to answer back." },
-  { wait: 5.6,  expr: "smirk", text: "So if you're looking for someone who actually cares about the craft—not just shipping code, but giving it a pulse..." },
-  { wait: 5.5,  expr: "wink",  text: "Those notification cards on the left scroll in a loop. Email, LinkedIn, GitHub, CV—take your pick." },
-  { wait: 5.6,  expr: "half",  text: "No pressure, though. Even if you just needed a quiet five-minute break from scrolling the internet, this seat is yours." },
-  { wait: 5.5,  expr: "calm",  text: "It's strange—returning to just being Citra. No script to enforce, no dossier to seal. Just an afternoon breeze." },
-  { wait: 5.6,  expr: "smirk", text: "Sometimes the best ending isn't a big finale. It's just two chairs, warm sunlight, and an open door." },
-  { wait: 5.5,  expr: "laugh", text: "Alright, I've talked way more than I planned to. My throat's dry—maybe I actually should go flag down a waiter." },
-  { wait: 5.6,  expr: "wink",  text: "Whenever you're ready to say hello to the real person behind all this, you know where the links are." },
-  { wait: 5.5,  expr: "calm",  text: "Until then... I'll just stay right here and enjoy the sun." },
+  { wait: 1.4,  expr: "smirk", text: "Finally—sunlight! After three chapters of rain and neon, I was about to vibrate straight out of my chair." },
+  { wait: 5.4,  expr: "wink",  text: "And before you ask: no fedora, no gun, no giant dossiers to accidentally elbow off the desk today." },
+  { wait: 5.8,  expr: "calm",  text: "You can drop the codename too. Back in that rainy office I was Agent CTRA—playing a part, wearing a coat that wasn't mine." },
+  { wait: 5.8,  expr: "smirk", text: "Out here? Just Citra. No script, no cover story—just me kicking my heels under a blue café table." },
+  { wait: 5.6,  expr: "laugh", text: "Still can't believe I sprinted through three whole genres while somebody else sat backstage kicking her feet up calling it 'creative direction.'" },
+  { wait: 5.5,  expr: "half",  text: "Hey, at least I wrapped everything ahead of schedule! Even if I tripped over the props twice on the way." },
+  { wait: 5.4,  expr: "wink",  text: "Come on, admit it—pulling that trigger the second you handed over your own dossier was peak dramatic timing." },
+  { wait: 5.6,  expr: "calm",  text: "Funny how a piece of paper tries to flatten a whole life into dates and neat little bullet points." },
+  { wait: 5.8,  expr: "half",  text: "Then the train rolled in. Summer sky turning into sunset, wooden rails humming, and the whole carriage changing color." },
+  { wait: 5.5,  expr: "laugh", text: "Rara passed out under a comic book the second the doors closed... wake her up for one tiny favor and she'd glare you straight off the platform." },
+  { wait: 5.6,  expr: "smirk", text: "And Gita standing by the door like winter itself—barely said three words the whole ride, yet somehow still three steps ahead of me on everything." },
+  { wait: 5.5,  expr: "calm",  text: "Growing up is weird like that. You never catch the exact mile the sky shifts—you just look up and suddenly it's evening." },
+  { wait: 5.7,  expr: "half",  text: "And then 3 AM hits. Humming fans, glowing screens, and me pacing around trying not to rewire the server rack out of sheer boredom." },
+  { wait: 5.6,  expr: "smirk", text: "That's why this terrace feels so good. After hours of running at full speed in the dark, warm daylight hits differently." },
+  { wait: 5.5,  expr: "wink",  text: "Wait—did I bump the table again? Okay, nothing spilled... mostly because I forgot to order drinks in the first place!" },
+  { wait: 5.6,  expr: "half",  text: "The breeze out here is nice too. Light enough not to wreck my hat—if I were still wearing one—just enough to mess up my hair." },
+  { wait: 5.5,  expr: "smirk", text: "You know, most people skim a portfolio in ten seconds flat and vanish into another tab." },
+  { wait: 5.6,  expr: "laugh", text: "The fact that you actually stayed through the detective chaos, the train, the 3 AM yelling, and my rambling? Huge respect." },
+  { wait: 5.7,  expr: "calm",  text: "Every story stays half-finished until someone on the other side of the screen decides to answer back." },
+  { wait: 5.6,  expr: "smirk", text: "So if you're looking for someone who moves fast, cares about the craft, and builds things that actually feel alive..." },
+  { wait: 5.5,  expr: "wink",  text: "All those shiny notification cards loop right over there—email, LinkedIn, GitHub, CV. Go ahead, click something!" },
+  { wait: 5.6,  expr: "half",  text: "No rush, though. Even if you just needed a five-minute breather from doomscrolling, this chair's yours." },
+  { wait: 5.5,  expr: "calm",  text: "Kinda nice, honestly—just being Citra. No codename to keep up, no dossier waiting for a red stamp." },
+  { wait: 5.6,  expr: "smirk", text: "Sometimes the best ending isn't fireworks. It's just two chairs, bright sunlight, and an open afternoon." },
+  { wait: 5.5,  expr: "laugh", text: "Okay, wow, I talked way faster than I meant to. My throat's dry—maybe I really should go wave down a waiter before I knock a menu over." },
+  { wait: 5.6,  expr: "wink",  text: "Whenever you're ready to say hi to the real person behind all this, you know where the links are." },
+  { wait: 5.5,  expr: "calm",  text: "Until then... I'll just try to sit still and enjoy the sun." },
 ];
 
 let scriptIdx = 0;
@@ -892,10 +892,10 @@ let pokeCount = 0;
 let uiHidden = false;
 
 const POKE_LINES = [
-  { expr: "wink",  text: "Hey—the contact cards are on the left, not on my cheek." },
-  { expr: "laugh", text: "Haha, alright, alright! Yes, I'm still awake—just enjoying the breeze." },
+  { expr: "wink",  text: "Hey! The links are over there—poking my cheek won't boost productivity!" },
+  { expr: "laugh", text: "Bahaha, okay, okay! Careful or I'll knock the whole café table over dodging you!" },
   { expr: "half",  text: "Poking Citra doesn't unlock a secret Chapter 5, you know... probably." },
-  { expr: "wink",  text: "You really like testing if everything responds, don't you? Classic engineer habit." },
+  { expr: "wink",  text: "Gotta poke everything to see if it reacts, huh? I respect the energy!" },
 ];
 
 function triggerReaction(type, durationMs = 2300) {
