@@ -7,24 +7,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
-    <!-- Fixed 2-Page Vertical Track (strictly 1-step snap: Page 1 <-> Page 2) -->
-    <div class="cover-track" id="coverTrack">
+    <!-- Fixed 2-Page Fade Stage (strictly 1-step crossfade: Page 1 <-> Page 2) -->
+    <div class="cover-stage" id="coverStage">
 
       <!-- =================================================================
-           PAGE 1: MEDIEVAL EDITORIAL COVER (Top 1.25/3 Black Banner + Breaking-Out Animated Hands)
+           PAGE 1: MEDIEVAL EDITORIAL COVER (Top 1.25/3 Black Banner + Diagonal Corner Hands)
            ================================================================= -->
-      <section class="cover-page page-one" id="pageOne" aria-label="Portfolio Cover">
+      <section class="cover-page page-one is-active" id="pageOne" aria-label="Portfolio Cover">
         <!-- Top ~41.67% (1.25/3) Jet-Black Medieval Banner -->
         <div class="top-black-banner" aria-hidden="true">
           <div class="banner-halftone"></div>
           <div class="banner-border-ornament"></div>
         </div>
 
-        <!-- 60fps Animated Layered Hands + Floating Gold/Cyan Hair + Celestial Light Rays (breaks out of black banner!) -->
+        <!-- 60fps Animated Diagonal Hands + Floating Gold/Cyan Hair + Celestial Light Rays -->
         <canvas id="handsCanvas" aria-hidden="true"></canvas>
 
         <!-- Centered Medieval Engraved Title -->
@@ -76,14 +76,19 @@
       </section>
 
       <!-- =================================================================
-           PAGE 2: LULU VISUAL NOVEL STAGE (Japanese Voice + English Textbox + Click Press Animation)
+           PAGE 2: DARK PROLOGUE VISUAL NOVEL STAGE (Fade-in, Staggered Objects,
+                   Lulu Walking to Center with Footsteps, Wide VN Textbox!)
            ================================================================= -->
       <section class="cover-page page-two" id="pageTwo" aria-label="Prologue Visual Novel with Lulu">
-        <!-- Engraved medieval manuscript corner frames -->
+        <!-- Soft theatrical spotlight & dark atmospheric grain -->
+        <div class="vn-spotlight" aria-hidden="true"></div>
+        <div class="vn-halftone" aria-hidden="true"></div>
+
+        <!-- Engraved medieval dark-gold manuscript border -->
         <div class="vn-frame-border" aria-hidden="true"></div>
 
-        <!-- Top Utility Bar -->
-        <header class="vn-top-bar">
+        <!-- Top Utility Bar (emerges during prologue reveal) -->
+        <header class="vn-top-bar" id="vnTopBar">
           <button class="vn-util-btn" id="backCoverBtn" type="button">↑ COVER</button>
           <div class="vn-top-right">
             <button class="vn-util-btn is-active" id="voiceToggleBtn" type="button">VOICE &amp; SOUND: ON</button>
@@ -91,19 +96,32 @@
           </div>
         </header>
 
-        <!-- Classic Visual Novel Lulu Standing Sprite (slides in cleanly from right side!) -->
+        <!-- Center Stage: Prologue Emblem + Lulu Walking from Side to Exact Center -->
         <div class="vn-stage-art">
-          <div class="vn-backdrop-motif" aria-hidden="true">
-            <span class="motif-chapter">PROLOGUE</span>
+          <!-- Prologue header title emerging softly behind Lulu -->
+          <div class="vn-prologue-title" id="vnPrologueTitle" aria-hidden="true">
+            <div class="vn-prologue-rule-row">
+              <span class="vn-pr-line"></span>
+              <span class="vn-pr-eyebrow">✦ PROLOGUE · ACT 00 ✦</span>
+              <span class="vn-pr-line"></span>
+            </div>
+            <div class="vn-pr-heading">Behind the Curtain</div>
+          </div>
+
+          <div class="vn-backdrop-motif" id="vnBackdropMotif" aria-hidden="true">
             <span class="motif-roman">00</span>
           </div>
+
+          <!-- Lulu walks in from the right edge to dead center with synchronized footsteps! -->
           <div class="vn-lulu-wrap" id="vnLuluWrap">
-            <img id="vnLuluImg" src="assets/lulu_vn_happy.png" alt="Lulu, the narrator" draggable="false" />
+            <div class="vn-lulu-bob" id="vnLuluBob">
+              <img id="vnLuluImg" src="assets/lulu_vn_happy.png" alt="Lulu, the narrator" draggable="false" />
+            </div>
           </div>
         </div>
 
-        <!-- Classic Visual Novel Textbox (Click anywhere on box for tactile press-down animation!) -->
-        <div class="vn-dialogue-area">
+        <!-- Wide Centered Visual Novel Textbox (emerges when Lulu reaches center!) -->
+        <div class="vn-dialogue-area" id="vnDialogueArea">
           <div
             class="vn-textbox"
             id="vnTextbox"
@@ -113,7 +131,7 @@
           >
             <div class="vn-speaker-plate">
               <span class="vn-speaker-name">LULU</span>
-              <span class="vn-speaker-role">NARRATOR · BACKSTAGE</span>
+              <span class="vn-speaker-role">NARRATOR · PROLOGUE</span>
               <span class="vn-voice-wave" id="vnVoiceWave" aria-hidden="true">
                 <i></i><i></i><i></i><i></i>
               </span>
@@ -124,7 +142,7 @@
             </div>
 
             <div class="vn-box-foot">
-              <span class="vn-progress" id="vnProgress">01 / 09</span>
+              <span class="vn-progress" id="vnProgress">01 / 11</span>
               <span class="vn-click-cue" id="vnClickCue">
                 <span>CLICK OR PRESS ENTER</span>
                 <span class="vn-caret">▾</span>
@@ -144,6 +162,6 @@
     <div class="enter-veil" id="enterVeil" aria-hidden="true"></div>
   </main>
 
-  <script src="cover.js?v=4"></script>
+  <script src="cover.js?v=5"></script>
 </body>
 </html>

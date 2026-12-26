@@ -1,25 +1,31 @@
 // =========================================================================
-// CHAPTER 00 — MEDIEVAL EDITORIAL COVER (PAGE 1) + LULU VISUAL NOVEL (PAGE 2)
-//   - Page 1: Top 1.25/3 Jet-Black Banner + 60fps Animated Creation-of-Adam Hands
-//             (Lulu black fingerless glove + Citra plaid cuff + floating hair wisps
-//              breaking cleanly out of the black zone into crisp medieval white!)
-//   - Fixed 1-Step Vertical Scroll Snap (Page 1 <-> Page 2)
-//   - Page 2: Classic Visual Novel Stage with Lulu (5 dynamic expressions,
-//             authentic Japanese neural voice acting MP3s + English textbox,
-//             tactile press-down click animation & SFX) -> Chapter 1!
+// CHAPTER 00 — MEDIEVAL EDITORIAL COVER (PAGE 1) + DARK PROLOGUE VN (PAGE 2)
+//   - Page 1: Top 1.25/3 Jet-Black Banner + 60fps Animated Diagonal Creation-of-Adam Hands
+//             (Lulu descending from top-left black corner, Citra ascending from lower-right white corner)
+//   - Fixed 1-Step Fade Dissolve (Page 1 <-> Page 2)
+//   - Page 2: Jet-Black Prologue Stage where frame/emblems emerge progressively,
+//             Lulu walks in from the side to exact center with synthesized footsteps SFX,
+//             wide centered medieval dark-gold textbox rises in, and Lulu shares the
+//             backstage lore + a teaser of Chapter 1's famous all-capable detective!
 // =========================================================================
 
 const SOUND_PREF_KEY = "portfolio_sound_pref";
 
-const coverTrack = document.getElementById("coverTrack");
+const pageOne = document.getElementById("pageOne");
+const pageTwo = document.getElementById("pageTwo");
 const handsCanvas = document.getElementById("handsCanvas");
 const hctx = handsCanvas ? handsCanvas.getContext("2d") : null;
 const scrollStartBtn = document.getElementById("scrollStartBtn");
 const backCoverBtn = document.getElementById("backCoverBtn");
 const voiceToggleBtn = document.getElementById("voiceToggleBtn");
 const skipToCh1Btn = document.getElementById("skipToCh1Btn");
+const vnTopBar = document.getElementById("vnTopBar");
+const vnPrologueTitle = document.getElementById("vnPrologueTitle");
+const vnBackdropMotif = document.getElementById("vnBackdropMotif");
 const vnLuluWrap = document.getElementById("vnLuluWrap");
+const vnLuluBob = document.getElementById("vnLuluBob");
 const vnLuluImg = document.getElementById("vnLuluImg");
+const vnDialogueArea = document.getElementById("vnDialogueArea");
 const vnTextbox = document.getElementById("vnTextbox");
 const vnLine = document.getElementById("vnLine");
 const vnProgress = document.getElementById("vnProgress");
@@ -28,17 +34,19 @@ const vnVoiceWave = document.getElementById("vnVoiceWave");
 const beginCh1Btn = document.getElementById("beginCh1Btn");
 const enterVeil = document.getElementById("enterVeil");
 
-let currentPage = 0; // 0 = Page 1 (Cover), 1 = Page 2 (Lulu VN)
+let currentPage = 0; // 0 = Page 1 (Cover), 1 = Page 2 (Dark Prologue VN)
 let scrollLockedUntil = 0;
 let soundEnabled = true;
 let isEnteringCh1 = false;
+let prologueReady = false;
+let stageTimers = [];
 
 try {
   if (localStorage.getItem(SOUND_PREF_KEY) === "off") soundEnabled = false;
 } catch (_) {}
 
 // =========================================================================
-// PAGE 1: 60FPS ANIMATED HANDS + FLOATING HAIR + CELESTIAL LIGHT RAYS
+// PAGE 1: 60FPS ANIMATED DIAGONAL HANDS + FLOATING HAIR + CELESTIAL LIGHT RAYS
 // =========================================================================
 const HAND_ASSETS = {
   handLulu:  "assets/cover_hand_lulu.png?v=1",
@@ -83,7 +91,7 @@ const sparkMotes = Array.from({ length: 32 }, () => ({
 }));
 
 let hcW = 1280;
-let hcH = 540;
+let hcH = 720;
 let hcDpr = 1;
 
 function resizeHandsCanvas() {
@@ -113,9 +121,8 @@ function renderCoverHands(now) {
     // Diagonal Creation-of-Adam composition:
     //   - Lulu's black-gloved hand & golden hair descend diagonally from the TOP-LEFT black corner!
     //   - Citra's plaid-cuff hand & cyan hair ascend diagonally from the LOWER-RIGHT white corner!
-    //   - Fingertips hover millimeters apart right across the black-to-white threshold!
     const bannerBottomY = hcH * 0.4167;
-    const diagAngle = (18.5 * Math.PI) / 180; // Clockwise tilt -> Top-Left down to Bottom-Right!
+    const diagAngle = (18.5 * Math.PI) / 180;
     const drawW = Math.max(hcW * 1.18, hcH * 1.98);
     const drawH = drawW * (9 / 16);
     const sparkX = hcW * 0.502 - mouse.sx * 6;
@@ -140,22 +147,18 @@ function renderCoverHands(now) {
     }
     hctx.restore();
 
-    // Organic gentle breathing & reaching motion along the diagonal axis!
     const reachWave = Math.sin(t * 1.15);
     const breathPerp = Math.sin(t * 1.45) * 4.5;
     const hairWaveL = Math.sin(t * 1.65 + 0.4) * 6.5;
     const hairWaveR = Math.sin(t * 1.55 + 1.8) * 6.5;
 
-    // Draw all 4 separated layers inside the rotated diagonal Creation-of-Adam frame centered at (sparkX, sparkY)
     hctx.save();
     hctx.translate(sparkX, sparkY);
     hctx.rotate(diagAngle);
 
-    // Fingertip midpoint sits at (0.5005 * drawW, 0.496 * drawH) in the 16:9 sprite
     const ox = -drawW * 0.5005;
     const oy = -drawH * 0.496;
 
-    // 2. Back Layer: Lulu's Floating Gold Hair (Top-Left) & Citra's Floating Cyan Hair (Bottom-Right)
     if (handImgs.hairLulu && handImgs.hairLulu.complete && handImgs.hairLulu.naturalWidth > 0) {
       hctx.save();
       hctx.translate(ox + reachWave * 3.5 - mouse.sx * 12, oy + hairWaveL - mouse.sy * 6);
@@ -169,7 +172,6 @@ function renderCoverHands(now) {
       hctx.restore();
     }
 
-    // 3. Fore Layer: Lulu's Black-Gloved Hand (descending from top-left corner) & Citra's Plaid-Cuff Hand (ascending from lower-right corner)
     if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
       hctx.save();
       hctx.shadowColor = "rgba(12, 12, 18, 0.24)";
@@ -190,7 +192,7 @@ function renderCoverHands(now) {
     }
     hctx.restore();
 
-    // 4. Delicate Celestial Creation Spark hovering right between their fingertips!
+    // 4. Delicate Celestial Creation Spark
     hctx.save();
     const glowR = 46 + 14 * pulse;
     const spG = hctx.createRadialGradient(sparkX, sparkY, 1, sparkX, sparkY, glowR);
@@ -203,7 +205,6 @@ function renderCoverHands(now) {
     hctx.arc(sparkX, sparkY, glowR, 0, Math.PI * 2);
     hctx.fill();
 
-    // 4-point star glint right at the spark core
     const sr = 8 + 4 * pulse;
     hctx.fillStyle = `rgba(255, 252, 242, ${(0.88 * pulse).toFixed(3)})`;
     hctx.beginPath();
@@ -215,7 +216,7 @@ function renderCoverHands(now) {
     hctx.fill();
     hctx.restore();
 
-    // 5. Floating Gold & Cyan Dust Motes drifting softly around the hands
+    // 5. Floating Gold & Cyan Dust Motes
     hctx.save();
     for (let i = 0; i < sparkMotes.length; i++) {
       const m = sparkMotes[i];
@@ -240,7 +241,7 @@ function renderCoverHands(now) {
 requestAnimationFrame(renderCoverHands);
 
 // =========================================================================
-// PAGE 2: LULU VISUAL NOVEL (Japanese Voice MP3 + English Textbox + Click SFX)
+// PAGE 2: LULU PROLOGUE VISUAL NOVEL (11 Beats + Ch.1 Detective Teaser!)
 // =========================================================================
 const LULU_VN_SCRIPT = [
   {
@@ -279,6 +280,16 @@ const LULU_VN_SCRIPT = [
     text: "Wondering why Citra got stuck starring in EVERY chapter? Hehehe~ Easy! Every time I brainstormed a scenario, my first thought was 'how do I mess with Citra here?'—so she got cast in all of them!",
   },
   {
+    expr: "excited",
+    voice: "assets/voice/lulu_10.mp3?v=1",
+    text: "So let me give you a tiny peek at Chapter 1! Our story opens on a famous detective who can supposedly do just about anything—cracking every mystery, building wild AI systems, and handling whatever impossible case lands on her desk.",
+  },
+  {
+    expr: "tease",
+    voice: "assets/voice/lulu_11.mp3?v=1",
+    text: "At least, that's the rumor! Tonight, a mysterious client sends her a sealed dossier—and let's just say, things are about to get very interesting for poor Citra~",
+  },
+  {
     expr: "happy",
     voice: "assets/voice/lulu_08.mp3?v=1",
     text: "Anyway, quick guide: click or press Enter to advance dialogue, scroll to move through scenes, and click highlighted objects or characters to inspect projects & certifications!",
@@ -295,26 +306,98 @@ let currentVoiceAudio = null;
 let vnTypeTimer = null;
 let isVnTyping = false;
 let sfxCtx = null;
+let noiseBuf = null;
+
+function ensureAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!sfxCtx) sfxCtx = new AC();
+  if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+  return sfxCtx;
+}
 
 function playVnClickSfx() {
   if (!soundEnabled) return;
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!sfxCtx) sfxCtx = new AC();
-    if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
-    const now = sfxCtx.currentTime;
-    const o = sfxCtx.createOscillator();
-    const g = sfxCtx.createGain();
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
     o.type = "triangle";
     o.frequency.setValueAtTime(920, now);
     o.frequency.exponentialRampToValueAtTime(340, now + 0.035);
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.06, now + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
-    o.connect(g).connect(sfxCtx.destination);
+    o.connect(g).connect(ctx.destination);
     o.start(now);
     o.stop(now + 0.048);
+  } catch (_) {}
+}
+
+// Crisp theatrical wooden-stage heel footsteps SFX as Lulu walks from side to center!
+function playFootstepSfx(stepIdx, totalSteps) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (!noiseBuf) {
+      const len = Math.floor(ctx.sampleRate * 0.09);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      }
+    }
+
+    // Approach curve: gets slightly closer & clearer as Lulu walks from right edge toward center
+    const approach = 0.55 + 0.45 * ((stepIdx + 1) / totalSteps);
+    const isAlt = stepIdx % 2 === 1;
+
+    // 1. Crisp shoe-heel tap transient (bandpass-filtered noise)
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(isAlt ? 1280 : 1080, now);
+    bp.Q.setValueAtTime(2.6, now);
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.16 * approach, now + 0.005);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+
+    // 2. Subtle warm wooden-stage low-end thump
+    const thump = ctx.createOscillator();
+    thump.type = "triangle";
+    thump.frequency.setValueAtTime(isAlt ? 158 : 142, now);
+    thump.frequency.exponentialRampToValueAtTime(64, now + 0.058);
+
+    const tGain = ctx.createGain();
+    tGain.gain.setValueAtTime(0.0001, now);
+    tGain.gain.linearRampToValueAtTime(0.11 * approach, now + 0.004);
+    tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
+
+    // Subtle stereo panning from right (+0.55) toward center (0.0) if supported!
+    let dest = ctx.destination;
+    if (typeof ctx.createStereoPanner === "function") {
+      const panner = ctx.createStereoPanner();
+      const panVal = Math.max(0, 0.58 * (1 - (stepIdx + 1) / totalSteps));
+      panner.pan.setValueAtTime(panVal, now);
+      panner.connect(ctx.destination);
+      dest = panner;
+    }
+
+    src.connect(bp).connect(nGain).connect(dest);
+    thump.connect(tGain).connect(dest);
+
+    src.start(now);
+    src.stop(now + 0.075);
+    thump.start(now);
+    thump.stop(now + 0.08);
   } catch (_) {}
 }
 
@@ -369,7 +452,7 @@ if (voiceToggleBtn) {
     syncSoundToggleUI();
     if (!soundEnabled) {
       stopLuluVoice();
-    } else if (currentPage === 1 && vnIdx >= 0 && LULU_VN_SCRIPT[vnIdx]) {
+    } else if (currentPage === 1 && prologueReady && vnIdx >= 0 && LULU_VN_SCRIPT[vnIdx]) {
       playLuluVoice(LULU_VN_SCRIPT[vnIdx].voice);
     }
   });
@@ -384,14 +467,13 @@ function showVnBeat(index) {
   const targetSrc = LULU_SPRITES[beat.expr] || LULU_SPRITES.happy;
   if (vnLuluImg && !vnLuluImg.src.endsWith(targetSrc)) {
     vnLuluImg.src = targetSrc;
-    if (vnLuluWrap) {
-      vnLuluWrap.classList.remove("vn-hop");
-      void vnLuluWrap.offsetWidth;
-      vnLuluWrap.classList.add("vn-hop");
+    if (vnLuluBob) {
+      vnLuluBob.classList.remove("vn-hop");
+      void vnLuluBob.offsetWidth;
+      vnLuluBob.classList.add("vn-hop");
     }
   }
 
-  // Update progress & final CTA visibility
   const isLast = index >= LULU_VN_SCRIPT.length - 1;
   if (vnProgress) {
     vnProgress.textContent = `${String(index + 1).padStart(2, "0")} / ${String(LULU_VN_SCRIPT.length).padStart(2, "0")}`;
@@ -399,7 +481,6 @@ function showVnBeat(index) {
   if (vnClickCue) vnClickCue.hidden = isLast;
   if (beginCh1Btn) beginCh1Btn.hidden = !isLast;
 
-  // Progressive crisp English text display (clicking again completes instantly!)
   if (vnTypeTimer) {
     clearInterval(vnTypeTimer);
     vnTypeTimer = null;
@@ -417,7 +498,6 @@ function showVnBeat(index) {
     }
   }, 18);
 
-  // Play Lulu's authentic Japanese voice line!
   playLuluVoice(beat.voice);
 }
 
@@ -430,7 +510,7 @@ function triggerTextboxPressFeedback() {
 }
 
 function advanceVnDialogue() {
-  if (currentPage !== 1 || isEnteringCh1) return;
+  if (currentPage !== 1 || isEnteringCh1 || !prologueReady) return;
   triggerTextboxPressFeedback();
   playVnClickSfx();
 
@@ -461,6 +541,7 @@ if (vnTextbox) {
 function enterChapter1() {
   if (isEnteringCh1) return;
   isEnteringCh1 = true;
+  clearStageTimers();
   playVnClickSfx();
   stopLuluVoice();
   if (enterVeil) enterVeil.classList.add("active");
@@ -477,7 +558,89 @@ if (beginCh1Btn) beginCh1Btn.addEventListener("click", enterChapter1);
 if (skipToCh1Btn) skipToCh1Btn.addEventListener("click", enterChapter1);
 
 // =========================================================================
-// FIXED 1-STEP VERTICAL SCROLL SNAP (Page 1 <-> Page 2)
+// STAGGERED DARK PROLOGUE REVEAL + LULU WALKING TO CENTER WITH FOOTSTEPS
+// =========================================================================
+function clearStageTimers() {
+  stageTimers.forEach((id) => clearTimeout(id));
+  stageTimers = [];
+}
+
+function scheduleStage(fn, ms) {
+  const id = setTimeout(fn, ms);
+  stageTimers.push(id);
+}
+
+function resetPrologueStage() {
+  clearStageTimers();
+  prologueReady = false;
+  if (pageTwo) pageTwo.classList.remove("stage-lit");
+  if (vnTopBar) vnTopBar.classList.remove("is-revealed");
+  if (vnPrologueTitle) vnPrologueTitle.classList.remove("is-revealed");
+  if (vnBackdropMotif) vnBackdropMotif.classList.remove("is-revealed");
+  if (vnDialogueArea) vnDialogueArea.classList.remove("is-revealed");
+  if (vnLuluWrap) {
+    vnLuluWrap.classList.remove("is-walking", "is-arrived");
+  }
+  if (vnLuluBob) {
+    vnLuluBob.classList.remove("is-stepping", "vn-hop");
+  }
+}
+
+function startPrologueSequence() {
+  resetPrologueStage();
+  // Ensure fresh layout before triggering CSS transitions
+  if (vnLuluWrap) void vnLuluWrap.offsetWidth;
+
+  // 1. Spotlight & medieval gold-noir border fade in on the black stage
+  scheduleStage(() => {
+    if (currentPage !== 1) return;
+    if (pageTwo) pageTwo.classList.add("stage-lit");
+  }, 180);
+
+  // 2. Prologue emblem ("PROLOGUE · ACT 00 / Behind the Curtain"), watermark, and top bar emerge
+  scheduleStage(() => {
+    if (currentPage !== 1) return;
+    if (vnPrologueTitle) vnPrologueTitle.classList.add("is-revealed");
+    if (vnBackdropMotif) vnBackdropMotif.classList.add("is-revealed");
+    if (vnTopBar) vnTopBar.classList.add("is-revealed");
+  }, 440);
+
+  // 3. Lulu walks in from the right edge to exact center (5 footsteps @ 310ms = 1.55s!)
+  const walkStartMs = 680;
+  const totalSteps = 5;
+  const stepIntervalMs = 310;
+
+  scheduleStage(() => {
+    if (currentPage !== 1) return;
+    if (vnLuluWrap) vnLuluWrap.classList.add("is-walking");
+    if (vnLuluBob) vnLuluBob.classList.add("is-stepping");
+  }, walkStartMs);
+
+  for (let s = 0; s < totalSteps; s++) {
+    scheduleStage(() => {
+      if (currentPage !== 1) return;
+      playFootstepSfx(s, totalSteps);
+    }, walkStartMs + 90 + s * stepIntervalMs);
+  }
+
+  // 4. Lulu arrives at exact center -> Wide VN Textbox rises smoothly & she begins speaking!
+  scheduleStage(() => {
+    if (currentPage !== 1) return;
+    if (vnLuluWrap) {
+      vnLuluWrap.classList.remove("is-walking");
+      vnLuluWrap.classList.add("is-arrived");
+    }
+    if (vnLuluBob) vnLuluBob.classList.remove("is-stepping");
+    if (vnDialogueArea) vnDialogueArea.classList.add("is-revealed");
+    prologueReady = true;
+
+    if (vnIdx < 0) showVnBeat(0);
+    else showVnBeat(vnIdx);
+  }, walkStartMs + totalSteps * stepIntervalMs + 60);
+}
+
+// =========================================================================
+// FIXED 1-STEP CROSSFADE TRANSITION (Page 1 <-> Page 2)
 // =========================================================================
 function goToPage(pageIdx) {
   const next = pageIdx === 1 ? 1 : 0;
@@ -485,19 +648,14 @@ function goToPage(pageIdx) {
   currentPage = next;
   scrollLockedUntil = performance.now() + 920;
 
-  if (coverTrack) coverTrack.classList.toggle("at-page-2", currentPage === 1);
+  if (pageOne) pageOne.classList.toggle("is-active", currentPage === 0);
+  if (pageTwo) pageTwo.classList.toggle("is-active", currentPage === 1);
 
   if (currentPage === 1) {
-    // Classic stiff VN entrance of Lulu from the right side!
-    setTimeout(() => {
-      if (currentPage !== 1) return;
-      if (vnLuluWrap) vnLuluWrap.classList.add("is-visible");
-      if (vnIdx < 0) showVnBeat(0);
-      else if (soundEnabled && LULU_VN_SCRIPT[vnIdx]) playLuluVoice(LULU_VN_SCRIPT[vnIdx].voice);
-    }, 340);
+    startPrologueSequence();
   } else {
     stopLuluVoice();
-    if (vnLuluWrap) vnLuluWrap.classList.remove("is-visible");
+    resetPrologueStage();
   }
 }
 
@@ -514,7 +672,7 @@ if (backCoverBtn) {
   });
 }
 
-// Single fixed wheel step (Page 1 -> Page 2, Page 2 -> Page 1)
+// Single fixed wheel step (Page 1 -> Page 2 fade, Page 2 -> Page 1 fade)
 window.addEventListener(
   "wheel",
   (e) => {
