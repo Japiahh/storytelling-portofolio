@@ -6,8 +6,8 @@
   <title>Ritrovare la Vita — Interactive Story Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared/router.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/router.css?v=10" />
 </head>
 <body>
   <main class="portfolio-shell" id="portfolioShell">
@@ -20,74 +20,79 @@
         <img class="vita-drawer-logo" src="shared/assets/vita_logo_lulu.png?v=1" alt="Vita Neural Collective" draggable="false" />
       </div>
 
-      <!-- STATE A: Locked Gimmick View (before reaching end of Ch.4 & outside Dev Mode) -->
-      <div class="vita-locked-view" id="vitaLockedView">
-        <div class="vita-bubble">
-          <p>Uh-uh~ This area is still off-limits! Nothing to peek at here just yet…</p>
+      <!-- Layered Drawer Stage: Buttons stay rendered & blurred behind Lulu when locked -->
+      <div class="vita-drawer-stage" id="vitaDrawerStage">
+        <!-- Layer 1: Compact 2-Section Menu (independent per-section scroll) -->
+        <div class="vita-unlocked-view" id="vitaUnlockedView">
+          <!-- Section 1: Dev Tools -->
+          <section class="vita-section vita-section-tools" aria-label="Dev Tools">
+            <div class="vita-section-label">DEV TOOLS</div>
+            <div class="vita-section-scroll">
+              <div class="vita-global-tools">
+                <button class="vita-tool-btn" id="vitaDevModeBtn" type="button">DEV MODE: OFF</button>
+                <button class="vita-tool-btn" id="vitaSoundBtn" type="button">SOUND: ON</button>
+              </div>
+              <div class="vita-chapter-tools" id="vitaChapterTools"></div>
+            </div>
+          </section>
+
+          <div class="vita-section-divider" aria-hidden="true"></div>
+
+          <!-- Section 2: Navigation -->
+          <section class="vita-section vita-section-nav" aria-label="Chapter Navigation">
+            <div class="vita-section-label">NAVIGATION</div>
+            <nav class="vita-nav-list vita-section-scroll" id="vitaNavList">
+              <button class="vita-nav-item" data-ch="0" type="button">
+                <span class="vita-nav-num">00</span>
+                <span class="vita-nav-info">
+                  <strong>Cover · Prologue</strong>
+                  <small>Lulu &amp; Backstage Story</small>
+                </span>
+              </button>
+              <button class="vita-nav-item" data-ch="1" type="button">
+                <span class="vita-nav-num">01</span>
+                <span class="vita-nav-info">
+                  <strong>Agent CTRA</strong>
+                  <small>Detective · Dossier &amp; Proxy</small>
+                </span>
+              </button>
+              <button class="vita-nav-item" data-ch="2" type="button">
+                <span class="vita-nav-num">02</span>
+                <span class="vita-nav-info">
+                  <strong>The Train</strong>
+                  <small>Education &amp; Journey</small>
+                </span>
+              </button>
+              <button class="vita-nav-item" data-ch="3" type="button">
+                <span class="vita-nav-num">03</span>
+                <span class="vita-nav-info">
+                  <strong>The Wake Up</strong>
+                  <small>3 AM Penthouse · Repos</small>
+                </span>
+              </button>
+              <button class="vita-nav-item" data-ch="4" type="button">
+                <span class="vita-nav-num">04</span>
+                <span class="vita-nav-info">
+                  <strong>Contact · Citra</strong>
+                  <small>Daytime Terrace · Live2D</small>
+                </span>
+              </button>
+            </nav>
+          </section>
         </div>
-        <img
-          class="vita-lulu-locked"
-          src="shared/assets/lulu_locked_sign.png?v=2"
-          alt="Lulu holding a no-entry sign"
-          draggable="false"
-        />
-      </div>
 
-      <!-- STATE B: Unlocked 2-Section Menu (Dev Mode OR After Completing Ch.4) -->
-      <div class="vita-unlocked-view" id="vitaUnlockedView" hidden>
-        <!-- Section 1: Dev Tools -->
-        <section class="vita-section" aria-label="Dev Tools">
-          <div class="vita-section-label">DEV TOOLS</div>
-          <div class="vita-global-tools">
-            <button class="vita-tool-btn" id="vitaDevModeBtn" type="button">DEV MODE: OFF</button>
-            <button class="vita-tool-btn" id="vitaSoundBtn" type="button">SOUND: ON</button>
+        <!-- Layer 2: Locked Overlay (Lulu sits right in front of the blurred buttons!) -->
+        <div class="vita-locked-view" id="vitaLockedView">
+          <div class="vita-bubble">
+            <p>Uh-uh~ This area is still off-limits! Nothing to peek at here just yet…</p>
           </div>
-          <div class="vita-chapter-tools" id="vitaChapterTools"></div>
-        </section>
-
-        <div class="vita-section-divider" aria-hidden="true"></div>
-
-        <!-- Section 2: Navigation -->
-        <section class="vita-section vita-section-nav" aria-label="Chapter Navigation">
-          <div class="vita-section-label">NAVIGATION</div>
-          <nav class="vita-nav-list" id="vitaNavList">
-            <button class="vita-nav-item" data-ch="0" type="button">
-              <span class="vita-nav-num">00</span>
-              <span class="vita-nav-info">
-                <strong>Cover · Prologue</strong>
-                <small>Lulu &amp; Backstage Story</small>
-              </span>
-            </button>
-            <button class="vita-nav-item" data-ch="1" type="button">
-              <span class="vita-nav-num">01</span>
-              <span class="vita-nav-info">
-                <strong>Agent CTRA</strong>
-                <small>Detective · Dossier &amp; Proxy</small>
-              </span>
-            </button>
-            <button class="vita-nav-item" data-ch="2" type="button">
-              <span class="vita-nav-num">02</span>
-              <span class="vita-nav-info">
-                <strong>The Train</strong>
-                <small>Education &amp; Journey</small>
-              </span>
-            </button>
-            <button class="vita-nav-item" data-ch="3" type="button">
-              <span class="vita-nav-num">03</span>
-              <span class="vita-nav-info">
-                <strong>The Wake Up</strong>
-                <small>3 AM Penthouse · Repos</small>
-              </span>
-            </button>
-            <button class="vita-nav-item" data-ch="4" type="button">
-              <span class="vita-nav-num">04</span>
-              <span class="vita-nav-info">
-                <strong>Contact · Citra</strong>
-                <small>Daytime Terrace · Live2D</small>
-              </span>
-            </button>
-          </nav>
-        </section>
+          <img
+            class="vita-lulu-locked"
+            src="shared/assets/lulu_locked_sign.png?v=2"
+            alt="Lulu holding a no-entry sign"
+            draggable="false"
+          />
+        </div>
       </div>
     </aside>
 
@@ -197,6 +202,6 @@
     </nav>
   </main>
 
-  <script src="shared/router.js?v=44"></script>
+  <script src="shared/router.js?v=45"></script>
 </body>
 </html>

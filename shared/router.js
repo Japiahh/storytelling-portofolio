@@ -147,8 +147,13 @@ function renderChapterDevTools() {
 
 function updateVitaNavUI() {
   const unlocked = Boolean(globalDevMode || storyCompleted);
+  if (vitaNavDrawer) vitaNavDrawer.classList.toggle("is-locked", !unlocked);
   if (vitaLockedView) vitaLockedView.hidden = unlocked;
-  if (vitaUnlockedView) vitaUnlockedView.hidden = !unlocked;
+  if (vitaUnlockedView) {
+    vitaUnlockedView.hidden = false;
+    vitaUnlockedView.setAttribute("aria-hidden", unlocked ? "false" : "true");
+    vitaUnlockedView.inert = !unlocked;
+  }
 
   if (vitaDevModeBtn) {
     vitaDevModeBtn.textContent = globalDevMode ? "DEV MODE: ON" : "DEV MODE: OFF";
