@@ -775,9 +775,9 @@ function startProgressiveLine(targetEl, fullText, onDone, isTwist = false) {
     targetEl.textContent = fullText.slice(0, idx);
     if (ch !== " " && idx % 2 === 0) playTypeTickSfx();
 
-    let delay = isTwist ? 62 : 46;
-    if (ch === "." || ch === "?" || ch === "!" || ch === "—") delay = isTwist ? 310 : 240;
-    else if (ch === ",") delay = isTwist ? 175 : 145;
+    let delay = isTwist ? 34 : 24;
+    if (ch === "." || ch === "?" || ch === "!" || ch === "—") delay = isTwist ? 170 : 125;
+    else if (ch === ",") delay = isTwist ? 95 : 75;
 
     const tid = setTimeout(stepChar, delay);
     if (isTwist) twistTypeTimer = tid;
@@ -840,14 +840,12 @@ function applyPraBeat(idx) {
 
 function advancePraBeat() {
   if (phase !== "pra") return;
-  // Lock advancing in normal user mode until current line finishes typing (Dev Mode can skip!)
+  // Clicking while typing immediately completes the current line; next click advances!
   if (isPraTyping) {
-    if (devMode) {
-      if (praTypeTimer) { clearTimeout(praTypeTimer); praTypeTimer = null; }
-      praLine.textContent = PRA_BEATS[praBeatIdx].line;
-      isPraTyping = false;
-      praHint.classList.remove("is-typing");
-    }
+    if (praTypeTimer) { clearTimeout(praTypeTimer); praTypeTimer = null; }
+    praLine.textContent = PRA_BEATS[praBeatIdx].line;
+    isPraTyping = false;
+    praHint.classList.remove("is-typing");
     return;
   }
   if (praBeatIdx < PRA_BEATS.length - 1) {
@@ -900,7 +898,7 @@ function triggerContractStampAndHandover() {
     setTimeout(() => {
       handoverBtn.classList.remove("stamping");
       startPart3Twist();
-    }, 1050)
+    }, 680)
   );
 }
 
@@ -917,7 +915,7 @@ function startPart3Twist() {
   springs.bodyY.impulse(110);
   springs.hairSway.impulse(140);
 
-  // Stage 3.2: CTRA opens & reads the target name (1.15s)
+  // Stage 3.2: CTRA opens & reads the target name (0.70s)
   twistTimers.push(
     setTimeout(() => {
       dossierLayer.hidden = true;
@@ -930,10 +928,10 @@ function startPart3Twist() {
       springs.bodyY.impulse(-85);
       springs.hairSway.impulse(-95);
       playPaperSfx(false);
-    }, 1150)
+    }, 700)
   );
 
-  // Stage 3.3: Expression shifts cold — shadow under fedora, eyes lock straight on YOU (3.85s)
+  // Stage 3.3: Expression shifts cold — shadow under fedora, eyes lock straight on YOU (2.20s)
   twistTimers.push(
     setTimeout(() => {
       twistStage = "realization";
@@ -947,10 +945,10 @@ function startPart3Twist() {
       twistCaption.hidden = false;
       startProgressiveLine(twistCaption, "“...Oh. So it's you.”", null, true);
       playTensionSwell();
-    }, 3850)
+    }, 2200)
   );
 
-  // Stage 3.4: Smooth, deliberate telegraphed gun draw & aim (7.15s)
+  // Stage 3.4: Smooth, deliberate telegraphed gun draw & aim (4.20s)
   twistTimers.push(
     setTimeout(() => {
       twistStage = "aim";
@@ -962,10 +960,10 @@ function startPart3Twist() {
       springs.coatFlutter.impulse(145);
       springs.hairSway.impulse(-110);
       startProgressiveLine(twistCaption, "“Nothing personal. I'll take it from here.”", null, true);
-    }, 7150)
+    }, 4200)
   );
 
-  // Stage 3.5: Smooth non-startling gunshot -> instant pure pitch-black cut (11.40s — unhurried dramatic tension!)
+  // Stage 3.5: Smooth non-startling gunshot -> instant pure pitch-black cut (6.60s)
   twistTimers.push(
     setTimeout(() => {
       twistStage = "fired";
@@ -983,7 +981,7 @@ function startPart3Twist() {
           enterBlackoutScrollStage();
         }, 110)
       );
-    }, 11400)
+    }, 6600)
   );
 }
 
@@ -1016,13 +1014,13 @@ function enterBlackoutScrollStage() {
   }
   updateBlackoutVisuals();
 
-  // Contemplative pure-black pause (~2.8s), then each phrase dissolves slowly out of soft blur
+  // Crisp pure-black pause (~0.95s), then each phrase dissolves smoothly out of soft blur
   const lineEls = Array.from(philosophyLinesEl.querySelectorAll(".philosophy-line"));
   lineEls.forEach((el, idx) => {
     twistTimers.push(
       setTimeout(() => {
         el.classList.add("revealed");
-      }, 2800 + idx * 3100)
+      }, 950 + idx * 1250)
     );
   });
 
@@ -1030,7 +1028,7 @@ function enterBlackoutScrollStage() {
     setTimeout(() => {
       blackoutReadyToScroll = true;
       scrollDownCue.classList.add("visible");
-    }, 2800 + lineEls.length * 3050)
+    }, 950 + lineEls.length * 1150)
   );
 }
 
@@ -1557,8 +1555,8 @@ function loop(now) {
     const lensCenterY = (phase === "dossier" ? 0.39 : 0.46) - mouse.sy * 0.015;
     presentCompositedFrame(springs.fisheye.value, lensCenterX, lensCenterY);
   } else {
-    // Smooth unhurried inertial scroll interpolation during blackout -> direct live Bab 2 reveal
-    blackoutScroll += (blackoutScrollTarget - blackoutScroll) * Math.min(1, dt * 4.5);
+    // Smooth responsive inertial scroll interpolation during blackout -> direct live Bab 2 reveal
+    blackoutScroll += (blackoutScrollTarget - blackoutScroll) * Math.min(1, dt * 6.5);
     if (Math.abs(blackoutScrollTarget - blackoutScroll) < 0.0008) {
       blackoutScroll = blackoutScrollTarget;
     }
@@ -1630,7 +1628,7 @@ window.addEventListener(
   (e) => {
     if (phase !== "blackout" || !blackoutReadyToScroll) return;
     e.preventDefault();
-    const delta = e.deltaY * 0.00034; // Unhurried, contemplative slow fade!
+    const delta = e.deltaY * 0.00068; // Snappy, smooth scroll fade into Chapter 2!
     blackoutScrollTarget = Math.max(0, Math.min(1, blackoutScrollTarget + delta));
   },
   { passive: false }
@@ -1645,7 +1643,7 @@ window.addEventListener("touchmove", (e) => {
   if (phase !== "blackout" || !blackoutReadyToScroll || e.touches.length !== 1) return;
   const dy = touchY - e.touches[0].clientY;
   touchY = e.touches[0].clientY;
-  blackoutScrollTarget = Math.max(0, Math.min(1, blackoutScrollTarget + dy * 0.0014));
+  blackoutScrollTarget = Math.max(0, Math.min(1, blackoutScrollTarget + dy * 0.0024));
 }, { passive: true });
 
 // Keyboard controls + Dev Mode (Ctrl + Shift)
