@@ -918,7 +918,7 @@ if (backCoverBtn) {
   });
 }
 
-// Single fixed wheel step (Page 1 -> Page 2 fade, Page 2 -> Page 1 fade)
+// One-way fixed wheel step: once descended to Page 2 (Prologue), never scroll back up!
 window.addEventListener(
   "wheel",
   (e) => {
@@ -926,12 +926,11 @@ window.addEventListener(
     const now = performance.now();
     if (now < scrollLockedUntil) return;
     if (e.deltaY > 14 && currentPage === 0) goToPage(1);
-    else if (e.deltaY < -14 && currentPage === 1) goToPage(0);
   },
   { passive: false }
 );
 
-// Touch swipe 1-step snap
+// One-way touch swipe: only Page 1 -> Page 2
 let touchStartY = 0;
 window.addEventListener("touchstart", (e) => {
   if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
@@ -940,7 +939,6 @@ window.addEventListener("touchend", (e) => {
   if (e.changedTouches.length !== 1) return;
   const dy = touchStartY - e.changedTouches[0].clientY;
   if (dy > 40 && currentPage === 0) goToPage(1);
-  else if (dy < -40 && currentPage === 1) goToPage(0);
 }, { passive: true });
 
 let devMode = false;
@@ -988,10 +986,7 @@ window.addEventListener("keydown", (e) => {
       goToPage(1);
     }
   } else {
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      goToPage(0);
-    } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();
       advanceVnDialogue();
     }
