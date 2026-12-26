@@ -30,9 +30,13 @@ const daylightVeil = document.getElementById("daylightVeil");
 const focusBtn = document.getElementById("focusBtn");
 const focusLabel = document.getElementById("focusLabel");
 const soundBtn = document.getElementById("soundBtn");
+const leftHudColumn = document.getElementById("leftHudColumn");
 const notifCarouselWrap = document.getElementById("notifCarouselWrap");
 const notifViewport = document.getElementById("notifViewport");
 const notifTrainTrack = document.getElementById("notifTrainTrack");
+const expandLinksBtn = document.getElementById("expandLinksBtn");
+const allLinksPanel = document.getElementById("allLinksPanel");
+const allLinksList = document.getElementById("allLinksList");
 const chatFeed = document.getElementById("chatFeed");
 
 let viewW = window.innerWidth;
@@ -420,6 +424,7 @@ let trainSnapTarget = null; // Optional exact carriage target from keyboard arro
 let trainHoldTimer = 0; // Brief dwell after manual jump before auto-cruise resumes
 let trainHovered = false;
 let trainActiveIdx = 0;
+let linksExpanded = false;
 
 function measureTrainGeometry() {
   if (!notifViewport || !notifTrainTrack) return;
@@ -534,7 +539,7 @@ function stepSocialCard(delta) {
 function updateTrainCarousel(dt) {
   if (!notifTrainTrack) return;
 
-  const isPaused = trainHovered || uiHidden;
+  const isPaused = trainHovered || uiHidden || linksExpanded;
 
   if (trainSnapTarget !== null) {
     const diff = trainSnapTarget - trainOffset;
@@ -603,6 +608,92 @@ if (notifViewport) {
 }
 
 initSocialTrain();
+
+// =========================================================================
+// EXPANDABLE ALL-LINKS POPUP SHEET (Top-right symbol toggle + stagger + SFX)
+// =========================================================================
+function buildAllLinksPanel() {
+  if (!allLinksList) return;
+  allLinksList.innerHTML = "";
+  SOCIAL_CARDS.forEach((item, idx) => {
+    const row = document.createElement("a");
+    row.className = "al-row";
+    row.style.setProperty("--i", String(idx));
+    row.href = item.primaryHref;
+    if (item.primaryHref.startsWith("http")) {
+      row.target = "_blank";
+      row.rel = "noopener noreferrer";
+    }
+    if (item.isDownload) {
+      row.setAttribute("download", "CV_Mochamad_Rizkyka_Zainal_Rafii.pdf");
+    }
+
+    row.innerHTML = `
+      <span class="al-icon" style="background: ${item.iconBg}">${item.iconSvg}</span>
+      <span class="al-meta">
+        <span class="al-app">${item.appName}</span>
+        <span class="al-handle">${item.handle}</span>
+      </span>
+      <span class="al-actions">
+        ${item.copyValue ? `<button class="al-copy-btn" type="button">COPY</button>` : ""}
+        <span class="al-arrow" aria-hidden="true">${item.isDownload ? "↓" : "↗"}</span>
+      </span>
+    `;
+
+    row.addEventListener("mouseenter", () => { hoverReact = "wink"; });
+    row.addEventListener("mouseleave", () => { hoverReact = null; });
+    row.addEventListener("click", (e) => {
+      if (e.target && e.target.closest(".al-copy-btn")) return;
+      triggerReaction("laugh", 2500);
+      pushCitraChat(item.reactLine, "laugh", true);
+      spawnSparkles(e.clientX || viewW * 0.62, e.clientY || viewH * 0.44, 10);
+      playCafeChime(true);
+    });
+
+    const copyBtn = row.querySelector(".al-copy-btn");
+    if (copyBtn && item.copyValue) {
+      copyBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(item.copyValue).catch(() => {});
+        }
+        copyBtn.textContent = "COPIED ✓";
+        triggerReaction("laugh", 2700);
+        pushCitraChat("Copied! Drop a message whenever you're ready—he actually reads them.", "laugh", true);
+        spawnSparkles(viewW * 0.62, viewH * 0.42, 14);
+        playCafeChime(true);
+        setTimeout(() => { copyBtn.textContent = "COPY"; }, 2200);
+      });
+    }
+
+    allLinksList.appendChild(row);
+  });
+}
+
+function setLinksExpanded(nextState) {
+  const next = Boolean(nextState);
+  if (next === linksExpanded) return;
+  linksExpanded = next;
+  if (leftHudColumn) leftHudColumn.classList.toggle("is-links-expanded", linksExpanded);
+  if (expandLinksBtn) expandLinksBtn.setAttribute("aria-expanded", linksExpanded ? "true" : "false");
+  if (allLinksPanel) allLinksPanel.setAttribute("aria-hidden", linksExpanded ? "false" : "true");
+
+  // Ensure crisp UI toggle sound plays immediately even on first interaction!
+  if (audioOn) {
+    startCafeAudio();
+    playLinksPopupSfx(linksExpanded);
+  }
+  if (linksExpanded) {
+    triggerReaction("wink", 1400);
+    springs.poke.vel = -0.022;
+  }
+}
+
+buildAllLinksPanel();
+if (expandLinksBtn) {
+  expandLinksBtn.addEventListener("click", () => setLinksExpanded(!linksExpanded));
+}
 
 // =========================================================================
 // CITRA'S INSTANT SMOOTH-QUEUE 3-STEP FADING CHAT HISTORY + ~2m30s MONOLOGUE
@@ -885,6 +976,44 @@ function stopCafeAudio() {
   }
   actx = null;
   masterGain = null;
+}
+
+function playLinksPopupSfx(opening = true) {
+  if (!audioOn) return;
+  if (!actx) startCafeAudio();
+  if (!actx || !masterGain) return;
+  if (actx.state === "suspended") {
+    actx.resume().catch(() => {});
+  }
+  const now = actx.currentTime;
+
+  // Tactile glass tap transient + crystalline ascending/descending chord pop
+  const tap = actx.createOscillator();
+  const tapG = actx.createGain();
+  tap.type = "triangle";
+  tap.frequency.setValueAtTime(opening ? 1480 : 1120, now);
+  tap.frequency.exponentialRampToValueAtTime(opening ? 520 : 380, now + 0.032);
+  tapG.gain.setValueAtTime(0.0001, now);
+  tapG.gain.linearRampToValueAtTime(0.055, now + 0.004);
+  tapG.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+  tap.connect(tapG).connect(masterGain);
+  tap.start(now);
+  tap.stop(now + 0.045);
+
+  const notes = opening ? [587.33, 880, 1174.66] : [880, 587.33];
+  notes.forEach((hz, idx) => {
+    const t = now + 0.012 + idx * 0.038;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(hz, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(opening ? 0.052 : 0.042, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (opening ? 0.22 : 0.16));
+    o.connect(g).connect(masterGain);
+    o.start(t);
+    o.stop(t + 0.24);
+  });
 }
 
 function playCafeChime(happy = false) {
@@ -1382,9 +1511,10 @@ function toggleFocusUi() {
 
 if (focusBtn) focusBtn.addEventListener("click", toggleFocusUi);
 window.addEventListener("keydown", (e) => {
-  if (e.key === "h" || e.key === "H") toggleFocusUi();
-  else if (e.key === "ArrowDown") stepSocialCard(1);
-  else if (e.key === "ArrowUp") stepSocialCard(-1);
+  if (e.key === "Escape" && linksExpanded) setLinksExpanded(false);
+  else if (e.key === "h" || e.key === "H") toggleFocusUi();
+  else if (e.key === "ArrowDown" && !linksExpanded) stepSocialCard(1);
+  else if (e.key === "ArrowUp" && !linksExpanded) stepSocialCard(-1);
 });
 
 window.addEventListener("resize", resize);
