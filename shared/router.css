@@ -418,14 +418,14 @@ body.nav-open .vita-nav-drawer {
   top: 14px;
   right: 14px;
   appearance: none;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 7px;
   border: 1.5px solid rgba(20, 20, 26, 0.20);
   background: transparent;
   color: #1a1a22;
   font-family: "Space Grotesk", sans-serif;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -446,13 +446,13 @@ body.nav-open .vita-nav-drawer {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 0 12px;
+  padding: 10px 0 14px;
   flex-shrink: 0;
 }
 
 .vita-drawer-logo {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 6px 14px rgba(173, 118, 16, 0.16));
@@ -521,14 +521,14 @@ body.nav-open .vita-nav-drawer {
   position: relative;
   margin: 0 20px;
   max-width: 262px;
-  padding: 11px 14px;
+  padding: 12px 15px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.94);
   border: 1.5px solid #18181f;
   box-shadow: 0 8px 24px rgba(14, 14, 22, 0.10);
   font-family: "Space Grotesk", sans-serif;
   font-style: normal;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1.44;
@@ -565,13 +565,13 @@ body.nav-open .vita-nav-drawer {
 .vita-section {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
   min-height: 0;
 }
 
 .vita-section-tools {
   flex: 0 1 auto;
-  max-height: 40%;
+  max-height: 42%;
 }
 
 .vita-section-nav {
@@ -580,7 +580,7 @@ body.nav-open .vita-nav-drawer {
 
 .vita-section-label {
   font-family: "Orbitron", "JetBrains Mono", sans-serif;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
   color: rgba(20, 20, 26, 0.48);
@@ -616,26 +616,26 @@ body.nav-open .vita-nav-drawer {
 .vita-global-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  margin-bottom: 5px;
+  gap: 7px;
+  margin-bottom: 7px;
 }
 
 .vita-chapter-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
+  gap: 7px;
 }
 
 /* ALL-HOLLOW Futuristic Tool Buttons */
 .vita-tool-btn {
   appearance: none;
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 10px 10px;
+  border-radius: 7px;
   border: 1.5px solid rgba(20, 20, 26, 0.24);
   background: transparent;
   color: #1c1c24;
   font-family: "Space Grotesk", "JetBrains Mono", sans-serif;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -663,7 +663,7 @@ body.nav-open .vita-nav-drawer {
 
 .vita-section-divider {
   height: 1px;
-  margin: 12px 0 11px;
+  margin: 14px 0 13px;
   background: rgba(20, 20, 24, 0.10);
   flex-shrink: 0;
 }
@@ -671,7 +671,7 @@ body.nav-open .vita-nav-drawer {
 .vita-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 /* ALL-HOLLOW Futuristic Navigation Buttons */
@@ -680,9 +680,9 @@ body.nav-open .vita-nav-drawer {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 7px;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 8px;
   border: 1.5px solid rgba(20, 20, 26, 0.16);
   background: transparent;
   color: #181820;
@@ -706,7 +706,7 @@ body.nav-open .vita-nav-drawer {
 
 .vita-nav-num {
   font-family: "Orbitron", "JetBrains Mono", sans-serif;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #c28a16;
   flex-shrink: 0;
@@ -725,7 +725,7 @@ body.nav-open .vita-nav-drawer {
 
 .vita-nav-info strong {
   font-family: "Space Grotesk", sans-serif;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.2;
@@ -733,7 +733,7 @@ body.nav-open .vita-nav-drawer {
 
 .vita-nav-info small {
   font-family: "Space Grotesk", sans-serif;
-  font-size: 10px;
+  font-size: 11.5px;
   color: rgba(20, 20, 24, 0.52);
   white-space: nowrap;
   overflow: hidden;
