@@ -2996,6 +2996,9 @@ function launchCh3ToCh4Transition() {
   if (ch4TransitionLaunched) return;
   ch4TransitionLaunched = true;
   r2Phase = "ch4-outro";
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "blackout" }, "*");
+  }
 
   // Smoothly fade out Room 2 Lo-Fi & ambient audio into peaceful silence
   try {
@@ -3046,6 +3049,9 @@ function launchCh3ToCh4Transition() {
 
 function acceptGitaCallback() {
   if (roomIndex !== 1 || ch4TransitionLaunched || r2Phase === "gita-call") return;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "gita-call" }, "*");
+  }
 
   // Immediately interrupt & replace any active group chat or doomscroll cleanly!
   r2RunId += 1;

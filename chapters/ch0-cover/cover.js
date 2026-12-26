@@ -681,6 +681,9 @@ async function enterChapter1() {
   if (isEnteringCh1) return;
   isEnteringCh1 = true;
   introSkipRequested = false;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "blackout" }, "*");
+  }
   clearStageTimers();
   playVnClickSfx();
   stopLuluVoice();
@@ -904,8 +907,14 @@ function goToPage(pageIdx) {
   if (pageTwo) pageTwo.classList.toggle("is-active", currentPage === 1);
 
   if (currentPage === 1) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "prologue" }, "*");
+    }
     startPrologueSequence();
   } else {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "" }, "*");
+    }
     stopLuluVoice();
     resetPrologueStage();
     resumeHandsLoop();

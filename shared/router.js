@@ -10,28 +10,28 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=20",
+    src: "chapters/ch0-cover/index.html?v=21",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=31",
+    src: "chapters/ch1-detective/index.html?v=32",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=60",
+    src: "chapters/ch2-train/index.html?v=61",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=84",
+    src: "chapters/ch3-wakeup/index.html?v=85",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
@@ -365,8 +365,14 @@ function getRequestedChapterFromURL() {
   return 0;
 }
 
+function setSceneMood(mood) {
+  document.body.dataset.sceneMood = mood ? String(mood) : "";
+}
+
 function updateDockUI(chId) {
   const meta = CHAPTERS[chId] || CHAPTERS[0];
+  document.body.dataset.chapter = String(chId);
+  setSceneMood("");
   dockActiveLabel.textContent = meta.shortLabel;
   if (dockDot) {
     dockDot.style.background = meta.accent;
@@ -540,6 +546,8 @@ window.addEventListener("message", (e) => {
   const msg = e.data;
   if (msg.type === "PORTFOLIO_DEV_MODE") {
     setGlobalDevMode(Boolean(msg.active), true);
+  } else if (msg.type === "PORTFOLIO_SCENE_MOOD") {
+    setSceneMood(msg.mood);
   } else if (msg.type === "PORTFOLIO_TOGGLE_NAV") {
     setNavOpen(!navOpen);
   } else if (msg.type === "PORTFOLIO_STORY_COMPLETED") {

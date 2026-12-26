@@ -336,7 +336,7 @@ body.nav-open .stage-pause-scrim {
   cursor: pointer;
 }
 
-/* Larger Transparent Top-Left Vita Logo Trigger (zero background box!) */
+/* Larger Transparent Top-Left Vita Logo Trigger — dynamically blends into every scene! */
 .vita-nav-trigger {
   position: fixed;
   top: 14px;
@@ -355,9 +355,10 @@ body.nav-open .stage-pause-scrim {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  opacity: 0.84;
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
+    opacity 0.55s ease;
 }
 
 .vita-trigger-img {
@@ -366,15 +367,133 @@ body.nav-open .stage-pause-scrim {
   object-fit: contain;
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.38));
-  transition: filter 0.2s ease, transform 0.2s ease;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.36));
+  transition: filter 0.55s ease, transform 0.22s ease;
 }
 
+/* --- Per-Chapter & Per-Mood Atmospheric Blending --- */
+/* Ch 0: Cover Page 1 (over jet-black banner) */
+body[data-chapter="0"] .vita-nav-trigger {
+  opacity: 0.86;
+}
+body[data-chapter="0"] .vita-trigger-img {
+  filter:
+    brightness(1.06)
+    drop-shadow(0 0 10px rgba(255, 214, 92, 0.28))
+    drop-shadow(0 0 2px rgba(255, 232, 168, 0.34));
+}
+
+/* Ch 0: Page 2 Dark Prologue spotlight */
+body[data-scene-mood="prologue"] .vita-nav-trigger {
+  opacity: 0.66;
+}
+body[data-scene-mood="prologue"] .vita-trigger-img {
+  filter:
+    brightness(0.94)
+    saturate(0.86)
+    drop-shadow(0 0 10px rgba(255, 214, 92, 0.22));
+}
+
+/* Ch 1: Rainy Noir Detective Office */
+body[data-chapter="1"] .vita-nav-trigger {
+  opacity: 0.78;
+}
+body[data-chapter="1"] .vita-trigger-img {
+  filter:
+    sepia(0.32)
+    saturate(0.86)
+    brightness(0.92)
+    contrast(0.98)
+    drop-shadow(0 2px 10px rgba(232, 180, 108, 0.32));
+}
+
+/* Ch 2: Train — Morning Sky (SMK Era) */
+body[data-chapter="2"] .vita-nav-trigger,
+body[data-scene-mood="train-day"] .vita-nav-trigger {
+  opacity: 0.80;
+}
+body[data-chapter="2"] .vita-trigger-img,
+body[data-scene-mood="train-day"] .vita-trigger-img {
+  filter:
+    brightness(1.08)
+    saturate(0.85)
+    contrast(0.95)
+    drop-shadow(0 2px 12px rgba(32, 74, 138, 0.32));
+}
+
+/* Ch 2: Train — Golden Sunset (Telkom University Era) */
+body[data-scene-mood="train-sunset"] .vita-nav-trigger {
+  opacity: 0.82;
+}
+body[data-scene-mood="train-sunset"] .vita-trigger-img {
+  filter:
+    sepia(0.24)
+    saturate(1.12)
+    brightness(1.02)
+    drop-shadow(0 2px 14px rgba(255, 138, 72, 0.42));
+}
+
+/* Ch 3: 3 AM Cyberpunk Penthouse Moonlight */
+body[data-chapter="3"] .vita-nav-trigger {
+  opacity: 0.72;
+}
+body[data-chapter="3"] .vita-trigger-img {
+  filter:
+    saturate(0.68)
+    hue-rotate(-14deg)
+    brightness(0.94)
+    contrast(1.05)
+    drop-shadow(0 0 12px rgba(120, 168, 255, 0.46))
+    drop-shadow(0 0 2px rgba(192, 160, 255, 0.38));
+}
+
+/* Ch 3: Gita Direct Call purple optic wire */
+body[data-scene-mood="gita-call"] .vita-nav-trigger {
+  opacity: 0.78;
+}
+body[data-scene-mood="gita-call"] .vita-trigger-img {
+  filter:
+    saturate(0.80)
+    brightness(0.98)
+    drop-shadow(0 0 14px rgba(192, 132, 252, 0.56));
+}
+
+/* Ch 4: Sunlit Daytime Cafe */
+body[data-chapter="4"] .vita-nav-trigger {
+  opacity: 0.82;
+}
+body[data-chapter="4"] .vita-trigger-img {
+  filter:
+    brightness(1.16)
+    saturate(0.90)
+    contrast(0.92)
+    drop-shadow(0 3px 12px rgba(56, 162, 255, 0.26));
+}
+
+/* Universal Blackout / Cinematic Narration Transitions */
+body[data-scene-mood="blackout"] .vita-nav-trigger {
+  opacity: 0.22;
+}
+body[data-scene-mood="blackout"] .vita-trigger-img {
+  filter:
+    grayscale(50%)
+    brightness(0.72);
+}
+
+/* Hover always restores crisp full-color clarity regardless of scene mood */
+body[data-chapter] .vita-nav-trigger:hover,
+body[data-scene-mood] .vita-nav-trigger:hover,
+.vita-nav-trigger:hover {
+  opacity: 1;
+}
+
+body[data-chapter] .vita-nav-trigger:hover .vita-trigger-img,
+body[data-scene-mood] .vita-nav-trigger:hover .vita-trigger-img,
 .vita-nav-trigger:hover .vita-trigger-img {
   transform: scale(1.07);
   filter:
     drop-shadow(0 4px 14px rgba(0, 0, 0, 0.44))
-    drop-shadow(0 0 12px rgba(255, 214, 92, 0.36));
+    drop-shadow(0 0 14px rgba(255, 214, 92, 0.42));
 }
 
 .vita-nav-trigger:active .vita-trigger-img {

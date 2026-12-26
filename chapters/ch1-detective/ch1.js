@@ -809,6 +809,9 @@ function startProgressiveLine(targetEl, fullText, onDone, isTwist = false) {
 function enterPart1(beatIndex = 0) {
   clearTwistTimers();
   phase = "pra";
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "" }, "*");
+  }
   praBeatIdx = Math.max(0, Math.min(PRA_BEATS.length - 1, beatIndex));
   twistStage = "idle";
   blackoutScroll = 0;
@@ -878,6 +881,9 @@ function advancePraBeat() {
 function enterPart2Dossier() {
   clearTwistTimers();
   phase = "dossier";
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "" }, "*");
+  }
   twistStage = "idle";
   phaseLabel.textContent = "04 // INSPECT DOSSIER";
   praCaptionWrap.classList.add("hidden");
@@ -1007,6 +1013,9 @@ function startPart3Twist() {
 function enterBlackoutScrollStage() {
   phase = "blackout";
   phaseLabel.textContent = "06 // PROXY ACTIVE";
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "blackout" }, "*");
+  }
   blackoutScroll = 0;
   blackoutScrollTarget = 0;
   blackoutReadyToScroll = false;

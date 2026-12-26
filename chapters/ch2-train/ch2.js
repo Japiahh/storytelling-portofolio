@@ -2322,6 +2322,7 @@ function compositeDiagonalWipe(w, h, p) {
 }
 
 let lastUiProg = -1;
+let lastPostedMood = "";
 function updateUIState(p) {
   // Skip redundant DOM style mutations when idle (zero layout/style recalc per frame!)
   if (Math.abs(p - lastUiProg) < 0.0004) return;
@@ -2329,6 +2330,13 @@ function updateUIState(p) {
 
   wipeFill.style.width = `${(p * 100).toFixed(1)}%`;
   const isUni = p >= 0.5;
+  const nextMood = isUni ? "train-sunset" : "train-day";
+  if (nextMood !== lastPostedMood && !outroActive) {
+    lastPostedMood = nextMood;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: nextMood }, "*");
+    }
+  }
   eraBadge.classList.toggle("era-uni", isUni);
   if (eraScrim) eraScrim.classList.toggle("era-uni", isUni);
   eraLabel.textContent = isUni
@@ -3141,6 +3149,9 @@ async function runLighterAndCh3Reveal() {
 async function startCh3CinematicOutro() {
   if (outroActive) return;
   outroActive = true;
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "PORTFOLIO_SCENE_MOOD", mood: "blackout" }, "*");
+  }
   closePropModal();
   if (devMode) setDevMode(false);
 
