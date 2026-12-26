@@ -24,7 +24,7 @@ const CHAPTERS = {
   4: {
     id: 4,
     shortLabel: "CH.04 // CONTACT",
-    src: "chapters/ch4-contact/index.html?v=15",
+    src: "chapters/ch4-contact/index.html?v=16",
     accent: "#38a2ff",
   },
 };
