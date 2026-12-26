@@ -22,11 +22,23 @@
 
   window.__PORTFOLIO_PAUSED__ = false;
 
-  // Inject CSS rule to freeze all CSS keyframe animations while paused
+  // Inject CSS rules to freeze all CSS keyframe animations while paused
+  // and prevent accidental text selection / image ghost-dragging globally
   const styleEl = document.createElement("style");
   styleEl.textContent =
-    "body.is-paused, body.is-paused *, body.is-paused *::before, body.is-paused *::after { animation-play-state: paused !important; }";
+    "body.is-paused, body.is-paused *, body.is-paused *::before, body.is-paused *::after { animation-play-state: paused !important; }" +
+    "html, body, body *, body *::before, body *::after { user-select: none !important; -webkit-user-select: none !important; -webkit-touch-callout: none !important; }" +
+    "input, textarea { user-select: text !important; -webkit-user-select: text !important; }" +
+    "img, svg, canvas, a, button { -webkit-user-drag: none !important; user-drag: none !important; }";
   (document.head || document.documentElement).appendChild(styleEl);
+
+  ["selectstart", "dragstart"].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+    });
+  });
 
   function invokeCallback(fn, args) {
     if (typeof fn === "function") {
