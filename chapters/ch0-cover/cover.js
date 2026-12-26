@@ -963,6 +963,28 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_SET_SOUND") {
+    soundEnabled = Boolean(e.data.enabled);
+    syncSoundToggleUI();
+    if (!soundEnabled) {
+      stopLuluVoice();
+      if (sfxCtx && sfxCtx.state === "running") sfxCtx.suspend().catch(() => {});
+    } else if (!isPaused) {
+      if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+      if (currentPage === 1 && prologueReady && vnIdx >= 0 && LULU_VN_SCRIPT[vnIdx]) {
+        playLuluVoice(LULU_VN_SCRIPT[vnIdx].voice);
+      }
+    }
+  } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
+    if (e.data.action === "ch0_cover") {
+      if (isEnteringCh1) {
+        window.location.reload();
+      } else {
+        goToPage(0);
+      }
+    } else if (e.data.action === "ch0_skip") {
+      enterChapter1();
+    }
   } else if (e.data.type === "PORTFOLIO_PAUSE") {
     isPaused = Boolean(e.data.paused);
     if (isPaused) {
@@ -999,10 +1021,6 @@ window.addEventListener("keydown", (e) => {
   if (isEnteringCh1) {
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();
-      if (introAdvanceResolve) introAdvanceResolve();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      introSkipRequested = true;
       if (introAdvanceResolve) introAdvanceResolve();
     }
     return;

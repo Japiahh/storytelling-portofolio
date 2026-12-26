@@ -1267,6 +1267,19 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_SET_SOUND") {
+    audioOn = Boolean(e.data.enabled);
+    if (soundBtn) soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
+    if (audioOn) {
+      if (!isPaused) startTrainAudio();
+    } else {
+      stopTrainAudio();
+    }
+  } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
+    if (e.data.action === "ch2_smk") wipeTarget = 0;
+    else if (e.data.action === "ch2_split") wipeTarget = 0.5;
+    else if (e.data.action === "ch2_uni") wipeTarget = 1;
+    else if (e.data.action === "ch2_dev") setDevMode(!devMode);
   } else if (e.data.type === "PORTFOLIO_PAUSE") {
     isPaused = Boolean(e.data.paused);
     if (isPaused) {
@@ -2729,6 +2742,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape" && propModal && !propModal.hidden) {
+    e.preventDefault();
     closePropModal();
   }
 });

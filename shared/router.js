@@ -1,43 +1,78 @@
 // Master Multi-Chapter Portfolio Router
-// Supports dual-iframe seamless underlay streaming so Chapter 1 -> Chapter 2
-// transitions with ZERO flash, ZERO reload gap, and ZERO audio interruption!
+// Supports dual-iframe seamless underlay streaming, Escape deep-pause toggle,
+// minimalist white 1/4 push-sidebar navbar, locked Lulu gimmick vs. unlocked
+// 2-section menu (Dev Tools + Navigation), and Chapter 4 completion achievement.
+
+const STORY_DONE_KEY = "ritrovare_all_explored_v1";
+const SOUND_PREF_KEY = "portfolio_sound_pref";
 
 const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=18",
+    src: "chapters/ch0-cover/index.html?v=19",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=29",
+    src: "chapters/ch1-detective/index.html?v=30",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=58",
+    src: "chapters/ch2-train/index.html?v=59",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=82",
+    src: "chapters/ch3-wakeup/index.html?v=83",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },
   4: {
     id: 4,
     shortLabel: "CH.04 // CONTACT",
-    src: "chapters/ch4-contact/index.html?v=19",
+    src: "chapters/ch4-contact/index.html?v=20",
     accent: "#38a2ff",
     luluQuip: "Ch.04: She's finally just Citra!",
   },
+};
+
+const CHAPTER_DEV_TOOLS = {
+  0: [
+    { label: "↑ COVER", action: "ch0_cover" },
+    { label: "SKIP CH.01 →", action: "ch0_skip" },
+  ],
+  1: [
+    { label: "P1: INTRO", action: "ch1_p1" },
+    { label: "P2: DOSSIER", action: "ch1_p2" },
+    { label: "P3: TWIST", action: "ch1_p3" },
+    { label: "BLACKOUT", action: "ch1_blackout" },
+  ],
+  2: [
+    { label: "SMK ERA", action: "ch2_smk" },
+    { label: "SPLIT 50%", action: "ch2_split" },
+    { label: "UNIV ERA", action: "ch2_uni" },
+    { label: "PROP EDITOR", action: "ch2_dev" },
+  ],
+  3: [
+    { label: "◀ PREV", action: "ch3_prev" },
+    { label: "▶ ROOM 2", action: "ch3_room2" },
+    { label: "SKIP / GITA", action: "ch3_r2skip" },
+    { label: "✎ LAYOUT", action: "ch3_edit" },
+    { label: "↺ REPLAY R2", action: "ch3_r2replay" },
+    { label: "↺ RESET", action: "ch3_reset" },
+  ],
+  4: [
+    { label: "FOCUS L2D", action: "ch4_focus" },
+    { label: "ALL LINKS", action: "ch4_links" },
+  ],
 };
 
 let activeFrame = document.getElementById("frameA");
@@ -53,21 +88,102 @@ const dockDot = chapterDock.querySelector(".dock-dot");
 const dockItems = Array.from(document.querySelectorAll(".dock-item"));
 const chibiMascotBtn = document.getElementById("chibiMascotBtn");
 const chibiTooltip = document.getElementById("chibiTooltip");
+
 const vitaNavTrigger = document.getElementById("vitaNavTrigger");
 const vitaNavDrawer = document.getElementById("vitaNavDrawer");
 const vitaNavClose = document.getElementById("vitaNavClose");
 const stagePauseScrim = document.getElementById("stagePauseScrim");
+const vitaLockedView = document.getElementById("vitaLockedView");
+const vitaUnlockedView = document.getElementById("vitaUnlockedView");
+const vitaDevModeBtn = document.getElementById("vitaDevModeBtn");
+const vitaSoundBtn = document.getElementById("vitaSoundBtn");
+const vitaChapterTools = document.getElementById("vitaChapterTools");
+const vitaNavItems = Array.from(document.querySelectorAll(".vita-nav-item"));
+const vitaAchievementToast = document.getElementById("vitaAchievementToast");
+const achCloseBtn = document.getElementById("achCloseBtn");
+const achOpenMenuBtn = document.getElementById("achOpenMenuBtn");
 
 let activeChapterId = 0;
 let isSwitching = false;
 let globalDevMode = false;
 let parentCtrlShiftArmed = false;
 let navOpen = false;
+let achHideTimer = null;
+
+let storyCompleted = false;
+let globalSoundOn = true;
+try {
+  storyCompleted = localStorage.getItem(STORY_DONE_KEY) === "1";
+  if (localStorage.getItem(SOUND_PREF_KEY) === "off") globalSoundOn = false;
+} catch (_) {}
+
+function renderChapterDevTools() {
+  if (!vitaChapterTools) return;
+  const tools = CHAPTER_DEV_TOOLS[activeChapterId] || [];
+  vitaChapterTools.innerHTML = "";
+  tools.forEach((t) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "vita-tool-btn";
+    btn.textContent = t.label;
+    btn.addEventListener("click", () => {
+      setNavOpen(false);
+      // Wait briefly so iframe unpauses timers/animations before running action
+      setTimeout(() => {
+        if (activeFrame && activeFrame.contentWindow) {
+          try {
+            activeFrame.contentWindow.postMessage(
+              { type: "PORTFOLIO_DEV_ACTION", action: t.action },
+              "*"
+            );
+            activeFrame.contentWindow.focus();
+          } catch (_) {}
+        }
+      }, 85);
+    });
+    vitaChapterTools.appendChild(btn);
+  });
+}
+
+function updateVitaNavUI() {
+  const unlocked = Boolean(globalDevMode || storyCompleted);
+  if (vitaLockedView) vitaLockedView.hidden = unlocked;
+  if (vitaUnlockedView) vitaUnlockedView.hidden = !unlocked;
+
+  if (vitaDevModeBtn) {
+    vitaDevModeBtn.textContent = globalDevMode ? "DEV MODE: ON" : "DEV MODE: OFF";
+    vitaDevModeBtn.classList.toggle("is-on", globalDevMode);
+  }
+  if (vitaSoundBtn) {
+    vitaSoundBtn.textContent = globalSoundOn ? "SOUND: ON" : "SOUND: OFF";
+    vitaSoundBtn.classList.toggle("is-on", globalSoundOn);
+  }
+
+  vitaNavItems.forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.ch) === activeChapterId);
+  });
+
+  renderChapterDevTools();
+}
+
+function syncFrameDevMode(frame) {
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.postMessage({ type: "PORTFOLIO_DEV_MODE", active: globalDevMode }, "*");
+  } catch (_) {}
+}
 
 function syncFramePause(frame) {
   if (!frame || !frame.contentWindow) return;
   try {
     frame.contentWindow.postMessage({ type: "PORTFOLIO_PAUSE", paused: navOpen }, "*");
+  } catch (_) {}
+}
+
+function syncFrameSound(frame) {
+  if (!frame || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.postMessage({ type: "PORTFOLIO_SET_SOUND", enabled: globalSoundOn }, "*");
   } catch (_) {}
 }
 
@@ -82,10 +198,77 @@ function setNavOpen(open) {
   }
   if (navOpen) {
     setDockOpen(false);
+    updateVitaNavUI();
   }
   syncFramePause(activeFrame);
   if (!navOpen && activeFrame && activeFrame.contentWindow) {
     try { activeFrame.contentWindow.focus(); } catch (_) {}
+  }
+}
+
+function setGlobalDevMode(on, fromChild = false) {
+  globalDevMode = Boolean(on);
+  document.body.classList.toggle("dev-mode-active", globalDevMode);
+  if (!globalDevMode) setDockOpen(false);
+  updateVitaNavUI();
+  if (!fromChild) {
+    syncFrameDevMode(activeFrame);
+  }
+}
+
+function playAchievementChime() {
+  if (!globalSoundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, now + i * 0.085);
+      g.gain.setValueAtTime(0.0001, now + i * 0.085);
+      g.gain.linearRampToValueAtTime(0.075, now + i * 0.085 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.65);
+      o.connect(g).connect(ctx.destination);
+      o.start(now + i * 0.085);
+      o.stop(now + i * 0.085 + 0.7);
+    });
+    setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1400);
+  } catch (_) {}
+}
+
+function hideAchievementToast() {
+  if (achHideTimer) {
+    clearTimeout(achHideTimer);
+    achHideTimer = null;
+  }
+  if (!vitaAchievementToast) return;
+  vitaAchievementToast.classList.remove("is-visible");
+  setTimeout(() => {
+    if (vitaAchievementToast && !vitaAchievementToast.classList.contains("is-visible")) {
+      vitaAchievementToast.hidden = true;
+    }
+  }, 420);
+}
+
+function triggerStoryCompleted() {
+  const firstTime = !storyCompleted;
+  storyCompleted = true;
+  try {
+    localStorage.setItem(STORY_DONE_KEY, "1");
+  } catch (_) {}
+  updateVitaNavUI();
+
+  if (vitaAchievementToast && (firstTime || vitaAchievementToast.hidden)) {
+    vitaAchievementToast.hidden = false;
+    void vitaAchievementToast.offsetWidth;
+    vitaAchievementToast.classList.add("is-visible");
+    playAchievementChime();
+    if (achHideTimer) clearTimeout(achHideTimer);
+    achHideTimer = setTimeout(hideAchievementToast, 11000);
   }
 }
 
@@ -101,27 +284,47 @@ if (vitaNavClose) {
 if (stagePauseScrim) {
   stagePauseScrim.addEventListener("click", () => setNavOpen(false));
 }
-
-function syncFrameDevMode(frame) {
-  if (!frame || !frame.contentWindow) return;
-  try {
-    frame.contentWindow.postMessage({ type: "PORTFOLIO_DEV_MODE", active: globalDevMode }, "*");
-  } catch (_) {}
+if (achCloseBtn) {
+  achCloseBtn.addEventListener("click", hideAchievementToast);
+}
+if (achOpenMenuBtn) {
+  achOpenMenuBtn.addEventListener("click", () => {
+    hideAchievementToast();
+    setNavOpen(true);
+  });
 }
 
-function setGlobalDevMode(on, fromChild = false) {
-  globalDevMode = Boolean(on);
-  document.body.classList.toggle("dev-mode-active", globalDevMode);
-  if (!globalDevMode) setDockOpen(false);
-  if (!fromChild) {
-    syncFrameDevMode(activeFrame);
-  }
+if (vitaDevModeBtn) {
+  vitaDevModeBtn.addEventListener("click", () => {
+    setGlobalDevMode(!globalDevMode);
+  });
 }
+
+if (vitaSoundBtn) {
+  vitaSoundBtn.addEventListener("click", () => {
+    globalSoundOn = !globalSoundOn;
+    try {
+      localStorage.setItem(SOUND_PREF_KEY, globalSoundOn ? "on" : "off");
+    } catch (_) {}
+    updateVitaNavUI();
+    syncFrameSound(activeFrame);
+  });
+}
+
+vitaNavItems.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ch = Number(btn.dataset.ch);
+    setNavOpen(false);
+    if (ch !== activeChapterId) {
+      navigateToChapter(ch);
+    }
+  });
+});
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && navOpen) {
+  if (e.key === "Escape" && !e.repeat) {
     e.preventDefault();
-    setNavOpen(false);
+    setNavOpen(!navOpen);
     return;
   }
   if ((e.ctrlKey && e.key === "Shift") || (e.shiftKey && e.key === "Control")) {
@@ -158,6 +361,7 @@ function updateDockUI(chId) {
   dockItems.forEach((btn) => {
     btn.classList.toggle("active", Number(btn.dataset.ch) === chId);
   });
+  updateVitaNavUI();
 }
 
 function syncUrl(chId) {
@@ -179,7 +383,6 @@ function clearUnderlay() {
   }
 }
 
-// Preload target chapter directly in the live underlay iframe behind the active chapter!
 function stageUnderlayChapter(chId) {
   const target = CHAPTERS[chId];
   if (!target || !underlayFrame) return;
@@ -191,7 +394,6 @@ function stageUnderlayChapter(chId) {
   underlayFrame.src = `${target.src}${sep}standby=1`;
 }
 
-// Promote the already-rendered live underlay iframe straight to active with ZERO reload & ZERO audio cut!
 function promoteUnderlayChapter(chId) {
   if (stagedUnderlayCh !== chId || !underlayFrame || underlayFrame.hidden) {
     navigateToChapter(chId, { instant: true, force: true });
@@ -216,10 +418,11 @@ function promoteUnderlayChapter(chId) {
     const activateType = chId === 1 ? "CH1_ACTIVATE" : chId === 3 ? "CH3_ACTIVATE" : "CH2_ACTIVATE";
     activeFrame.contentWindow.postMessage({ type: activateType }, "*");
     syncFrameDevMode(activeFrame);
+    syncFrameSound(activeFrame);
+    if (navOpen) syncFramePause(activeFrame);
     activeFrame.contentWindow.focus();
   } catch (_) {}
 
-  // Cleanly unload the previous chapter right after promotion (already 100% transparent!)
   setTimeout(() => {
     if (underlayFrame && stagedUnderlayCh === null) {
       underlayFrame.src = "about:blank";
@@ -245,6 +448,7 @@ function navigateToChapter(chId, opts = {}) {
     activeFrame.onload = () => {
       try {
         syncFrameDevMode(activeFrame);
+        syncFrameSound(activeFrame);
         if (navOpen) syncFramePause(activeFrame);
         activeFrame.contentWindow.focus();
       } catch (_) {}
@@ -284,7 +488,6 @@ if (chibiMascotBtn) {
     setDockOpen(dockMenu.hidden);
   });
 
-  // Periodic cheerful idle smile-blink animation for Chibi Lulu mascot!
   function scheduleChibiBlink() {
     const wait = 3200 + Math.random() * 2800;
     setTimeout(() => {
@@ -314,12 +517,16 @@ window.addEventListener("click", (e) => {
   }
 });
 
-// Listen for seamless cross-chapter handoff & underlay streaming events
+// Listen for seamless cross-chapter handoff, pause toggle & achievement unlock
 window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   const msg = e.data;
   if (msg.type === "PORTFOLIO_DEV_MODE") {
     setGlobalDevMode(Boolean(msg.active), true);
+  } else if (msg.type === "PORTFOLIO_TOGGLE_NAV") {
+    setNavOpen(!navOpen);
+  } else if (msg.type === "PORTFOLIO_STORY_COMPLETED") {
+    triggerStoryCompleted();
   } else if (msg.type === "PORTFOLIO_NAV" && CHAPTERS[msg.chapter]) {
     navigateToChapter(msg.chapter, { instant: Boolean(msg.instant) });
   } else if (msg.type === "PORTFOLIO_STAGE_UNDERLAY" && CHAPTERS[msg.chapter]) {
@@ -344,5 +551,5 @@ window.addEventListener("message", (e) => {
   }
 });
 
-// Boot directly into requested chapter (default: Chapter 1 — Agent CTRA)
+updateVitaNavUI();
 navigateToChapter(getRequestedChapterFromURL(), { instant: true, force: true });

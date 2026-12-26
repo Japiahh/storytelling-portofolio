@@ -5240,6 +5240,53 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_SET_SOUND") {
+    const enabled = Boolean(e.data.enabled);
+    if (!enabled) {
+      stopAmbientSoundscape();
+      stopLofiMusic();
+    } else if (!isPaused) {
+      startAmbientSoundscape(false);
+      if (roomIndex === 1 && !lofiUserMuted) {
+        startLofiMusic();
+      }
+    }
+  } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
+    const act = e.data.action;
+    if (act === "ch3_prev") {
+      if (roomIndex === 1) returnToBedroom();
+      else if (currentBeat > 0) {
+        currentBeat -= 1;
+        targetFrame = STORY_BEATS[currentBeat].frame;
+        renderMessagesInstantUpTo(currentBeat);
+      }
+    } else if (act === "ch3_room2") {
+      jumpToTransition();
+    } else if (act === "ch3_r2skip") {
+      if (roomIndex !== 1) return;
+      if (r2Phase === "gita-call") {
+        launchCh3ToCh4Transition();
+      } else if (!gitaCallbackOffered) {
+        showGitaCallbackBanner(r2RunId);
+      } else {
+        r2Timers.forEach((id) => clearTimeout(id));
+        r2Timers = [];
+        hideRoom2InteractablesShowcase();
+        if (r2DotInterval) { clearInterval(r2DotInterval); r2DotInterval = null; }
+        if (r2ActiveTypingEl && r2ActiveTypingEl.parentNode) {
+          r2ActiveTypingEl.parentNode.removeChild(r2ActiveTypingEl);
+        }
+        r2ActiveTypingEl = null;
+        enterRoom2Doomscroll(r2RunId);
+      }
+    } else if (act === "ch3_edit") {
+      if (!devMode) setDevMode(true);
+      setEditLayoutMode(!editLayoutMode);
+    } else if (act === "ch3_r2replay") {
+      if (roomIndex === 1) startRoom2IdleExperience();
+    } else if (act === "ch3_reset") {
+      resetScene();
+    }
   } else if (e.data.type === "PORTFOLIO_PAUSE") {
     isPaused = Boolean(e.data.paused);
     if (isPaused) {

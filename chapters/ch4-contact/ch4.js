@@ -864,6 +864,9 @@ function scheduleNextScriptLine() {
       setTimeout(() => {
         oldRefs.forEach((el) => { if (el.parentNode) el.parentNode.removeChild(el); });
         pushCitraChat("...", "smirk", false, true);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "PORTFOLIO_STORY_COMPLETED" }, "*");
+        }
       }, 540);
     }, 6200);
     return;
@@ -1530,6 +1533,17 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_SET_SOUND") {
+    audioOn = Boolean(e.data.enabled);
+    if (soundBtn) soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
+    if (audioOn) {
+      if (!isPaused) startCafeAudio();
+    } else {
+      stopCafeAudio();
+    }
+  } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
+    if (e.data.action === "ch4_focus") toggleFocusUi();
+    else if (e.data.action === "ch4_links") setLinksExpanded(!linksExpanded);
   } else if (e.data.type === "PORTFOLIO_PAUSE") {
     isPaused = Boolean(e.data.paused);
     if (isPaused) {
@@ -1550,7 +1564,10 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (e.key === "Escape" && linksExpanded) setLinksExpanded(false);
+  if (e.key === "Escape" && linksExpanded) {
+    e.preventDefault();
+    setLinksExpanded(false);
+  }
   else if (e.key === "h" || e.key === "H") toggleFocusUi();
   else if (e.key === "ArrowDown" && !linksExpanded) stepSocialCard(1);
   else if (e.key === "ArrowUp" && !linksExpanded) stepSocialCard(-1);

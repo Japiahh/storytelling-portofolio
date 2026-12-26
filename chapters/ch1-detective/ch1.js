@@ -1759,6 +1759,24 @@ window.addEventListener("message", (e) => {
   if (!e.data || typeof e.data !== "object") return;
   if (e.data.type === "PORTFOLIO_DEV_MODE") {
     setDevMode(Boolean(e.data.active), true);
+  } else if (e.data.type === "PORTFOLIO_SET_SOUND") {
+    audioOn = Boolean(e.data.enabled);
+    if (soundBtn) soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
+    try { localStorage.setItem("portfolio_sound_pref", audioOn ? "on" : "off"); } catch (_) {}
+    if (audioOn) {
+      if (!isPaused) startAudioEngine();
+    } else {
+      stopAudioEngine();
+    }
+  } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
+    if (e.data.action === "ch1_p1") enterPart1(0);
+    else if (e.data.action === "ch1_p2") enterPart2Dossier();
+    else if (e.data.action === "ch1_p3") startPart3Twist();
+    else if (e.data.action === "ch1_blackout") {
+      enterBlackoutScrollStage();
+      blackoutReadyToScroll = true;
+      scrollDownCue.classList.add("visible");
+    }
   } else if (e.data.type === "PORTFOLIO_PAUSE") {
     isPaused = Boolean(e.data.paused);
     if (isPaused) {

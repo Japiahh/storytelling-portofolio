@@ -71,7 +71,7 @@ body.is-standby .progress-rail {
 .hud-top {
   position: absolute;
   top: 20px;
-  left: 24px;
+  left: 90px;
   right: 24px;
   display: flex;
   align-items: center;

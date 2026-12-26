@@ -52,7 +52,7 @@ body.is-standby .pra-caption-wrap {
 .ch1-hud {
   position: fixed;
   top: 16px;
-  left: 18px;
+  left: 90px;
   right: 18px;
   z-index: 30;
   display: flex;

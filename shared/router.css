@@ -292,10 +292,15 @@ body:not(.dev-mode-active) #chapterDock {
 }
 
 /* =========================================================================
-   VITA NEURAL COLLECTIVE — LULU GOLD & BLACK 1/5 PUSH-SIDEBAR NAVBAR
+   VITA NEURAL COLLECTIVE — MINIMALIST WHITE 1/4 PUSH-SIDEBAR NAVBAR
+   - Transparent large logo trigger (no box background)
+   - White 1/4-viewport drawer with centered large logo ONLY (no brand text)
+   - Locked state: Lulu holding a no-entry sign + playful speech bubble
+   - Unlocked state (Dev Mode OR Ch.4 finished): DEV TOOLS + NAVIGATION
+   - Achievement Unlocked toast when finishing Chapter 4
    ========================================================================= */
 :root {
-  --vita-nav-w: clamp(220px, 20vw, 340px);
+  --vita-nav-w: clamp(290px, 25vw, 420px);
 }
 
 .stage-push-wrap {
@@ -307,7 +312,7 @@ body:not(.dev-mode-active) #chapterDock {
   will-change: transform, filter;
   transition:
     transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.45s ease;
+    filter 0.42s ease;
 }
 
 body.nav-open .stage-push-wrap {
@@ -321,8 +326,8 @@ body.nav-open .stage-push-wrap {
   z-index: 45;
   pointer-events: none;
   opacity: 0;
-  background: rgba(6, 6, 10, 0.16);
-  transition: opacity 0.4s ease;
+  background: rgba(6, 6, 10, 0.14);
+  transition: opacity 0.38s ease;
 }
 
 body.nav-open .stage-pause-scrim {
@@ -331,43 +336,28 @@ body.nav-open .stage-pause-scrim {
   cursor: pointer;
 }
 
-/* Unobtrusive Top-Left Lulu-Palette Vita Logo Trigger */
+/* Larger Transparent Top-Left Vita Logo Trigger (zero background box!) */
 .vita-nav-trigger {
   position: fixed;
   top: 14px;
-  left: 16px;
+  left: 18px;
   z-index: 65;
   appearance: none;
-  width: 42px;
-  height: 42px;
-  padding: 5px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 214, 92, 0.22);
-  background: rgba(8, 8, 12, 0.38);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
   transition:
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    border-color 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.vita-nav-trigger:hover {
-  transform: scale(1.07);
-  border-color: rgba(255, 214, 92, 0.72);
-  background: rgba(10, 10, 16, 0.72);
-  box-shadow: 0 6px 22px rgba(255, 214, 92, 0.24);
-}
-
-.vita-nav-trigger:active {
-  transform: scale(0.96);
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease;
 }
 
 .vita-trigger-img {
@@ -376,15 +366,28 @@ body.nav-open .stage-pause-scrim {
   object-fit: contain;
   display: block;
   pointer-events: none;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.38));
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.vita-nav-trigger:hover .vita-trigger-img {
+  transform: scale(1.07);
+  filter:
+    drop-shadow(0 4px 14px rgba(0, 0, 0, 0.44))
+    drop-shadow(0 0 12px rgba(255, 214, 92, 0.36));
+}
+
+.vita-nav-trigger:active .vita-trigger-img {
+  transform: scale(0.95);
 }
 
 body.nav-open .vita-nav-trigger {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(var(--vita-nav-w), 0, 0) scale(0.86);
+  transform: translate3d(var(--vita-nav-w), 0, 0) scale(0.84);
 }
 
-/* 1/5-Viewport Off-Canvas Obsidian & Gold Drawer */
+/* Minimalist White 1/4-Viewport Sidebar Drawer */
 .vita-nav-drawer {
   position: fixed;
   top: 0;
@@ -394,134 +397,401 @@ body.nav-open .vita-nav-trigger {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  padding: 20px 18px 22px;
-  background: linear-gradient(180deg, #0b0b10 0%, #07070b 100%);
-  border-right: 1px solid rgba(255, 214, 92, 0.24);
-  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.55);
-  color: #f6f2e8;
+  padding: 22px 22px 20px;
+  background: #faf9f6;
+  border-right: 1px solid rgba(20, 20, 24, 0.12);
+  box-shadow: 16px 0 48px rgba(0, 0, 0, 0.28);
+  color: #16161a;
   transform: translate3d(-100%, 0, 0);
   will-change: transform;
   transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 body.nav-open .vita-nav-drawer {
   transform: translate3d(0, 0, 0);
 }
 
-.vita-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.vita-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-}
-
-.vita-drawer-logo {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 10px rgba(255, 214, 92, 0.22));
-}
-
-.vita-brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-  min-width: 0;
-}
-
-.vita-brand-top {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #ffd65c;
-  white-space: nowrap;
-}
-
-.vita-brand-sub {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: rgba(246, 238, 220, 0.52);
-  margin-top: 2px;
-}
-
 .vita-nav-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
   appearance: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 214, 92, 0.22);
+  border: 1px solid transparent;
   background: transparent;
-  color: rgba(246, 238, 220, 0.72);
-  font-size: 20px;
+  color: rgba(20, 20, 24, 0.46);
+  font-size: 22px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
 }
 
 .vita-nav-close:hover {
-  border-color: #ffd65c;
-  color: #ffd65c;
-  background: rgba(255, 214, 92, 0.08);
+  color: #111115;
+  background: rgba(20, 20, 24, 0.06);
+  border-color: rgba(20, 20, 24, 0.14);
+}
+
+/* Minimalist Header: Large Centered Logo Only */
+.vita-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0 4px;
+}
+
+.vita-drawer-logo {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(173, 118, 16, 0.16));
 }
 
 .vita-drawer-divider {
   height: 1px;
-  margin: 18px 0;
-  background: linear-gradient(90deg, rgba(255, 214, 92, 0.36), rgba(255, 214, 92, 0.06));
+  margin: 16px 0 18px;
+  background: linear-gradient(90deg, transparent, rgba(20, 20, 24, 0.16), transparent);
+  flex-shrink: 0;
 }
 
-.vita-drawer-body {
+/* STATE A: Locked Gimmick View (Lulu + No-Entry Sign + Bubble) */
+.vita-locked-view {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding-top: 6px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 4px 12px;
+  text-align: center;
 }
 
-.vita-drawer-placeholder {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.vita-locked-view[hidden] {
+  display: none !important;
+}
+
+.vita-bubble {
+  position: relative;
+  max-width: 248px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #1c1c22;
+  box-shadow: 3px 3px 0 rgba(20, 20, 26, 0.14);
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #1c1c22;
+}
+
+.vita-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border-right: 1.5px solid #1c1c22;
+  border-bottom: 1.5px solid #1c1c22;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.vita-lulu-locked {
+  width: min(246px, 88%);
+  height: auto;
+  display: block;
+  object-fit: contain;
+  margin-top: 2px;
+}
+
+.vita-locked-tag {
   font-family: "JetBrains Mono", monospace;
   font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  color: rgba(246, 238, 220, 0.38);
+  letter-spacing: 0.24em;
+  color: rgba(20, 20, 24, 0.34);
 }
 
-.vita-paused-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffd65c;
-  box-shadow: 0 0 8px rgba(255, 214, 92, 0.65);
+/* STATE B: Unlocked 2-Section Menu (Dev Tools + Navigation) */
+.vita-unlocked-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
 }
 
-.vita-drawer-foot {
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+.vita-unlocked-view[hidden] {
+  display: none !important;
 }
 
-.vita-foot-title {
-  font-family: "Cinzel", Georgia, serif;
+.vita-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vita-section-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(20, 20, 24, 0.44);
+  padding-left: 2px;
+}
+
+.vita-global-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.vita-chapter-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.vita-tool-btn {
+  appearance: none;
+  padding: 8px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(20, 20, 24, 0.14);
+  background: #ffffff;
+  color: #1d1d24;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+
+.vita-tool-btn:hover {
+  border-color: #d9a124;
+  background: rgba(255, 214, 92, 0.12);
+  color: #111115;
+}
+
+.vita-tool-btn:active {
+  transform: scale(0.97);
+}
+
+.vita-tool-btn.is-on {
+  background: #16161b;
+  border-color: #16161b;
+  color: #ffd65c;
+}
+
+.vita-section-divider {
+  height: 1px;
+  margin: 18px 0 16px;
+  background: rgba(20, 20, 24, 0.10);
+  flex-shrink: 0;
+}
+
+.vita-section-nav {
+  flex: 1;
+}
+
+.vita-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vita-nav-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #1a1a20;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.vita-nav-item:hover {
+  background: rgba(20, 20, 24, 0.05);
+  border-color: rgba(20, 20, 24, 0.10);
+}
+
+.vita-nav-item.active {
+  background: #15151a;
+  border-color: #15151a;
+  color: #faf9f6;
+}
+
+.vita-nav-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c28a16;
+  flex-shrink: 0;
+}
+
+.vita-nav-item.active .vita-nav-num {
+  color: #ffd65c;
+}
+
+.vita-nav-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vita-nav-info strong {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.vita-nav-info small {
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 10.5px;
+  color: rgba(20, 20, 24, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vita-nav-item.active .vita-nav-info small {
+  color: rgba(250, 249, 246, 0.62);
+}
+
+/* Achievement Unlocked Toast (appears after Citra finishes her monologue in Ch.4) */
+.vita-achievement-toast {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  z-index: 80;
+  width: min(360px, calc(100vw - 36px));
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(250, 249, 246, 0.96);
+  border: 1.5px solid #d9a124;
+  box-shadow:
+    0 18px 44px rgba(10, 12, 20, 0.22),
+    0 0 24px rgba(255, 214, 92, 0.28);
+  color: #16161a;
+  transform: translateY(-16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+}
+
+.vita-achievement-toast[hidden] {
+  display: none !important;
+}
+
+.vita-achievement-toast.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ach-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  color: rgba(20, 20, 24, 0.42);
+  cursor: pointer;
+}
+
+.ach-close:hover {
+  color: #111;
+}
+
+.ach-icon-wrap {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ach-icon-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ach-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 14px;
+}
+
+.ach-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.16em;
-  color: rgba(246, 238, 220, 0.42);
+  color: #b88212;
+}
+
+.ach-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #141418;
+}
+
+.ach-body {
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: rgba(20, 20, 24, 0.68);
+}
+
+.ach-open-btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  appearance: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #16161b;
+  color: #ffd65c;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.ach-open-btn:hover {
+  background: #272730;
+  transform: translateY(-1px);
 }
 
 /* Push dock smoothly right along with the paused stage when Dev Mode is active */
