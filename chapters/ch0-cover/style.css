@@ -33,6 +33,7 @@ body.in-ch1-reveal .cover-stage {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #07070a;
 }
@@ -42,6 +43,7 @@ body.in-ch1-reveal .cover-stage {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
 }
 
 .cover-page {
@@ -49,6 +51,7 @@ body.in-ch1-reveal .cover-stage {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
@@ -745,4 +748,162 @@ body.in-ch1-reveal .cover-stage {
 .ch1-intro-skip,
 .ch1-intro-hint {
   display: none !important;
+}
+
+/* =========================================================================
+   RESPONSIVE — MOBILE PORTRAIT (390×844) & PHONE LANDSCAPE (844×390)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .top-black-banner {
+    height: 42dvh;
+  }
+
+  .banner-border-ornament {
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    bottom: 10px;
+  }
+
+  .medieval-title-wrap {
+    margin-top: 64px;
+    padding: 0 18px;
+  }
+
+  .title-ornament-top {
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .orn-line {
+    width: 18px;
+  }
+
+  .medieval-title {
+    font-size: clamp(32px, 9.8vw, 48px);
+  }
+
+  .medieval-subtitle {
+    font-size: 13.5px;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+  }
+
+  .page-one-lower {
+    height: 34dvh;
+    padding: 0 18px max(22px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .page-one-epigraph {
+    font-size: 14px;
+    max-width: 88vw;
+  }
+
+  .vn-lulu-wrap {
+    height: 74dvh;
+    bottom: 8dvh;
+  }
+
+  .vn-dialogue-area {
+    padding: 0 14px max(22px, env(safe-area-inset-bottom));
+  }
+
+  .vn-textbox {
+    width: 100%;
+    min-height: 130px;
+    padding: 16px 18px 18px;
+  }
+
+  .vn-line {
+    font-size: 16px;
+    line-height: 1.48;
+    padding-right: 18px;
+  }
+
+  .ch1-intro-stage {
+    padding: 28px 20px;
+  }
+
+  .ch1-intro-line {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .top-black-banner {
+    height: 44dvh;
+  }
+
+  .medieval-title-wrap {
+    margin-top: 12px;
+    padding: 0 64px;
+  }
+
+  .medieval-title {
+    font-size: clamp(28px, 6vw, 42px);
+  }
+
+  .medieval-subtitle {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .page-one-lower {
+    height: 34dvh;
+    padding: 0 24px max(10px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .crest-svg {
+    width: 36px;
+    height: 22px;
+  }
+
+  .page-one-epigraph {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .scroll-start-label {
+    font-size: 10px;
+  }
+
+  .scroll-arrow-svg {
+    width: 18px;
+    height: 22px;
+  }
+
+  .vn-lulu-wrap {
+    height: 112dvh;
+    bottom: -14dvh;
+  }
+
+  .vn-dialogue-area {
+    padding: 0 20px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .vn-textbox {
+    width: min(720px, 90vw);
+    min-height: 86px;
+    padding: 12px 18px 14px;
+    gap: 4px;
+  }
+
+  .vn-speaker-name {
+    font-size: 11px;
+  }
+
+  .vn-line {
+    font-size: 15px;
+    line-height: 1.36;
+  }
+
+  .ch1-intro-line {
+    font-size: 17px;
+    line-height: 1.5;
+  }
 }

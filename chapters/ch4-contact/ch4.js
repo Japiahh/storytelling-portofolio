@@ -1292,11 +1292,18 @@ function loop(now) {
   if (refImg) {
     // Height-first framing so Citra's ahoge (top) and resting hands + ID badge (bottom)
     // are NEVER cut off on wide/short browser viewports (e.g. 1920x910 or 1366x640)!
-    const charScale = Math.min(viewH / 900, (viewW / 1600) * 1.25) * 0.995;
+    const isPortraitMobile = viewW < viewH && viewW <= 820;
+    const charScale = isPortraitMobile
+      ? Math.max((viewH * 0.64) / 900, viewW / 860)
+      : Math.min(viewH / 900, (viewW / 1600) * 1.25) * 0.995;
     const charW = 1600 * charScale;
     const charH = 900 * charScale;
-    const charX = Math.max(viewW - charW * 0.985, (viewW - charW) * 0.5);
-    const charY = viewH - charH - Math.max(5, viewH * 0.008);
+    const charX = isPortraitMobile
+      ? viewW * 0.50 - charW * 0.635
+      : Math.max(viewW - charW * 0.985, (viewW - charW) * 0.5);
+    const charY = isPortraitMobile
+      ? viewH * 0.665 - charH * 0.90
+      : viewH - charH - Math.max(5, viewH * 0.008);
     const baseR = { x: charX, y: charY, w: charW, h: charH };
 
     // 2. LAYER 2 — Round Pastel Slate-Blue Slatted Café Table + Iced Citrus Tea

@@ -37,6 +37,7 @@ body {
   position: fixed;
   inset: 0;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   overflow: hidden;
   display: flex;
@@ -1796,4 +1797,114 @@ body.is-standby .progress-rail {
 .progress-rail,
 .r2-dev-mini {
   display: none !important;
+}
+
+/* =========================================================================
+   RESPONSIVE — MOBILE PORTRAIT (390×844) & PHONE LANDSCAPE (844×390)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .px-room2-box,
+  .px-room2-box.has-gita-notif {
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    width: auto;
+    height: min(300px, 38dvh);
+  }
+
+  .px-room2-box.has-gita-notif {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px);
+    height: min(260px, 33dvh);
+  }
+
+  .px-room2-box.mode-ig,
+  .px-room2-box.mode-ig.has-gita-notif {
+    left: 50%;
+    right: auto;
+    top: max(62px, env(safe-area-inset-top));
+    bottom: auto;
+    transform: translateX(-50%);
+    width: min(230px, 64vw);
+    height: min(320px, 42dvh);
+  }
+
+  .px-room2-box .px-msg {
+    font-size: 18px;
+  }
+
+  .gita-call-banner,
+  .gita-call-banner.under-ig {
+    left: 14px;
+    right: 14px;
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .gcb-head {
+    font-size: 7px;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .gcb-sub {
+    font-size: 15px;
+  }
+
+  .gcb-btn {
+    padding: 8px 9px;
+    font-size: 7px;
+    white-space: nowrap;
+  }
+
+  .room-tooltip,
+  .room-tooltip.is-audio-card {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    width: auto;
+    max-height: 48dvh;
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+
+  .ch4-epigraph {
+    font-size: clamp(20px, 6vw, 28px);
+    line-height: 1.5;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .px-chat-box,
+  .px-chat-box.dock-f8,
+  .px-chat-box.dock-f9,
+  .px-chat-box.dock-f10 {
+    top: auto;
+    bottom: 12px;
+    max-height: 56dvh;
+  }
+
+  .px-room2-box.mode-ig.has-gita-notif {
+    top: 10px;
+    height: 64dvh;
+  }
+
+  .gita-call-banner.under-ig {
+    top: calc(10px + 64dvh + 8px);
+  }
+
+  .px-msg {
+    font-size: 18px;
+    padding: 6px 10px;
+  }
+
+  .ch4-epigraph {
+    font-size: clamp(18px, 3.6vw, 26px);
+  }
 }

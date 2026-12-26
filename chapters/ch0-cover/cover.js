@@ -138,8 +138,9 @@ function renderCoverHands(now) {
     //   - Lulu's black-gloved hand & golden hair descend diagonally from the TOP-LEFT black corner!
     //   - Citra's plaid-cuff hand & cyan hair ascend diagonally from the LOWER-RIGHT white corner!
     const bannerBottomY = hcH * 0.4167;
-    const diagAngle = (18.5 * Math.PI) / 180;
-    const drawW = Math.max(hcW * 1.18, hcH * 1.98);
+    const isPortrait = hcW < hcH;
+    const diagAngle = ((isPortrait ? 28 : 18.5) * Math.PI) / 180;
+    const drawW = isPortrait ? Math.max(hcW * 1.55, hcH * 0.90) : Math.max(hcW * 1.18, hcH * 1.98);
     const drawH = drawW * (9 / 16);
     const sparkX = hcW * 0.502 - mouse.sx * 6;
     const sparkY = bannerBottomY + hcH * 0.036 - mouse.sy * 4;

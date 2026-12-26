@@ -32,6 +32,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--noir-bg);
 }
@@ -1138,4 +1139,141 @@ body.in-blackout #ch1Canvas {
 .ch1-hud,
 .scroll-debug-pill {
   display: none !important;
+}
+
+/* =========================================================================
+   RESPONSIVE — MOBILE PORTRAIT (390×844) & PHONE LANDSCAPE (844×390)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .pra-caption-wrap {
+    width: calc(100vw - 20px);
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .pra-caption-card {
+    padding: 15px 18px 13px;
+    min-height: 104px;
+  }
+
+  .pra-speaker-tag {
+    font-size: 11px;
+  }
+
+  .pra-line {
+    font-size: 19px;
+    line-height: 1.38;
+    min-height: 36px;
+  }
+
+  .dossier-layer {
+    padding: 64px 10px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .dossier-workbench {
+    width: 100%;
+    height: calc(100dvh - 82px);
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .dossier-tabs {
+    padding-left: 6px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .dossier-tab {
+    padding: 7px 10px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  .paper-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .paper-name {
+    font-size: 18px;
+  }
+
+  .paper-meta {
+    font-size: 10.5px;
+  }
+
+  .paper-photo-slot {
+    width: 68px;
+    height: 76px;
+  }
+
+  .dossier-props-tray {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 8px 6px;
+    overflow-x: auto;
+  }
+
+  .philosophy-lines {
+    width: 92vw;
+    gap: 18px;
+  }
+
+  .philosophy-line {
+    font-size: 17px;
+    letter-spacing: 0.14em;
+    padding-left: 0.1em;
+    line-height: 1.45;
+  }
+
+  .philosophy-line.revealed {
+    letter-spacing: 0.08em;
+  }
+
+  .philosophy-line.accent-final {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .pra-caption-wrap {
+    width: min(680px, calc(100vw - 32px));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .pra-caption-card {
+    padding: 12px 18px 10px;
+    min-height: 78px;
+  }
+
+  .pra-speaker-row {
+    margin-bottom: 4px;
+  }
+
+  .pra-speaker-tag {
+    font-size: 10.5px;
+  }
+
+  .pra-line {
+    font-size: 18px;
+    line-height: 1.28;
+    min-height: 28px;
+  }
+
+  .dossier-layer {
+    padding: 14px 14px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .dossier-workbench {
+    height: calc(100dvh - 28px);
+    grid-template-columns: minmax(0, 1fr) 136px;
+    gap: 12px;
+  }
+
+  .philosophy-line {
+    font-size: clamp(18px, 3.8vw, 28px);
+    letter-spacing: 0.14em;
+  }
 }
