@@ -1134,7 +1134,9 @@ body.in-blackout #ch1Canvas {
   }
 }
 
-/* Hide per-chapter session HUD buttons for clean global navbar redesign */
-.ch1-hud {
+/* Hide per-chapter session HUD buttons & prompts for clean global navbar redesign */
+.ch1-hud,
+.scroll-down-cue,
+.scroll-debug-pill {
   display: none !important;
 }
