@@ -89,7 +89,7 @@ let hcDpr = 1;
 function resizeHandsCanvas() {
   if (!handsCanvas || !hctx) return;
   hcW = window.innerWidth;
-  hcH = Math.round(window.innerHeight * 0.76);
+  hcH = window.innerHeight;
   hcDpr = Math.min(window.devicePixelRatio || 1, 1.5);
   handsCanvas.width = Math.round(hcW * hcDpr);
   handsCanvas.height = Math.round(hcH * hcDpr);
@@ -110,65 +110,72 @@ function renderCoverHands(now) {
   if (hctx && currentPage === 0) {
     hctx.clearRect(0, 0, hcW, hcH);
 
-    // Position the 16:9 hands composition so the fingertips hover right across the bottom edge
-    // of the top 41.67vh black banner -> breaking dramatically out into the pure white below!
-    const bannerBottomY = window.innerHeight * 0.4167;
-    const drawW = Math.max(hcW * 1.02, Math.min(hcW * 1.12, window.innerHeight * 1.85));
+    // Diagonal Creation-of-Adam composition:
+    //   - Lulu's black-gloved hand & golden hair descend diagonally from the TOP-LEFT black corner!
+    //   - Citra's plaid-cuff hand & cyan hair ascend diagonally from the LOWER-RIGHT white corner!
+    //   - Fingertips hover millimeters apart right across the black-to-white threshold!
+    const bannerBottomY = hcH * 0.4167;
+    const diagAngle = (18.5 * Math.PI) / 180; // Clockwise tilt -> Top-Left down to Bottom-Right!
+    const drawW = Math.max(hcW * 1.18, hcH * 1.98);
     const drawH = drawW * (9 / 16);
-    const baseX = (hcW - drawW) * 0.5;
-    // Fingertips sit at y=50% of the 16:9 asset -> anchor fingertips right along bannerBottomY + 28px!
-    const baseY = bannerBottomY - drawH * 0.455;
-
-    // 1. Subtle Volumetric Celestial Light Rays radiating from between the fingertips
     const sparkX = hcW * 0.502 - mouse.sx * 6;
-    const sparkY = baseY + drawH * 0.505 - mouse.sy * 4;
+    const sparkY = bannerBottomY + hcH * 0.036 - mouse.sy * 4;
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.1);
 
+    // 1. Subtle Volumetric Celestial Light Rays radiating from between the fingertips
     hctx.save();
     for (let i = 0; i < 4; i++) {
-      const ang = -0.55 + i * 0.36 + Math.sin(t * 0.65 + i * 1.3) * 0.05;
+      const ang = -0.52 + i * 0.35 + Math.sin(t * 0.65 + i * 1.3) * 0.05;
       hctx.save();
       hctx.translate(sparkX, sparkY);
       hctx.rotate(ang);
-      const rayGrad = hctx.createLinearGradient(0, -drawH * 0.52, 0, drawH * 0.34);
+      const rayGrad = hctx.createLinearGradient(0, -drawH * 0.52, 0, drawH * 0.36);
       rayGrad.addColorStop(0.0, "rgba(255, 232, 168, 0)");
       rayGrad.addColorStop(0.42, `rgba(255, 236, 182, ${(0.11 * pulse).toFixed(3)})`);
       rayGrad.addColorStop(0.62, `rgba(174, 224, 255, ${(0.07 * pulse).toFixed(3)})`);
       rayGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
       hctx.fillStyle = rayGrad;
-      hctx.fillRect(-26, -drawH * 0.52, 52, drawH * 0.86);
+      hctx.fillRect(-28, -drawH * 0.52, 56, drawH * 0.88);
       hctx.restore();
     }
     hctx.restore();
 
-    // Organic gentle breathing & reaching motion (each hand & hair layer moves independently!)
+    // Organic gentle breathing & reaching motion along the diagonal axis!
     const reachWave = Math.sin(t * 1.15);
-    const breathY = Math.sin(t * 1.45) * 4.5;
+    const breathPerp = Math.sin(t * 1.45) * 4.5;
     const hairWaveL = Math.sin(t * 1.65 + 0.4) * 6.5;
     const hairWaveR = Math.sin(t * 1.55 + 1.8) * 6.5;
 
-    // 2. Back Layer: Lulu's Floating Gold Hair (Left) & Citra's Floating Cyan Hair (Right)
+    // Draw all 4 separated layers inside the rotated diagonal Creation-of-Adam frame centered at (sparkX, sparkY)
+    hctx.save();
+    hctx.translate(sparkX, sparkY);
+    hctx.rotate(diagAngle);
+
+    // Fingertip midpoint sits at (0.5005 * drawW, 0.496 * drawH) in the 16:9 sprite
+    const ox = -drawW * 0.5005;
+    const oy = -drawH * 0.496;
+
+    // 2. Back Layer: Lulu's Floating Gold Hair (Top-Left) & Citra's Floating Cyan Hair (Bottom-Right)
     if (handImgs.hairLulu && handImgs.hairLulu.complete && handImgs.hairLulu.naturalWidth > 0) {
       hctx.save();
-      hctx.translate(baseX + reachWave * 3.5 - mouse.sx * 14, baseY + hairWaveL - mouse.sy * 7);
+      hctx.translate(ox + reachWave * 3.5 - mouse.sx * 12, oy + hairWaveL - mouse.sy * 6);
       hctx.drawImage(handImgs.hairLulu, 0, 0, drawW, drawH);
       hctx.restore();
     }
     if (handImgs.hairCitra && handImgs.hairCitra.complete && handImgs.hairCitra.naturalWidth > 0) {
       hctx.save();
-      hctx.translate(baseX - reachWave * 3.5 - mouse.sx * 14, baseY + hairWaveR - mouse.sy * 7);
+      hctx.translate(ox - reachWave * 3.5 - mouse.sx * 12, oy + hairWaveR - mouse.sy * 6);
       hctx.drawImage(handImgs.hairCitra, 0, 0, drawW, drawH);
       hctx.restore();
     }
 
-    // 3. Fore Layer: Lulu's Black-Gloved Hand (Left) & Citra's Plaid-Cuff Hand (Right)
-    //    Subtle shadow grounds the hands where they break cleanly over the crisp white lower section!
+    // 3. Fore Layer: Lulu's Black-Gloved Hand (descending from top-left corner) & Citra's Plaid-Cuff Hand (ascending from lower-right corner)
     if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
       hctx.save();
       hctx.shadowColor = "rgba(12, 12, 18, 0.24)";
       hctx.shadowBlur = 16;
       hctx.shadowOffsetY = 8;
-      hctx.translate(baseX + reachWave * 6.5 - mouse.sx * 9, baseY + breathY - mouse.sy * 5);
+      hctx.translate(ox + reachWave * 6.5 - mouse.sx * 8, oy + breathPerp - mouse.sy * 4);
       hctx.drawImage(handImgs.handLulu, 0, 0, drawW, drawH);
       hctx.restore();
     }
@@ -177,12 +184,13 @@ function renderCoverHands(now) {
       hctx.shadowColor = "rgba(12, 12, 18, 0.22)";
       hctx.shadowBlur = 16;
       hctx.shadowOffsetY = 8;
-      hctx.translate(baseX - reachWave * 6.5 - mouse.sx * 9, baseY - breathY * 0.85 - mouse.sy * 5);
+      hctx.translate(ox - reachWave * 6.5 - mouse.sx * 8, oy - breathPerp * 0.85 - mouse.sy * 4);
       hctx.drawImage(handImgs.handCitra, 0, 0, drawW, drawH);
       hctx.restore();
     }
+    hctx.restore();
 
-    // 4. Delicate Celestial Creation Spark hovering between Lulu's & Citra's fingertips!
+    // 4. Delicate Celestial Creation Spark hovering right between their fingertips!
     hctx.save();
     const glowR = 46 + 14 * pulse;
     const spG = hctx.createRadialGradient(sparkX, sparkY, 1, sparkX, sparkY, glowR);
