@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
@@ -18,16 +18,13 @@
            PAGE 1: MEDIEVAL EDITORIAL COVER (Top 1.25/3 Black Banner + Diagonal Corner Hands)
            ================================================================= -->
       <section class="cover-page page-one is-active" id="pageOne" aria-label="Portfolio Cover">
-        <!-- Top ~41.67% (1.25/3) Jet-Black Medieval Banner -->
         <div class="top-black-banner" aria-hidden="true">
           <div class="banner-halftone"></div>
           <div class="banner-border-ornament"></div>
         </div>
 
-        <!-- 60fps Animated Diagonal Hands + Floating Gold/Cyan Hair + Celestial Light Rays -->
         <canvas id="handsCanvas" aria-hidden="true"></canvas>
 
-        <!-- Centered Medieval Engraved Title -->
         <header class="medieval-title-wrap">
           <div class="title-ornament-top">
             <span class="orn-line"></span>
@@ -44,7 +41,6 @@
           <p class="medieval-subtitle">A journey through shadows, rails, and midnight—until morning finds its name.</p>
         </header>
 
-        <!-- Lower Pure-White Medieval Manuscript Space -->
         <div class="page-one-lower">
           <div class="crest-divider" aria-hidden="true">
             <span class="crest-rule"></span>
@@ -76,51 +72,34 @@
       </section>
 
       <!-- =================================================================
-           PAGE 2: DARK PROLOGUE VISUAL NOVEL STAGE (Fade-in, Staggered Objects,
-                   Lulu Walking to Center with Footsteps, Wide VN Textbox!)
+           PAGE 2: MINIMAL INTIMATE DARK PROLOGUE STAGE
+           - Pure dark stage + subtle spotlight
+           - Larger close-up Lulu walking in from side to center with footsteps
+           - Ultra-clean wide dialogue box with zero extra clutter
            ================================================================= -->
       <section class="cover-page page-two" id="pageTwo" aria-label="Prologue Visual Novel with Lulu">
-        <!-- Soft theatrical spotlight & dark atmospheric grain -->
         <div class="vn-spotlight" aria-hidden="true"></div>
-        <div class="vn-halftone" aria-hidden="true"></div>
 
-        <!-- Engraved medieval dark-gold manuscript border -->
-        <div class="vn-frame-border" aria-hidden="true"></div>
-
-        <!-- Top Utility Bar (emerges during prologue reveal) -->
+        <!-- Subtle ghost-minimal top bar -->
         <header class="vn-top-bar" id="vnTopBar">
-          <button class="vn-util-btn" id="backCoverBtn" type="button">↑ COVER</button>
+          <button class="vn-util-btn" id="backCoverBtn" type="button">↑ Cover</button>
+          <span class="vn-prologue-tag" id="vnPrologueTitle" aria-hidden="true">PROLOGUE</span>
           <div class="vn-top-right">
-            <button class="vn-util-btn is-active" id="voiceToggleBtn" type="button">VOICE &amp; SOUND: ON</button>
-            <button class="vn-util-btn" id="skipToCh1Btn" type="button">SKIP TO CH.01 →</button>
+            <button class="vn-util-btn is-active" id="voiceToggleBtn" type="button">Sound: On</button>
+            <button class="vn-util-btn" id="skipToCh1Btn" type="button">Skip →</button>
           </div>
         </header>
 
-        <!-- Center Stage: Prologue Emblem + Lulu Walking from Side to Exact Center -->
+        <!-- Intimate Close-Up Lulu Walking from Side to Dead Center -->
         <div class="vn-stage-art">
-          <!-- Prologue header title emerging softly behind Lulu -->
-          <div class="vn-prologue-title" id="vnPrologueTitle" aria-hidden="true">
-            <div class="vn-prologue-rule-row">
-              <span class="vn-pr-line"></span>
-              <span class="vn-pr-eyebrow">✦ PROLOGUE · ACT 00 ✦</span>
-              <span class="vn-pr-line"></span>
-            </div>
-            <div class="vn-pr-heading">Behind the Curtain</div>
-          </div>
-
-          <div class="vn-backdrop-motif" id="vnBackdropMotif" aria-hidden="true">
-            <span class="motif-roman">00</span>
-          </div>
-
-          <!-- Lulu walks in from the right edge to dead center with synchronized footsteps! -->
           <div class="vn-lulu-wrap" id="vnLuluWrap">
             <div class="vn-lulu-bob" id="vnLuluBob">
-              <img id="vnLuluImg" src="assets/lulu_vn_happy.png" alt="Lulu, the narrator" draggable="false" />
+              <img id="vnLuluImg" src="assets/lulu_vn_happy.png" alt="Lulu" draggable="false" />
             </div>
           </div>
         </div>
 
-        <!-- Wide Centered Visual Novel Textbox (emerges when Lulu reaches center!) -->
+        <!-- Ultra-Clean Wide Dialogue Box (Name + Text only, zero extra chrome!) -->
         <div class="vn-dialogue-area" id="vnDialogueArea">
           <div
             class="vn-textbox"
@@ -129,39 +108,21 @@
             tabindex="0"
             aria-label="Advance Lulu dialogue"
           >
-            <div class="vn-speaker-plate">
-              <span class="vn-speaker-name">LULU</span>
-              <span class="vn-speaker-role">NARRATOR · PROLOGUE</span>
-              <span class="vn-voice-wave" id="vnVoiceWave" aria-hidden="true">
-                <i></i><i></i><i></i><i></i>
-              </span>
-            </div>
-
-            <div class="vn-text-body">
-              <p class="vn-line" id="vnLine"></p>
-            </div>
-
-            <div class="vn-box-foot">
-              <span class="vn-progress" id="vnProgress">01 / 11</span>
-              <span class="vn-click-cue" id="vnClickCue">
-                <span>CLICK OR PRESS ENTER</span>
-                <span class="vn-caret">▾</span>
-              </span>
-              <button class="vn-begin-btn" id="beginCh1Btn" type="button" hidden>
-                <span>BEGIN CHAPTER I</span>
-                <span>→</span>
-              </button>
-            </div>
+            <div class="vn-speaker-name">Lulu</div>
+            <p class="vn-line" id="vnLine"></p>
+            <span class="vn-caret" id="vnClickCue" aria-hidden="true">▾</span>
+            <button class="vn-begin-btn" id="beginCh1Btn" type="button" hidden>
+              Begin Chapter I →
+            </button>
           </div>
         </div>
       </section>
 
     </div>
 
-    <!-- Clean noir blackout veil when entering Chapter 1 -->
     <div class="enter-veil" id="enterVeil" aria-hidden="true"></div>
   </main>
 
-  <script src="cover.js?v=5"></script>
+  <script src="cover.js?v=6"></script>
 </body>
 </html>

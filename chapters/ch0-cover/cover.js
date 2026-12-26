@@ -437,7 +437,7 @@ function playLuluVoice(src) {
 
 function syncSoundToggleUI() {
   if (voiceToggleBtn) {
-    voiceToggleBtn.textContent = soundEnabled ? "VOICE & SOUND: ON" : "VOICE & SOUND: OFF";
+    voiceToggleBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
     voiceToggleBtn.classList.toggle("is-active", soundEnabled);
   }
   try {
