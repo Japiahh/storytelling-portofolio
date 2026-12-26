@@ -693,15 +693,15 @@ async function enterChapter1() {
     return;
   }
 
-  // Stage 1: Smooth 60fps fade to pure pitch black BEFORE mounting heavy Ch1 underlay!
+  // Stage 1: Unhurried 60fps fade to pure pitch black BEFORE mounting heavy Ch1 underlay!
   ch1IntroStage.hidden = false;
   ch1IntroVeil.style.transition = "none";
   ch1IntroVeil.style.opacity = "0";
   void ch1IntroVeil.offsetWidth;
-  ch1IntroVeil.style.transition = "opacity 0.95s cubic-bezier(0.25, 0.1, 0.25, 1)";
+  ch1IntroVeil.style.transition = "opacity 1.65s cubic-bezier(0.25, 0.1, 0.25, 1)";
   ch1IntroVeil.style.opacity = "1";
 
-  await waitMsFixed(1020);
+  await waitMsFixed(1750);
 
   // Now that the screen is 100% black, silently stage Chapter 1 in standby mode (paused 0% GPU!)
   if (hasRouter) {
@@ -713,14 +713,14 @@ async function enterChapter1() {
   document.documentElement.classList.add("in-ch1-reveal");
   document.body.classList.add("in-ch1-reveal");
 
-  await waitMsFixed(380);
+  await waitMsFixed(900);
 
-  // Stage 2: Absurd Noir Fairy-Tale Narration ("Once upon a time...")
+  // Stage 2: Unhurried Absurd Noir Fairy-Tale Narration ("Once upon a time...")
   if (ch1IntroEyebrow) ch1IntroEyebrow.classList.add("is-visible");
   if (ch1IntroHint) ch1IntroHint.classList.add("is-visible");
   if (ch1IntroSkip) ch1IntroSkip.classList.add("is-visible");
 
-  await waitMsOrAdvance(520);
+  await waitMsOrAdvance(1050);
 
   for (let i = 0; i < CH1_INTRO_NARRATION.length; i++) {
     if (introSkipRequested) break;
@@ -732,8 +732,8 @@ async function enterChapter1() {
       ch1IntroLine.classList.add("is-visible");
     }
 
-    // Generous, cinematic reading time proportional to sentence length (click/Enter advances early!)
-    const readMs = Math.min(4400, Math.max(2700, 1500 + text.length * 22));
+    // Relaxed, cinematic reading pace (4.8s - 7.4s per line; click/Enter can still advance early)
+    const readMs = Math.min(7400, Math.max(4800, 2900 + text.length * 36));
     await waitMsOrAdvance(readMs);
     if (introSkipRequested) break;
 
@@ -741,7 +741,7 @@ async function enterChapter1() {
       ch1IntroLine.classList.remove("is-visible");
       ch1IntroLine.classList.add("is-exiting");
     }
-    await waitMsFixed(640);
+    await waitMsFixed(1050);
   }
 
   // Clear narration chrome cleanly into pitch dark
@@ -753,15 +753,15 @@ async function enterChapter1() {
   if (ch1IntroHint) ch1IntroHint.classList.remove("is-visible");
   if (ch1IntroSkip) ch1IntroSkip.classList.remove("is-visible");
 
-  await waitMsFixed(580);
+  await waitMsFixed(1250);
 
   // Stage 3: Iconic Silver Coin Flip & Catch ringing in the dark!
   playCinematicCoinSfx();
-  await waitMsFixed(980);
+  await waitMsFixed(1380);
 
-  // Stage 4: Slow atmospheric dark veil dissolve directly into live Chapter 1 + rain audio swell!
-  const revealDurationMs = 2050;
-  ch1IntroVeil.style.transition = `opacity ${revealDurationMs}ms cubic-bezier(0.22, 0.8, 0.36, 1)`;
+  // Stage 4: Slow atmospheric 3.2s dark veil dissolve directly into live Chapter 1 + rain audio swell!
+  const revealDurationMs = 3200;
+  ch1IntroVeil.style.transition = `opacity ${revealDurationMs}ms cubic-bezier(0.22, 0.72, 0.32, 1)`;
   ch1IntroVeil.style.opacity = "0";
 
   if (hasRouter) {
