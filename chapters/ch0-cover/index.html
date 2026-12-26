@@ -6,12 +6,12 @@
   <title>Ritrovare la Vita — Interactive Story Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
-    <!-- Fixed 2-Page Fade Stage (strictly 1-step crossfade: Page 1 <-> Page 2) -->
+    <!-- Fixed 2-Page Pull-Up Dissolve Stage (Page 1 <-> Page 2) -->
     <div class="cover-stage" id="coverStage">
 
       <!-- =================================================================
@@ -73,14 +73,10 @@
 
       <!-- =================================================================
            PAGE 2: MINIMAL INTIMATE DARK PROLOGUE STAGE
-           - Pure dark stage + subtle spotlight
-           - Larger close-up Lulu walking in from side to center with footsteps
-           - Ultra-clean wide dialogue box with zero extra clutter
            ================================================================= -->
       <section class="cover-page page-two" id="pageTwo" aria-label="Prologue Visual Novel with Lulu">
         <div class="vn-spotlight" aria-hidden="true"></div>
 
-        <!-- Subtle ghost-minimal top bar -->
         <header class="vn-top-bar" id="vnTopBar">
           <button class="vn-util-btn" id="backCoverBtn" type="button">↑ Cover</button>
           <span class="vn-prologue-tag" id="vnPrologueTitle" aria-hidden="true">PROLOGUE</span>
@@ -90,7 +86,6 @@
           </div>
         </header>
 
-        <!-- Intimate Close-Up Lulu Walking from Side to Dead Center -->
         <div class="vn-stage-art">
           <div class="vn-lulu-wrap" id="vnLuluWrap">
             <div class="vn-lulu-bob" id="vnLuluBob">
@@ -99,7 +94,6 @@
           </div>
         </div>
 
-        <!-- Ultra-Clean Wide Dialogue Box (Name + Text only, zero extra chrome!) -->
         <div class="vn-dialogue-area" id="vnDialogueArea">
           <div
             class="vn-textbox"
@@ -120,9 +114,18 @@
 
     </div>
 
-    <div class="enter-veil" id="enterVeil" aria-hidden="true"></div>
+    <!-- Cinematic Blackout Narration Intro -> Silver Coin SFX -> Seamless Fade into Chapter 1! -->
+    <section class="ch1-intro-stage" id="ch1IntroStage" hidden aria-live="polite" aria-label="Chapter 1 Prologue Narration">
+      <div class="ch1-intro-veil" id="ch1IntroVeil" aria-hidden="true"></div>
+      <div class="ch1-intro-content" id="ch1IntroContent">
+        <div class="ch1-intro-eyebrow" id="ch1IntroEyebrow">CHAPTER I · THE IMPOSSIBLE BOUNTY</div>
+        <p class="ch1-intro-line" id="ch1IntroLine"></p>
+      </div>
+      <div class="ch1-intro-hint" id="ch1IntroHint">CLICK OR PRESS ENTER TO CONTINUE</div>
+      <button class="ch1-intro-skip" id="ch1IntroSkip" type="button">SKIP INTRO →</button>
+    </section>
   </main>
 
-  <script src="cover.js?v=6"></script>
+  <script src="cover.js?v=7"></script>
 </body>
 </html>

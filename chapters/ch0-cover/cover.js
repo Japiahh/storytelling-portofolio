@@ -32,7 +32,12 @@ const vnProgress = document.getElementById("vnProgress");
 const vnClickCue = document.getElementById("vnClickCue");
 const vnVoiceWave = document.getElementById("vnVoiceWave");
 const beginCh1Btn = document.getElementById("beginCh1Btn");
-const enterVeil = document.getElementById("enterVeil");
+const ch1IntroStage = document.getElementById("ch1IntroStage");
+const ch1IntroVeil = document.getElementById("ch1IntroVeil");
+const ch1IntroEyebrow = document.getElementById("ch1IntroEyebrow");
+const ch1IntroLine = document.getElementById("ch1IntroLine");
+const ch1IntroHint = document.getElementById("ch1IntroHint");
+const ch1IntroSkip = document.getElementById("ch1IntroSkip");
 
 let currentPage = 0; // 0 = Page 1 (Cover), 1 = Page 2 (Dark Prologue VN)
 let scrollLockedUntil = 0;
@@ -40,6 +45,8 @@ let soundEnabled = true;
 let isEnteringCh1 = false;
 let prologueReady = false;
 let stageTimers = [];
+let introAdvanceResolve = null;
+let introSkipRequested = false;
 
 try {
   if (localStorage.getItem(SOUND_PREF_KEY) === "off") soundEnabled = false;
@@ -538,20 +545,248 @@ if (vnTextbox) {
   });
 }
 
-function enterChapter1() {
+// =========================================================================
+// CINEMATIC COVER -> CHAPTER 1 TRANSITION
+//   1. Pre-mount Chapter 1 silently in router's live underlay (?standby=1)
+//   2. Fade to pitch black & narrate the absurd "Once upon a time..." noir tale
+//   3. Crisp silver-coin flip & catch SFX ringing in the dark!
+//   4. Dark veil slowly dissolves directly into Chapter 1's live rainy detective office!
+// =========================================================================
+const CH1_INTRO_NARRATION = [
+  "Once upon a time, in a rain-soaked city that took itself far too seriously…",
+  "…there lived a legendary detective so absurdly capable she could crack encrypted ciphers, train neural networks, and solve impossible cases before her coffee even cooled.",
+  "Then came the most terrifying fugitive since Jeff the Killer—whispered of in trembling alleys, feared by every syndicate and intelligence bureau on earth.",
+  "His crime, after three exhaustive federal investigations? Absolutely nothing. Not a single jaywalk. Not even an overdue library book.",
+  "Naturally, the High Council panicked—and placed the highest “Dead Only” bounty in recorded history on his head.",
+  "Tonight, that very contract slides across the desk of Agent CTRA.",
+];
+
+function waitMsOrAdvance(ms) {
+  return new Promise((resolve) => {
+    if (introSkipRequested) {
+      resolve();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(tid);
+      if (introAdvanceResolve === finish) introAdvanceResolve = null;
+      resolve();
+    };
+    introAdvanceResolve = finish;
+    const tid = setTimeout(finish, ms);
+  });
+}
+
+function waitMsFixed(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Iconic silver-coin thumb flick "TING!" + spinning shimmer + palm/desk catch!
+function playCinematicCoinSfx() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Thumb-flick launch "TING!" (crisp multi-harmonic silver coin ring)
+    [
+      { f: 2640, a: 0.11, d: 0.48 },
+      { f: 4186, a: 0.068, d: 0.34 },
+      { f: 6420, a: 0.032, d: 0.22 },
+    ].forEach(({ f, a, d }) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, now);
+      o.frequency.exponentialRampToValueAtTime(f * 1.016, now + 0.16);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(a, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      o.connect(g).connect(ctx.destination);
+      o.start(now);
+      o.stop(now + d + 0.04);
+    });
+
+    // 2. Subtle high-metallic spinning flutter in mid-air (0.14s -> 0.56s)
+    const spin = ctx.createOscillator();
+    const spinMod = ctx.createOscillator();
+    const spinModG = ctx.createGain();
+    const spinG = ctx.createGain();
+    spin.type = "sine";
+    spin.frequency.setValueAtTime(5180, now + 0.10);
+    spinMod.type = "sine";
+    spinMod.frequency.setValueAtTime(19, now + 0.10);
+    spinModG.gain.setValueAtTime(0.012, now + 0.10);
+    spinG.gain.setValueAtTime(0.0001, now + 0.10);
+    spinG.gain.linearRampToValueAtTime(0.016, now + 0.20);
+    spinG.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+    spinMod.connect(spinModG).connect(spinG.gain);
+    spin.connect(spinG).connect(ctx.destination);
+    spin.start(now + 0.10);
+    spinMod.start(now + 0.10);
+    spin.stop(now + 0.62);
+    spinMod.stop(now + 0.62);
+
+    // 3. Crisp metallic catch / settle clink at +0.62s!
+    const tCatch = now + 0.62;
+    [
+      { f: 3120, a: 0.075, d: 0.22 },
+      { f: 4920, a: 0.042, d: 0.15 },
+    ].forEach(({ f, a, d }) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, tCatch);
+      g.gain.setValueAtTime(0.0001, tCatch);
+      g.gain.linearRampToValueAtTime(a, tCatch + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, tCatch + d);
+      o.connect(g).connect(ctx.destination);
+      o.start(tCatch);
+      o.stop(tCatch + d + 0.03);
+    });
+
+    const thud = ctx.createOscillator();
+    const thudG = ctx.createGain();
+    thud.type = "triangle";
+    thud.frequency.setValueAtTime(190, tCatch);
+    thud.frequency.exponentialRampToValueAtTime(68, tCatch + 0.055);
+    thudG.gain.setValueAtTime(0.0001, tCatch);
+    thudG.gain.linearRampToValueAtTime(0.085, tCatch + 0.004);
+    thudG.gain.exponentialRampToValueAtTime(0.0001, tCatch + 0.065);
+    thud.connect(thudG).connect(ctx.destination);
+    thud.start(tCatch);
+    thud.stop(tCatch + 0.075);
+  } catch (_) {}
+}
+
+async function enterChapter1() {
   if (isEnteringCh1) return;
   isEnteringCh1 = true;
+  introSkipRequested = false;
   clearStageTimers();
   playVnClickSfx();
   stopLuluVoice();
-  if (enterVeil) enterVeil.classList.add("active");
-  setTimeout(() => {
-    if (window.parent && window.parent !== window) {
+
+  // Pre-warm audio context inside user gesture so silver coin SFX always rings cleanly!
+  ensureAudioCtx();
+
+  const hasRouter = Boolean(window.parent && window.parent !== window);
+  if (hasRouter) {
+    window.parent.postMessage({ type: "PORTFOLIO_STAGE_UNDERLAY", chapter: 1 }, "*");
+  }
+
+  if (!ch1IntroStage || !ch1IntroVeil) {
+    if (hasRouter) {
       window.parent.postMessage({ type: "PORTFOLIO_NAV", chapter: 1, instant: true }, "*");
     } else {
       window.location.href = "../ch1-detective/index.html";
     }
-  }, 680);
+    return;
+  }
+
+  // Stage 1: Smooth fade to pure pitch black over the Prologue stage
+  ch1IntroStage.hidden = false;
+  ch1IntroVeil.style.transition = "none";
+  ch1IntroVeil.style.opacity = "0";
+  void ch1IntroVeil.offsetWidth;
+  ch1IntroVeil.style.transition = "opacity 1.05s cubic-bezier(0.25, 0.1, 0.25, 1)";
+  ch1IntroVeil.style.opacity = "1";
+
+  await waitMsFixed(1100);
+
+  // Make Cover document transparent behind #ch1IntroVeil (100% solid black)
+  // so the final veil fade directly reveals Chapter 1's live rainy office with ZERO reload flash!
+  document.documentElement.classList.add("in-ch1-reveal");
+  document.body.classList.add("in-ch1-reveal");
+
+  await waitMsFixed(420);
+
+  // Stage 2: Absurd Noir Fairy-Tale Narration ("Once upon a time...")
+  if (ch1IntroEyebrow) ch1IntroEyebrow.classList.add("is-visible");
+  if (ch1IntroHint) ch1IntroHint.classList.add("is-visible");
+  if (ch1IntroSkip) ch1IntroSkip.classList.add("is-visible");
+
+  await waitMsOrAdvance(520);
+
+  for (let i = 0; i < CH1_INTRO_NARRATION.length; i++) {
+    if (introSkipRequested) break;
+    const text = CH1_INTRO_NARRATION[i];
+    if (ch1IntroLine) {
+      ch1IntroLine.classList.remove("is-visible", "is-exiting");
+      ch1IntroLine.textContent = text;
+      void ch1IntroLine.offsetWidth;
+      ch1IntroLine.classList.add("is-visible");
+    }
+
+    // Generous, cinematic reading time proportional to sentence length (click/Enter advances early!)
+    const readMs = Math.min(4400, Math.max(2700, 1500 + text.length * 22));
+    await waitMsOrAdvance(readMs);
+    if (introSkipRequested) break;
+
+    if (ch1IntroLine) {
+      ch1IntroLine.classList.remove("is-visible");
+      ch1IntroLine.classList.add("is-exiting");
+    }
+    await waitMsFixed(640);
+  }
+
+  // Clear narration chrome cleanly into pitch dark
+  if (ch1IntroLine) {
+    ch1IntroLine.classList.remove("is-visible");
+    ch1IntroLine.classList.add("is-exiting");
+  }
+  if (ch1IntroEyebrow) ch1IntroEyebrow.classList.remove("is-visible");
+  if (ch1IntroHint) ch1IntroHint.classList.remove("is-visible");
+  if (ch1IntroSkip) ch1IntroSkip.classList.remove("is-visible");
+
+  await waitMsFixed(580);
+
+  // Stage 3: Iconic Silver Coin Flip & Catch ringing in the dark!
+  playCinematicCoinSfx();
+  await waitMsFixed(980);
+
+  // Stage 4: Slow atmospheric dark veil dissolve directly into live Chapter 1 + rain audio swell!
+  const revealDurationMs = 2050;
+  ch1IntroVeil.style.transition = `opacity ${revealDurationMs}ms cubic-bezier(0.22, 0.8, 0.36, 1)`;
+  ch1IntroVeil.style.opacity = "0";
+
+  if (hasRouter) {
+    const t0 = performance.now();
+    await new Promise((resolve) => {
+      function tick(now) {
+        const p = Math.min(1, (now - t0) / revealDurationMs);
+        window.parent.postMessage(
+          { type: "PORTFOLIO_UNDERLAY_AUDIO", level: p, soundOn: soundEnabled },
+          "*"
+        );
+        if (p < 1) requestAnimationFrame(tick);
+        else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
+    window.parent.postMessage({ type: "PORTFOLIO_PROMOTE_UNDERLAY", chapter: 1 }, "*");
+  } else {
+    await waitMsFixed(revealDurationMs);
+    window.location.href = "../ch1-detective/index.html";
+  }
+}
+
+if (ch1IntroStage) {
+  ch1IntroStage.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#ch1IntroSkip")) return;
+    if (introAdvanceResolve) introAdvanceResolve();
+  });
+}
+if (ch1IntroSkip) {
+  ch1IntroSkip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    introSkipRequested = true;
+    if (introAdvanceResolve) introAdvanceResolve();
+  });
 }
 
 if (beginCh1Btn) beginCh1Btn.addEventListener("click", enterChapter1);
@@ -698,6 +933,18 @@ window.addEventListener("touchend", (e) => {
 }, { passive: true });
 
 window.addEventListener("keydown", (e) => {
+  if (isEnteringCh1) {
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+      e.preventDefault();
+      if (introAdvanceResolve) introAdvanceResolve();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      introSkipRequested = true;
+      if (introAdvanceResolve) introAdvanceResolve();
+    }
+    return;
+  }
+
   if (currentPage === 0) {
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();

@@ -413,6 +413,13 @@ const dustMotes = Array.from({ length: 28 }, () => ({
 //     + Soft Brass Shell Clink
 //   - Scroll-Driven Train Audio (starts gently right at 50% blackout scroll!)
 // =========================================================================
+const URL_PARAMS = new URLSearchParams(window.location.search);
+let isStandby = URL_PARAMS.get("standby") === "1";
+let standbyVol = isStandby ? 0.0 : 1.0;
+if (isStandby) {
+  document.body.classList.add("is-standby");
+}
+
 let audioOn = true;
 try {
   if (localStorage.getItem("portfolio_sound_pref") === "off") audioOn = false;
@@ -463,8 +470,11 @@ function startAudioEngine() {
   comp.connect(actx.destination);
 
   masterGain = actx.createGain();
-  masterGain.gain.setValueAtTime(0.0001, actx.currentTime);
-  masterGain.gain.linearRampToValueAtTime(1.15, actx.currentTime + 0.4);
+  const initMaster = isStandby ? Math.max(0.0001, standbyVol * 1.15) : 0.0001;
+  masterGain.gain.setValueAtTime(initMaster, actx.currentTime);
+  if (!isStandby) {
+    masterGain.gain.linearRampToValueAtTime(1.15, actx.currentTime + 0.4);
+  }
   masterGain.connect(comp);
 
   const bufs = buildNoiseBuffers(actx);
@@ -1704,9 +1714,47 @@ jumpBlackoutBtn.addEventListener("click", () => {
   scrollDownCue.classList.add("visible");
 });
 
+// Seamless standby activation & volume swell when revealed from Cover cinematic intro!
+window.addEventListener("message", (e) => {
+  if (!e.data || typeof e.data !== "object") return;
+  if (e.data.type === "CH1_SET_STANDBY_VOLUME") {
+    const level = Math.max(0, Math.min(1, Number(e.data.level) || 0));
+    standbyVol = level;
+    audioOn = e.data.soundOn !== false;
+    if (audioOn && level > 0.01) {
+      try {
+        startAudioEngine();
+        if (actx && masterGain) {
+          masterGain.gain.setTargetAtTime(Math.max(0.0001, level * 1.15), actx.currentTime, 0.09);
+        }
+      } catch (_) {}
+    }
+  } else if (e.data.type === "CH1_ACTIVATE") {
+    isStandby = false;
+    standbyVol = 1.0;
+    document.body.classList.remove("is-standby");
+    try {
+      if (localStorage.getItem("portfolio_sound_pref") === "off") audioOn = false;
+      else audioOn = true;
+    } catch (_) {}
+    if (soundBtn) soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
+    if (audioOn) {
+      try {
+        startAudioEngine();
+        if (actx && masterGain) {
+          masterGain.gain.setTargetAtTime(1.15, actx.currentTime, 0.14);
+        }
+      } catch (_) {}
+    }
+    enterPart1(0);
+  }
+});
+
 window.addEventListener("resize", resizeCanvases);
 initFisheyeWebGL();
 resizeCanvases();
 loadCh1Assets();
-enterPart1(0);
+if (!isStandby) {
+  enterPart1(0);
+}
 requestAnimationFrame(loop);

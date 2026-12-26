@@ -43,6 +43,12 @@ body {
 }
 
 /* Top HUD */
+body.is-standby .ch1-hud,
+body.is-standby .pra-caption-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.6s ease;
+}
 .ch1-hud {
   position: fixed;
   top: 16px;

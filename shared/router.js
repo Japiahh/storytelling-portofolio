@@ -6,14 +6,14 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=10",
+    src: "chapters/ch0-cover/index.html?v=11",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=22",
+    src: "chapters/ch1-detective/index.html?v=23",
     accent: "#e8b46c",
     luluQuip: "Ch.01: Careful with that dossier~",
   },
@@ -135,7 +135,7 @@ function promoteUnderlayChapter(chId) {
   syncUrl(chId);
 
   try {
-    const activateType = chId === 3 ? "CH3_ACTIVATE" : "CH2_ACTIVATE";
+    const activateType = chId === 1 ? "CH1_ACTIVATE" : chId === 3 ? "CH3_ACTIVATE" : "CH2_ACTIVATE";
     activeFrame.contentWindow.postMessage({ type: activateType }, "*");
     activeFrame.contentWindow.focus();
   } catch (_) {}
@@ -243,7 +243,12 @@ window.addEventListener("message", (e) => {
     clearUnderlay();
   } else if (msg.type === "PORTFOLIO_UNDERLAY_AUDIO" && underlayFrame && !underlayFrame.hidden) {
     try {
-      const volType = stagedUnderlayCh === 3 ? "CH3_SET_STANDBY_VOLUME" : "CH2_SET_STANDBY_VOLUME";
+      const volType =
+        stagedUnderlayCh === 1
+          ? "CH1_SET_STANDBY_VOLUME"
+          : stagedUnderlayCh === 3
+            ? "CH3_SET_STANDBY_VOLUME"
+            : "CH2_SET_STANDBY_VOLUME";
       underlayFrame.contentWindow.postMessage(
         { type: volType, level: Number(msg.level) || 0, soundOn: msg.soundOn !== false },
         "*"

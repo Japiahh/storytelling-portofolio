@@ -17,6 +17,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Transparent shell during final Chapter 1 underlay fade-in (zero flash!) */
+html.in-ch1-reveal,
+body.in-ch1-reveal,
+body.in-ch1-reveal .cover-shell {
+  background: transparent !important;
+}
+
+body.in-ch1-reveal .cover-stage {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
 .cover-shell {
   position: relative;
   width: 100vw;
@@ -25,7 +37,7 @@ body {
   background: #07070a;
 }
 
-/* Stacked 2-Page Fade Stage (Page 1 <-> Page 2 smooth dissolve through dark!) */
+/* Stacked 2-Page Pull-Up Dissolve Stage (Cover pulls upward while fading into dark Prologue!) */
 .cover-stage {
   position: relative;
   width: 100vw;
@@ -41,25 +53,57 @@ body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.78s cubic-bezier(0.25, 0.1, 0.25, 1), visibility 0s linear 0.78s;
+  will-change: opacity, transform;
 }
 
-.cover-page.is-active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.78s cubic-bezier(0.25, 0.1, 0.25, 1), visibility 0s linear 0s;
-}
-
-/* =========================================================================
-   PAGE 1: MEDIEVAL BLACK-AND-WHITE COVER (Top 1.25/3 Black Banner + Diagonal Corner Hands)
-   ========================================================================= */
+/* Page 1 pulls upward cleanly as it fades out toward Page 2! */
 .page-one {
   z-index: 2;
   background:
     radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 1) 0%, #f6f4ee 100%);
   display: flex;
   flex-direction: column;
+  transform: translate3d(0, -18vh, 0);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.92s;
+}
+
+.page-one.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Page 2 gently rises out of darkness as Page 1 pulls upward */
+.page-two {
+  z-index: 3;
+  background: #060608;
+  color: #f5f1e6;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, 6vh, 0);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.92s;
+}
+
+.page-two.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .top-black-banner {
@@ -285,17 +329,7 @@ body {
 
 /* =========================================================================
    PAGE 2: MINIMAL INTIMATE DARK PROLOGUE STAGE
-   - Pure black backdrop + delicate warm spotlight behind Lulu
-   - Larger close-up Lulu walking in from side to exact center
-   - Ultra-clean wide dialogue box: name + text only, zero extra clutter!
    ========================================================================= */
-.page-two {
-  z-index: 3;
-  background: #060608;
-  color: #f5f1e6;
-  display: flex;
-  flex-direction: column;
-}
 
 /* Soft overhead warm spotlight emerging smoothly behind Lulu */
 .vn-spotlight {
@@ -573,20 +607,129 @@ body {
   transform: translateY(1px);
 }
 
-/* Clean noir blackout veil when transitioning into Chapter 1 */
-.enter-veil {
+/* =========================================================================
+   CINEMATIC BLACKOUT NARRATION INTRO -> SILVER COIN SFX -> CHAPTER 1 FADE-IN
+   ========================================================================= */
+.ch1-intro-stage {
   position: fixed;
   inset: 0;
-  z-index: 80;
-  background: #060608;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.65s ease;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px clamp(28px, 7vw, 120px);
+  cursor: pointer;
 }
 
-.enter-veil.active {
+.ch1-intro-stage[hidden] {
+  display: none;
+}
+
+.ch1-intro-veil {
+  position: absolute;
+  inset: 0;
+  background: #040406;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ch1-intro-content {
+  position: relative;
+  z-index: 2;
+  max-width: min(820px, 86vw);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  pointer-events: none;
+}
+
+.ch1-intro-eyebrow {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: rgba(232, 180, 108, 0.72);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ch1-intro-eyebrow.is-visible {
   opacity: 1;
-  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ch1-intro-line {
+  font-family: "Shippori Mincho", "IM Fell English", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(20px, 2.25vw, 31px);
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: #f5efe3;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 3.3em;
+}
+
+.ch1-intro-line.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ch1-intro-line.is-exiting {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.62s ease, transform 0.62s ease;
+}
+
+.ch1-intro-hint {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  color: rgba(244, 236, 220, 0.32);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.ch1-intro-hint.is-visible {
+  opacity: 1;
+}
+
+.ch1-intro-skip {
+  position: fixed;
+  top: 24px;
+  right: 30px;
+  z-index: 4;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 6px 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(244, 236, 220, 0.42);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.5s ease, color 0.18s ease;
+}
+
+.ch1-intro-skip.is-visible {
+  opacity: 1;
+}
+
+.ch1-intro-skip:hover {
+  color: #ffd65c;
 }
 
 @media (max-width: 900px) {
