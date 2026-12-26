@@ -1789,10 +1789,11 @@ body.is-standby .progress-rail {
   transition: opacity 1.2s ease, transform 1.2s ease;
 }
 
-/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
-body:not(.dev-mode-active) .hud-top,
-body:not(.dev-mode-active) .scroll-prompt,
-body:not(.dev-mode-active) .ending-caption,
-body:not(.dev-mode-active) .progress-rail {
+/* Legacy per-chapter HUD bars & mini buttons permanently hidden (unified in Vita navbar) */
+.hud-top,
+.scroll-prompt,
+.ending-caption,
+.progress-rail,
+.r2-dev-mini {
   display: none !important;
 }

@@ -896,8 +896,8 @@ body.in-outro-reveal .wipe-rail {
   background: linear-gradient(90deg, #9ce6ff, #ffd699);
 }
 
-/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
-body:not(.dev-mode-active) .ch2-hud,
-body:not(.dev-mode-active) .wipe-rail {
+/* Legacy per-chapter HUD bars permanently hidden (unified in Vita navbar) */
+.ch2-hud,
+.wipe-rail {
   display: none !important;
 }

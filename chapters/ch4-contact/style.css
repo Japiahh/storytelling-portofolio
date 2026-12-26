@@ -720,7 +720,7 @@ body {
   }
 }
 
-/* Show per-chapter session HUD buttons only in Dev Mode (Ctrl+Shift) */
-body:not(.dev-mode-active) .l2d-top-bar {
+/* Legacy per-chapter HUD bars permanently hidden (unified in Vita navbar) */
+.l2d-top-bar {
   display: none !important;
 }

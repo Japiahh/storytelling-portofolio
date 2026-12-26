@@ -740,9 +740,9 @@ body.in-ch1-reveal .cover-stage {
   }
 }
 
-/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
-body:not(.dev-mode-active) .vn-top-bar,
-body:not(.dev-mode-active) .ch1-intro-skip,
-body:not(.dev-mode-active) .ch1-intro-hint {
+/* Legacy per-chapter HUD bars permanently hidden (unified in Vita navbar) */
+.vn-top-bar,
+.ch1-intro-skip,
+.ch1-intro-hint {
   display: none !important;
 }

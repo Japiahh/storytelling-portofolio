@@ -1134,8 +1134,8 @@ body.in-blackout #ch1Canvas {
   }
 }
 
-/* Show per-chapter session HUD buttons & prompts only in Dev Mode (Ctrl+Shift) */
-body:not(.dev-mode-active) .ch1-hud,
-body:not(.dev-mode-active) .scroll-debug-pill {
+/* Legacy per-chapter HUD bars permanently hidden (unified in Vita navbar) */
+.ch1-hud,
+.scroll-debug-pill {
   display: none !important;
 }

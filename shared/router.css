@@ -286,8 +286,8 @@ body {
   color: rgba(196, 204, 224, 0.72);
 }
 
-/* Show chapter dock & switcher only when Dev Mode (Ctrl+Shift) is active */
-body:not(.dev-mode-active) #chapterDock {
+/* Legacy chapter dock permanently hidden (all nav & dev tools now live in the Vita navbar) */
+#chapterDock {
   display: none !important;
 }
 
