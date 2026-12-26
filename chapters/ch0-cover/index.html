@@ -6,214 +6,140 @@
   <title>Mochamad Rizkyka Zainal Rafi’i — Interactive Story Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
-  <main class="desk-stage" id="deskStage">
-    <!-- Subtle warm floating dust motes under a quiet desk lamp -->
-    <canvas id="deskCanvas" aria-hidden="true"></canvas>
+  <main class="cover-shell" id="coverShell">
+    <!-- Fixed 2-Page Vertical Track (strictly 1-step snap: Page 1 <-> Page 2) -->
+    <div class="cover-track" id="coverTrack">
 
-    <!-- Warm lamp spotlight vignette -->
-    <div class="desk-lamp-glow" id="deskLampGlow" aria-hidden="true"></div>
+      <!-- =================================================================
+           PAGE 1: MEDIEVAL EDITORIAL COVER (Top 1.25/3 Black Banner + Breaking-Out Animated Hands)
+           ================================================================= -->
+      <section class="cover-page page-one" id="pageOne" aria-label="Portfolio Cover">
+        <!-- Top ~41.67% (1.25/3) Jet-Black Medieval Banner -->
+        <div class="top-black-banner" aria-hidden="true">
+          <div class="banner-halftone"></div>
+          <div class="banner-border-ornament"></div>
+        </div>
 
-    <!-- Centered 3D Interactive Hardcover Book -->
-    <div class="book-scene" id="bookScene">
-      <div class="book-rig" id="bookRig">
-        <!-- Layered paper thickness edges -->
-        <div class="book-back-board" aria-hidden="true"></div>
-        <div class="book-page-stack-right" aria-hidden="true"></div>
-        <div class="book-page-stack-left" aria-hidden="true"></div>
-        <div class="book-ribbon" aria-hidden="true"></div>
+        <!-- 60fps Animated Layered Hands + Floating Gold/Cyan Hair + Celestial Light Rays (breaks out of black banner!) -->
+        <canvas id="handsCanvas" aria-hidden="true"></canvas>
 
-        <!-- RIGHT INSIDE PAGE (Page II: Synopsis, Controls & Table of Contents) -->
-        <section class="book-page page-right" id="pageRight" aria-label="Synopsis and Exploration Guide">
-          <div class="page-inner">
-            <header class="page-head">
-              <span class="page-kicker">PAGE II · SYNOPSIS &amp; GUIDE</span>
-              <span class="page-roman">II</span>
-            </header>
-
-            <h2 class="page-title">Four Chapters to Daylight</h2>
-            <p class="page-lead">
-              Rather than a static sheet of credentials, this portfolio unfolds as a quiet
-              four-chapter story—beginning with someone standing in behind the scenes,
-              traveling through years of study and late-night craft, until it finally steps
-              out into morning light.
-            </p>
-
-            <div class="guide-block">
-              <div class="block-label">HOW TO EXPLORE</div>
-              <ul class="guide-list">
-                <li>
-                  <span class="key-pill">CLICK / → / ENTER</span>
-                  <span>Advance dialogue, beats, and story transitions</span>
-                </li>
-                <li>
-                  <span class="key-pill">SCROLL WHEEL</span>
-                  <span>Move smoothly between scenes &amp; chapters</span>
-                </li>
-                <li>
-                  <span class="key-pill">TAP OBJECTS</span>
-                  <span>Inspect highlighted items &amp; characters for projects &amp; certs</span>
-                </li>
-                <li>
-                  <span class="key-pill">CH.01–04 MENU</span>
-                  <span>Jump directly to any chapter or Contact &amp; CV anytime</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="toc-block">
-              <div class="block-label">CONTENTS</div>
-              <div class="toc-grid">
-                <button class="toc-link" data-target-ch="1" type="button">
-                  <span class="toc-num">I.</span>
-                  <span class="toc-name">Opening Chapter</span>
-                  <span class="toc-dots"></span>
-                  <span class="toc-arrow">↗</span>
-                </button>
-                <button class="toc-link" data-target-ch="2" type="button">
-                  <span class="toc-num">II.</span>
-                  <span class="toc-name">The Train</span>
-                  <span class="toc-dots"></span>
-                  <span class="toc-arrow">↗</span>
-                </button>
-                <button class="toc-link" data-target-ch="3" type="button">
-                  <span class="toc-num">III.</span>
-                  <span class="toc-name">The Wake Up</span>
-                  <span class="toc-dots"></span>
-                  <span class="toc-arrow">↗</span>
-                </button>
-                <button class="toc-link" data-target-ch="4" type="button">
-                  <span class="toc-num">IV.</span>
-                  <span class="toc-name">Contact &amp; CV</span>
-                  <span class="toc-dots"></span>
-                  <span class="toc-arrow">↗</span>
-                </button>
-              </div>
-            </div>
-
-            <footer class="page-foot page-foot-right">
-              <button class="begin-btn" id="beginStoryBtn" type="button">
-                <span>BEGIN CHAPTER I</span>
-                <span class="begin-arrow">→</span>
-              </button>
-            </footer>
+        <!-- Centered Medieval Engraved Title -->
+        <header class="medieval-title-wrap">
+          <div class="title-ornament-top">
+            <span class="orn-line"></span>
+            <span class="orn-glyph">✦</span>
+            <span class="orn-sub">ANNO MMXXVI · FOUR CHAPTERS</span>
+            <span class="orn-glyph">✦</span>
+            <span class="orn-line"></span>
           </div>
-        </section>
+          <h1 class="medieval-title">Mochamad Rizkyka</h1>
+          <p class="medieval-subtitle">Zainal Rafi’i — A Storytelling Portfolio</p>
+        </header>
 
-        <!-- Turning Right Leaf (animated in 3D when entering Chapter 1!) -->
-        <div class="turning-leaf" id="turningLeaf" aria-hidden="true">
-          <div class="turning-leaf-front"></div>
-          <div class="turning-leaf-back"></div>
+        <!-- Lower Pure-White Medieval Manuscript Space -->
+        <div class="page-one-lower">
+          <div class="crest-divider" aria-hidden="true">
+            <span class="crest-rule"></span>
+            <svg class="crest-svg" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M32 3 L44 21 L32 39 L20 21 Z" />
+              <path d="M32 9 L39 21 L32 33 L25 21 Z" fill="currentColor" fill-opacity="0.12" />
+              <path d="M8 21 L20 21 M44 21 L56 21" />
+              <circle cx="8" cy="21" r="2.2" fill="currentColor" />
+              <circle cx="56" cy="21" r="2.2" fill="currentColor" />
+            </svg>
+            <span class="crest-rule"></span>
+          </div>
+
+          <p class="page-one-epigraph">
+            “Between the narrator above the sky and the one who walks the stage—four contrasting worlds await.”
+          </p>
+
+          <button class="scroll-start-btn" id="scrollStartBtn" type="button">
+            <span class="scroll-start-label">SCROLL TO START</span>
+            <span class="scroll-arrow-wrap" aria-hidden="true">
+              <svg class="scroll-arrow-svg" viewBox="0 0 32 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="16" y1="2" x2="16" y2="35" />
+                <polyline points="8,27 16,37 24,27" />
+                <polygon points="16,2 19,6 16,10 13,6" fill="currentColor" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PAGE 2: LULU VISUAL NOVEL STAGE (Japanese Voice + English Textbox + Click Press Animation)
+           ================================================================= -->
+      <section class="cover-page page-two" id="pageTwo" aria-label="Prologue Visual Novel with Lulu">
+        <!-- Engraved medieval manuscript corner frames -->
+        <div class="vn-frame-border" aria-hidden="true"></div>
+
+        <!-- Top Utility Bar -->
+        <header class="vn-top-bar">
+          <button class="vn-util-btn" id="backCoverBtn" type="button">↑ COVER</button>
+          <div class="vn-top-right">
+            <button class="vn-util-btn is-active" id="voiceToggleBtn" type="button">VOICE &amp; SOUND: ON</button>
+            <button class="vn-util-btn" id="skipToCh1Btn" type="button">SKIP TO CH.01 →</button>
+          </div>
+        </header>
+
+        <!-- Classic Visual Novel Lulu Standing Sprite (slides in cleanly from right side!) -->
+        <div class="vn-stage-art">
+          <div class="vn-backdrop-motif" aria-hidden="true">
+            <span class="motif-chapter">PROLOGUE</span>
+            <span class="motif-roman">00</span>
+          </div>
+          <div class="vn-lulu-wrap" id="vnLuluWrap">
+            <img id="vnLuluImg" src="assets/lulu_vn_happy.png" alt="Lulu, the narrator" draggable="false" />
+          </div>
         </div>
 
-        <!-- FRONT HARDCOVER LEAF (Front = Embossed Cover, Back = Page I: Audio Permission & Notice) -->
-        <div class="cover-leaf" id="coverLeaf">
-          <!-- FRONT FACE: Closed Hardcover Book -->
-          <section class="cover-front" id="coverFront" role="button" tabindex="0" aria-label="Open Interactive Story Portfolio Book">
-            <div class="cover-spine-band" aria-hidden="true"></div>
-            <div class="cover-sheen" id="coverSheen" aria-hidden="true"></div>
-            <div class="cover-frame">
-              <div class="cover-top-meta">
-                <span class="cover-edition">EDITION 2026</span>
-                <span class="cover-divider">·</span>
-                <span class="cover-edition">FOUR CHAPTERS</span>
-              </div>
-
-              <div class="cover-emblem" aria-hidden="true">
-                <span class="emblem-diamond"></span>
-                <span class="emblem-diamond is-lg"></span>
-                <span class="emblem-diamond"></span>
-                <span class="emblem-diamond"></span>
-              </div>
-
-              <div class="cover-title-block">
-                <p class="cover-kicker">INTERACTIVE STORY PORTFOLIO</p>
-                <h1 class="cover-title">
-                  Mochamad Rizkyka<br />
-                  <span>Zainal Rafi’i</span>
-                </h1>
-                <p class="cover-role">AI Engineer · Telkom University</p>
-              </div>
-
-              <div class="cover-bottom">
-                <button class="open-book-btn" id="openBookBtn" type="button">
-                  <span>OPEN BOOK</span>
-                  <span class="open-arrow">→</span>
-                </button>
-                <p class="cover-hint">Click cover or press Enter</p>
-              </div>
+        <!-- Classic Visual Novel Textbox (Click anywhere on box for tactile press-down animation!) -->
+        <div class="vn-dialogue-area">
+          <div
+            class="vn-textbox"
+            id="vnTextbox"
+            role="button"
+            tabindex="0"
+            aria-label="Advance Lulu dialogue"
+          >
+            <div class="vn-speaker-plate">
+              <span class="vn-speaker-name">LULU</span>
+              <span class="vn-speaker-role">NARRATOR · BACKSTAGE</span>
+              <span class="vn-voice-wave" id="vnVoiceWave" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+              </span>
             </div>
-          </section>
 
-          <!-- BACK FACE OF FRONT COVER -> BECOMES LEFT PAGE (Page I: Audio Permission & Viewing Notice) -->
-          <section class="book-page page-left" id="pageLeft" aria-label="Audio Permission and Reading Notice">
-            <div class="page-inner">
-              <header class="page-head">
-                <span class="page-roman">I</span>
-                <span class="page-kicker">PAGE I · PERMISSION &amp; NOTICE</span>
-              </header>
-
-              <h2 class="page-title">Before You Begin</h2>
-              <p class="page-lead">
-                Each chapter carries its own original procedural soundtrack and atmospheric
-                sound effects crafted directly in your browser. Please choose how you would
-                like to experience the audio before turning the page.
-              </p>
-
-              <div class="perm-card">
-                <div class="perm-head">
-                  <span class="perm-dot" id="permDot"></span>
-                  <span class="perm-label">AUDIO PERMISSION</span>
-                  <span class="perm-status" id="permStatus">SOUND ON</span>
-                </div>
-                <p class="perm-desc">
-                  100% original Web Audio synthesis—zero external media trackers, adjustable
-                  anytime via the top-right sound toggle.
-                </p>
-                <div class="perm-actions">
-                  <button class="perm-btn is-selected" id="audioOnBtn" type="button">
-                    ♪ ENABLE SOUND
-                  </button>
-                  <button class="perm-btn" id="audioOffBtn" type="button">
-                    ✕ STAY MUTED
-                  </button>
-                </div>
-              </div>
-
-              <div class="notice-list">
-                <div class="notice-item">
-                  <strong>Best Experience:</strong>
-                  <span>Desktop or landscape screen with headphones or soft speaker volume.</span>
-                </div>
-                <div class="notice-item">
-                  <strong>In a Hurry?</strong>
-                  <span>Use the Table of Contents on the next page or the bottom-left dock to jump directly to Contact &amp; CV.</span>
-                </div>
-                <div class="notice-item">
-                  <strong>Privacy:</strong>
-                  <span>Fully static site. No analytics cookies or personal data are collected.</span>
-                </div>
-              </div>
-
-              <footer class="page-foot page-foot-left">
-                <button class="close-book-btn" id="closeBookBtn" type="button">
-                  ← CLOSE COVER
-                </button>
-                <span class="page-sign">M. Rizkyka · Bandung</span>
-              </footer>
+            <div class="vn-text-body">
+              <p class="vn-line" id="vnLine"></p>
             </div>
-          </section>
+
+            <div class="vn-box-foot">
+              <span class="vn-progress" id="vnProgress">01 / 09</span>
+              <span class="vn-click-cue" id="vnClickCue">
+                <span>CLICK OR PRESS ENTER</span>
+                <span class="vn-caret">▾</span>
+              </span>
+              <button class="vn-begin-btn" id="beginCh1Btn" type="button" hidden>
+                <span>BEGIN CHAPTER I</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
     </div>
 
-    <!-- Smooth blackout veil when turning the page into Chapter 1 -->
+    <!-- Clean noir blackout veil when entering Chapter 1 -->
     <div class="enter-veil" id="enterVeil" aria-hidden="true"></div>
   </main>
 
-  <script src="cover.js?v=1"></script>
+  <script src="cover.js?v=2"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 # Raw working source folders (not referenced by production site)
 asetbab1/
 asetbab2/
+cover/
 
 # Internal prompt drafts
 **/ASSET_PROMPTS.md

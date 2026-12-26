@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared/router.css?v=2" />
+  <link rel="stylesheet" href="shared/router.css?v=3" />
 </head>
 <body>
   <main class="portfolio-shell" id="portfolioShell">
@@ -30,19 +30,26 @@
     <!-- Cross-chapter smooth transition veil -->
     <div class="router-veil" id="routerVeil" aria-hidden="true"></div>
 
-    <!-- Discreet bottom-left Chapter Switcher for quick review & visitor navigation -->
+    <!-- Global Chibi Lulu Narrator Mascot + Chapter Switcher Navbar (visible across all chapters!) -->
     <nav class="chapter-dock" id="chapterDock" aria-label="Chapter Navigation">
-      <button class="chapter-dock-toggle" id="dockToggle" type="button" aria-expanded="false">
-        <span class="dock-dot"></span>
-        <span id="dockActiveLabel">COVER // BOOK</span>
-        <span class="dock-caret">▴</span>
-      </button>
+      <div class="dock-mascot-bar">
+        <button class="chibi-mascot-btn" id="chibiMascotBtn" type="button" aria-label="Lulu Narrator Menu" title="Lulu · Chapter Menu">
+          <span class="chibi-tooltip" id="chibiTooltip" aria-hidden="true">Hehe~ Pick a chapter!</span>
+          <img class="chibi-sprite chibi-f1" src="shared/assets/chibi_lulu_1.png?v=1" alt="Chibi Lulu mascot" draggable="false" />
+          <img class="chibi-sprite chibi-f2" src="shared/assets/chibi_lulu_2.png?v=1" alt="" aria-hidden="true" draggable="false" />
+        </button>
+        <button class="chapter-dock-toggle" id="dockToggle" type="button" aria-expanded="false">
+          <span class="dock-dot"></span>
+          <span id="dockActiveLabel">COVER // PROLOGUE</span>
+          <span class="dock-caret">▴</span>
+        </button>
+      </div>
       <div class="chapter-dock-menu" id="dockMenu" hidden>
         <button class="dock-item" data-ch="0" type="button">
           <span class="dock-num">00</span>
           <span class="dock-info">
-            <strong>PROLOGUE BOOK</strong>
-            <small>Cover · Audio &amp; Guide</small>
+            <strong>PROLOGUE · LULU</strong>
+            <small>Cover &amp; Backstage Story</small>
           </span>
         </button>
         <button class="dock-item" data-ch="1" type="button">
@@ -77,6 +84,6 @@
     </nav>
   </main>
 
-  <script src="shared/router.js?v=24"></script>
+  <script src="shared/router.js?v=26"></script>
 </body>
 </html>

@@ -1,296 +1,550 @@
 // =========================================================================
-// CHAPTER 00 — INTERACTIVE HARDCOVER STORYBOOK COVER
-//   - Front Cover: Embossed midnight cloth book on a warm reading desk
-//   - Open 2-Page Spread:
-//       Page I  (Left):  Audio Permission (Enable Sound / Stay Muted) & Reading Notice
-//       Page II (Right): Spoiler-Free Synopsis, Exploration Guide & Table of Contents
-//   - Tactile Web Audio paper rustle & page-turn SFX (naturally unlocks browser audio!)
+// CHAPTER 00 — MEDIEVAL EDITORIAL COVER (PAGE 1) + LULU VISUAL NOVEL (PAGE 2)
+//   - Page 1: Top 1.25/3 Jet-Black Banner + 60fps Animated Creation-of-Adam Hands
+//             (Lulu black fingerless glove + Citra plaid cuff + floating hair wisps
+//              breaking cleanly out of the black zone into crisp medieval white!)
+//   - Fixed 1-Step Vertical Scroll Snap (Page 1 <-> Page 2)
+//   - Page 2: Classic Visual Novel Stage with Lulu (5 dynamic expressions,
+//             authentic Japanese neural voice acting MP3s + English textbox,
+//             tactile press-down click animation & SFX) -> Chapter 1!
 // =========================================================================
 
 const SOUND_PREF_KEY = "portfolio_sound_pref";
 
-const bookRig = document.getElementById("bookRig");
-const coverFront = document.getElementById("coverFront");
-const openBookBtn = document.getElementById("openBookBtn");
-const closeBookBtn = document.getElementById("closeBookBtn");
-const audioOnBtn = document.getElementById("audioOnBtn");
-const audioOffBtn = document.getElementById("audioOffBtn");
-const permDot = document.getElementById("permDot");
-const permStatus = document.getElementById("permStatus");
-const beginStoryBtn = document.getElementById("beginStoryBtn");
-const turningLeaf = document.getElementById("turningLeaf");
+const coverTrack = document.getElementById("coverTrack");
+const handsCanvas = document.getElementById("handsCanvas");
+const hctx = handsCanvas ? handsCanvas.getContext("2d") : null;
+const scrollStartBtn = document.getElementById("scrollStartBtn");
+const backCoverBtn = document.getElementById("backCoverBtn");
+const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+const skipToCh1Btn = document.getElementById("skipToCh1Btn");
+const vnLuluWrap = document.getElementById("vnLuluWrap");
+const vnLuluImg = document.getElementById("vnLuluImg");
+const vnTextbox = document.getElementById("vnTextbox");
+const vnLine = document.getElementById("vnLine");
+const vnProgress = document.getElementById("vnProgress");
+const vnClickCue = document.getElementById("vnClickCue");
+const vnVoiceWave = document.getElementById("vnVoiceWave");
+const beginCh1Btn = document.getElementById("beginCh1Btn");
 const enterVeil = document.getElementById("enterVeil");
-const deskCanvas = document.getElementById("deskCanvas");
-const deskLampGlow = document.getElementById("deskLampGlow");
-const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
 
-let isBookOpen = false;
-let isEnteringChapter = false;
+let currentPage = 0; // 0 = Page 1 (Cover), 1 = Page 2 (Lulu VN)
+let scrollLockedUntil = 0;
 let soundEnabled = true;
+let isEnteringCh1 = false;
 
 try {
-  const saved = localStorage.getItem(SOUND_PREF_KEY);
-  if (saved === "off") soundEnabled = false;
+  if (localStorage.getItem(SOUND_PREF_KEY) === "off") soundEnabled = false;
 } catch (_) {}
 
 // =========================================================================
-// TACTILE WEB AUDIO BOOK & PAPER SFX (Unlocks AudioContext on First Click!)
+// PAGE 1: 60FPS ANIMATED HANDS + FLOATING HAIR + CELESTIAL LIGHT RAYS
 // =========================================================================
+const HAND_ASSETS = {
+  handLulu:  "assets/cover_hand_lulu.png?v=1",
+  handCitra: "assets/cover_hand_citra.png?v=1",
+  hairLulu:  "assets/cover_hair_lulu.png?v=1",
+  hairCitra: "assets/cover_hair_citra.png?v=1",
+};
+const handImgs = {};
+Object.keys(HAND_ASSETS).forEach((k) => {
+  const img = new Image();
+  img.src = HAND_ASSETS[k];
+  handImgs[k] = img;
+});
+
+// Preload all 5 Lulu VN expressions for instant zero-flicker swaps
+const LULU_SPRITES = {
+  proud:    "assets/lulu_vn_proud.png?v=1",
+  tease:    "assets/lulu_vn_tease.png?v=1",
+  confused: "assets/lulu_vn_confused.png?v=1",
+  excited:  "assets/lulu_vn_excited.png?v=1",
+  happy:    "assets/lulu_vn_happy.png?v=1",
+};
+Object.values(LULU_SPRITES).forEach((src) => {
+  const im = new Image();
+  im.src = src;
+});
+
+const mouse = { nx: 0, ny: 0, sx: 0, sy: 0 };
+window.addEventListener("mousemove", (e) => {
+  mouse.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.ny = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+const sparkMotes = Array.from({ length: 32 }, () => ({
+  x: 0.12 + Math.random() * 0.76,
+  y: 0.14 + Math.random() * 0.72,
+  r: 1.2 + Math.random() * 2.5,
+  vx: (Math.random() - 0.5) * 0.012,
+  vy: -0.008 - Math.random() * 0.014,
+  ph: Math.random() * Math.PI * 2,
+  gold: Math.random() < 0.55,
+}));
+
+let hcW = 1280;
+let hcH = 540;
+let hcDpr = 1;
+
+function resizeHandsCanvas() {
+  if (!handsCanvas || !hctx) return;
+  hcW = window.innerWidth;
+  hcH = Math.round(window.innerHeight * 0.76);
+  hcDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  handsCanvas.width = Math.round(hcW * hcDpr);
+  handsCanvas.height = Math.round(hcH * hcDpr);
+  hctx.setTransform(hcDpr, 0, 0, hcDpr, 0, 0);
+}
+window.addEventListener("resize", resizeHandsCanvas);
+resizeHandsCanvas();
+
+let lastFrameTime = performance.now();
+function renderCoverHands(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+  const t = now * 0.001;
+
+  mouse.sx += (mouse.nx - mouse.sx) * Math.min(1, dt * 4.5);
+  mouse.sy += (mouse.ny - mouse.sy) * Math.min(1, dt * 4.5);
+
+  if (hctx && currentPage === 0) {
+    hctx.clearRect(0, 0, hcW, hcH);
+
+    // Position the 16:9 hands composition so the fingertips hover right across the bottom edge
+    // of the top 41.67vh black banner -> breaking dramatically out into the pure white below!
+    const bannerBottomY = window.innerHeight * 0.4167;
+    const drawW = Math.max(hcW * 1.02, Math.min(hcW * 1.12, window.innerHeight * 1.85));
+    const drawH = drawW * (9 / 16);
+    const baseX = (hcW - drawW) * 0.5;
+    // Fingertips sit at y=50% of the 16:9 asset -> anchor fingertips right along bannerBottomY + 28px!
+    const baseY = bannerBottomY - drawH * 0.455;
+
+    // 1. Subtle Volumetric Celestial Light Rays radiating from between the fingertips
+    const sparkX = hcW * 0.502 - mouse.sx * 6;
+    const sparkY = baseY + drawH * 0.505 - mouse.sy * 4;
+    const pulse = 0.72 + 0.28 * Math.sin(t * 2.1);
+
+    hctx.save();
+    for (let i = 0; i < 4; i++) {
+      const ang = -0.55 + i * 0.36 + Math.sin(t * 0.65 + i * 1.3) * 0.05;
+      hctx.save();
+      hctx.translate(sparkX, sparkY);
+      hctx.rotate(ang);
+      const rayGrad = hctx.createLinearGradient(0, -drawH * 0.52, 0, drawH * 0.34);
+      rayGrad.addColorStop(0.0, "rgba(255, 232, 168, 0)");
+      rayGrad.addColorStop(0.42, `rgba(255, 236, 182, ${(0.11 * pulse).toFixed(3)})`);
+      rayGrad.addColorStop(0.62, `rgba(174, 224, 255, ${(0.07 * pulse).toFixed(3)})`);
+      rayGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+      hctx.fillStyle = rayGrad;
+      hctx.fillRect(-26, -drawH * 0.52, 52, drawH * 0.86);
+      hctx.restore();
+    }
+    hctx.restore();
+
+    // Organic gentle breathing & reaching motion (each hand & hair layer moves independently!)
+    const reachWave = Math.sin(t * 1.15);
+    const breathY = Math.sin(t * 1.45) * 4.5;
+    const hairWaveL = Math.sin(t * 1.65 + 0.4) * 6.5;
+    const hairWaveR = Math.sin(t * 1.55 + 1.8) * 6.5;
+
+    // 2. Back Layer: Lulu's Floating Gold Hair (Left) & Citra's Floating Cyan Hair (Right)
+    if (handImgs.hairLulu && handImgs.hairLulu.complete && handImgs.hairLulu.naturalWidth > 0) {
+      hctx.save();
+      hctx.translate(baseX + reachWave * 3.5 - mouse.sx * 14, baseY + hairWaveL - mouse.sy * 7);
+      hctx.drawImage(handImgs.hairLulu, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+    if (handImgs.hairCitra && handImgs.hairCitra.complete && handImgs.hairCitra.naturalWidth > 0) {
+      hctx.save();
+      hctx.translate(baseX - reachWave * 3.5 - mouse.sx * 14, baseY + hairWaveR - mouse.sy * 7);
+      hctx.drawImage(handImgs.hairCitra, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+
+    // 3. Fore Layer: Lulu's Black-Gloved Hand (Left) & Citra's Plaid-Cuff Hand (Right)
+    //    Subtle shadow grounds the hands where they break cleanly over the crisp white lower section!
+    if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
+      hctx.save();
+      hctx.shadowColor = "rgba(12, 12, 18, 0.24)";
+      hctx.shadowBlur = 16;
+      hctx.shadowOffsetY = 8;
+      hctx.translate(baseX + reachWave * 6.5 - mouse.sx * 9, baseY + breathY - mouse.sy * 5);
+      hctx.drawImage(handImgs.handLulu, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+    if (handImgs.handCitra && handImgs.handCitra.complete && handImgs.handCitra.naturalWidth > 0) {
+      hctx.save();
+      hctx.shadowColor = "rgba(12, 12, 18, 0.22)";
+      hctx.shadowBlur = 16;
+      hctx.shadowOffsetY = 8;
+      hctx.translate(baseX - reachWave * 6.5 - mouse.sx * 9, baseY - breathY * 0.85 - mouse.sy * 5);
+      hctx.drawImage(handImgs.handCitra, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+
+    // 4. Delicate Celestial Creation Spark hovering between Lulu's & Citra's fingertips!
+    hctx.save();
+    const glowR = 46 + 14 * pulse;
+    const spG = hctx.createRadialGradient(sparkX, sparkY, 1, sparkX, sparkY, glowR);
+    spG.addColorStop(0.0, `rgba(255, 250, 232, ${(0.95 * pulse).toFixed(3)})`);
+    spG.addColorStop(0.28, `rgba(255, 222, 134, ${(0.45 * pulse).toFixed(3)})`);
+    spG.addColorStop(0.65, `rgba(148, 214, 255, ${(0.16 * pulse).toFixed(3)})`);
+    spG.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+    hctx.fillStyle = spG;
+    hctx.beginPath();
+    hctx.arc(sparkX, sparkY, glowR, 0, Math.PI * 2);
+    hctx.fill();
+
+    // 4-point star glint right at the spark core
+    const sr = 8 + 4 * pulse;
+    hctx.fillStyle = `rgba(255, 252, 242, ${(0.88 * pulse).toFixed(3)})`;
+    hctx.beginPath();
+    hctx.moveTo(sparkX, sparkY - sr);
+    hctx.quadraticCurveTo(sparkX, sparkY, sparkX + sr * 0.85, sparkY);
+    hctx.quadraticCurveTo(sparkX, sparkY, sparkX, sparkY + sr);
+    hctx.quadraticCurveTo(sparkX, sparkY, sparkX - sr * 0.85, sparkY);
+    hctx.quadraticCurveTo(sparkX, sparkY, sparkX, sparkY - sr);
+    hctx.fill();
+    hctx.restore();
+
+    // 5. Floating Gold & Cyan Dust Motes drifting softly around the hands
+    hctx.save();
+    for (let i = 0; i < sparkMotes.length; i++) {
+      const m = sparkMotes[i];
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.y < 0.06) { m.y = 0.88; m.x = 0.10 + Math.random() * 0.80; }
+      if (m.x < 0.04) m.x = 0.96;
+      if (m.x > 0.96) m.x = 0.04;
+      const tw = 0.30 + 0.70 * (0.5 + 0.5 * Math.sin(t * 2.2 + m.ph));
+      hctx.fillStyle = m.gold
+        ? `rgba(246, 208, 114, ${(0.62 * tw).toFixed(3)})`
+        : `rgba(126, 204, 248, ${(0.52 * tw).toFixed(3)})`;
+      hctx.beginPath();
+      hctx.arc(m.x * hcW, m.y * hcH, m.r, 0, Math.PI * 2);
+      hctx.fill();
+    }
+    hctx.restore();
+  }
+
+  requestAnimationFrame(renderCoverHands);
+}
+requestAnimationFrame(renderCoverHands);
+
+// =========================================================================
+// PAGE 2: LULU VISUAL NOVEL (Japanese Voice MP3 + English Textbox + Click SFX)
+// =========================================================================
+const LULU_VN_SCRIPT = [
+  {
+    expr: "happy",
+    voice: "assets/voice/lulu_01.mp3?v=1",
+    text: "Oh! Finally, a visitor! Hold on—before you step into Chapter 1, let me give you the backstage story on why this whole place is slightly unhinged.",
+  },
+  {
+    expr: "proud",
+    voice: "assets/voice/lulu_02.mp3?v=1",
+    text: "This portfolio isn't a plain resume—it's built around storytelling. Originally, we planned a grand medieval stage play for everyone to act in!",
+  },
+  {
+    expr: "tease",
+    voice: "assets/voice/lulu_03.mp3?v=1",
+    text: "Heh~ Naturally, I cast myself as the magnificent Queen! And Citra? Well... as a roadside tree! What? We never get along, and bullying her is way too much fun!",
+  },
+  {
+    expr: "confused",
+    voice: "assets/voice/lulu_04.mp3?v=1",
+    text: "Then Rara insisted her only role should be sleeping—and somehow got stuck arguing a ridiculous contradiction about why medieval knights are always asleep on top of their horses?!",
+  },
+  {
+    expr: "proud",
+    voice: "assets/voice/lulu_05.mp3?v=1",
+    text: "Eventually Gita stepped in and suggested we stop arguing and just dump every single idea inside our heads straight into this portfolio.",
+  },
+  {
+    expr: "excited",
+    voice: "assets/voice/lulu_06.mp3?v=1",
+    text: "Turns out, 90% of the ideas that made it in came straight out of MY head! That's why every chapter has such a wildly contrasting theme!",
+  },
+  {
+    expr: "tease",
+    voice: "assets/voice/lulu_07.mp3?v=1",
+    text: "Wondering why Citra got stuck starring in EVERY chapter? Hehehe~ Easy! Every time I brainstormed a scenario, my first thought was 'how do I mess with Citra here?'—so she got cast in all of them!",
+  },
+  {
+    expr: "happy",
+    voice: "assets/voice/lulu_08.mp3?v=1",
+    text: "Anyway, quick guide: click or press Enter to advance dialogue, scroll to move through scenes, and click highlighted objects or characters to inspect projects & certifications!",
+  },
+  {
+    expr: "happy",
+    voice: "assets/voice/lulu_09.mp3?v=1",
+    text: "Keep sound ON for the full original soundtrack—and whenever you're ready, hit the button below to begin Chapter 1. I'll be watching from the navbar~ Have fun!",
+  },
+];
+
+let vnIdx = -1;
+let currentVoiceAudio = null;
+let vnTypeTimer = null;
+let isVnTyping = false;
 let sfxCtx = null;
 
-function ensureAudioCtx() {
-  if (!soundEnabled) return null;
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return null;
-  if (!sfxCtx) {
-    sfxCtx = new AudioCtx();
-  }
-  if (sfxCtx.state === "suspended") {
-    sfxCtx.resume().catch(() => {});
-  }
-  return sfxCtx;
+function playVnClickSfx() {
+  if (!soundEnabled) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!sfxCtx) sfxCtx = new AC();
+    if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+    const now = sfxCtx.currentTime;
+    const o = sfxCtx.createOscillator();
+    const g = sfxCtx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(920, now);
+    o.frequency.exponentialRampToValueAtTime(340, now + 0.035);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.06, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.042);
+    o.connect(g).connect(sfxCtx.destination);
+    o.start(now);
+    o.stop(now + 0.048);
+  } catch (_) {}
 }
 
-function playPaperTurnSfx(heavy = false) {
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const dur = heavy ? 0.42 : 0.28;
-
-  // Filtered warm cotton-paper noise swoosh
-  const len = Math.floor(ctx.sampleRate * dur);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < len; i++) {
-    const u = i / len;
-    const env = Math.sin(u * Math.PI) * Math.pow(1 - u, 0.35);
-    const white = Math.random() * 2 - 1;
-    last = last * 0.62 + white * 0.38;
-    data[i] = last * env * (heavy ? 0.24 : 0.18);
+function stopLuluVoice() {
+  if (currentVoiceAudio) {
+    try {
+      currentVoiceAudio.pause();
+      currentVoiceAudio.currentTime = 0;
+    } catch (_) {}
+    currentVoiceAudio = null;
   }
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-
-  const bp = ctx.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.setValueAtTime(heavy ? 760 : 1120, now);
-  bp.frequency.exponentialRampToValueAtTime(heavy ? 1680 : 2100, now + dur * 0.65);
-  bp.Q.value = 0.85;
-
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.65, now + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-  src.connect(bp).connect(gain).connect(ctx.destination);
-  src.start(now);
-
-  // Subtle soft hardcover thump when opening the front board
-  if (heavy) {
-    const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(118, now + 0.04);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
-    og.gain.setValueAtTime(0.0001, now + 0.04);
-    og.gain.linearRampToValueAtTime(0.09, now + 0.06);
-    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-    osc.connect(og).connect(ctx.destination);
-    osc.start(now + 0.04);
-    osc.stop(now + 0.26);
-  }
+  if (vnVoiceWave) vnVoiceWave.classList.remove("is-speaking");
 }
 
-function playSoftConfirmChime() {
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  [523.25, 659.25].forEach((hz, idx) => {
-    const t = now + idx * 0.055;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(hz, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.042, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-    o.connect(g).connect(ctx.destination);
-    o.start(t);
-    o.stop(t + 0.24);
-  });
+function playLuluVoice(src) {
+  stopLuluVoice();
+  if (!soundEnabled || !src) return;
+  try {
+    const audio = new Audio(src);
+    audio.volume = 0.92;
+    currentVoiceAudio = audio;
+    audio.addEventListener("play", () => {
+      if (currentVoiceAudio === audio && vnVoiceWave) {
+        vnVoiceWave.classList.add("is-speaking");
+      }
+    });
+    const onStop = () => {
+      if (currentVoiceAudio === audio && vnVoiceWave) {
+        vnVoiceWave.classList.remove("is-speaking");
+      }
+    };
+    audio.addEventListener("ended", onStop);
+    audio.addEventListener("error", onStop);
+    audio.play().catch(onStop);
+  } catch (_) {}
 }
 
-// =========================================================================
-// AUDIO PERMISSION STATE
-// =========================================================================
-function syncAudioPrefUI() {
-  if (audioOnBtn) audioOnBtn.classList.toggle("is-selected", soundEnabled);
-  if (audioOffBtn) audioOffBtn.classList.toggle("is-selected", !soundEnabled);
-  if (permDot) permDot.classList.toggle("is-muted", !soundEnabled);
-  if (permStatus) {
-    permStatus.classList.toggle("is-muted", !soundEnabled);
-    permStatus.textContent = soundEnabled ? "SOUND ON" : "MUTED";
+function syncSoundToggleUI() {
+  if (voiceToggleBtn) {
+    voiceToggleBtn.textContent = soundEnabled ? "VOICE & SOUND: ON" : "VOICE & SOUND: OFF";
+    voiceToggleBtn.classList.toggle("is-active", soundEnabled);
   }
   try {
     localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? "on" : "off");
   } catch (_) {}
 }
+syncSoundToggleUI();
 
-if (audioOnBtn) {
-  audioOnBtn.addEventListener("click", () => {
-    soundEnabled = true;
-    syncAudioPrefUI();
-    playSoftConfirmChime();
-  });
-}
-
-if (audioOffBtn) {
-  audioOffBtn.addEventListener("click", () => {
-    soundEnabled = false;
-    syncAudioPrefUI();
-  });
-}
-
-syncAudioPrefUI();
-
-// =========================================================================
-// OPEN / CLOSE BOOK & TURN PAGE INTO SELECTED CHAPTER
-// =========================================================================
-function setBookOpen(open) {
-  if (isEnteringChapter) return;
-  if (open === isBookOpen) return;
-  isBookOpen = open;
-  bookRig.classList.toggle("is-open", isBookOpen);
-  playPaperTurnSfx(true);
-}
-
-if (coverFront) {
-  coverFront.addEventListener("click", () => {
-    if (!isBookOpen) setBookOpen(true);
-  });
-  coverFront.addEventListener("keydown", (e) => {
-    if (!isBookOpen && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      setBookOpen(true);
+if (voiceToggleBtn) {
+  voiceToggleBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    syncSoundToggleUI();
+    if (!soundEnabled) {
+      stopLuluVoice();
+    } else if (currentPage === 1 && vnIdx >= 0 && LULU_VN_SCRIPT[vnIdx]) {
+      playLuluVoice(LULU_VN_SCRIPT[vnIdx].voice);
     }
   });
 }
 
-if (openBookBtn) {
-  openBookBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setBookOpen(true);
+function showVnBeat(index) {
+  const beat = LULU_VN_SCRIPT[index];
+  if (!beat) return;
+  vnIdx = index;
+
+  // Swap Lulu expression with crisp classic VN micro-hop!
+  const targetSrc = LULU_SPRITES[beat.expr] || LULU_SPRITES.happy;
+  if (vnLuluImg && !vnLuluImg.src.endsWith(targetSrc)) {
+    vnLuluImg.src = targetSrc;
+    if (vnLuluWrap) {
+      vnLuluWrap.classList.remove("vn-hop");
+      void vnLuluWrap.offsetWidth;
+      vnLuluWrap.classList.add("vn-hop");
+    }
+  }
+
+  // Update progress & final CTA visibility
+  const isLast = index >= LULU_VN_SCRIPT.length - 1;
+  if (vnProgress) {
+    vnProgress.textContent = `${String(index + 1).padStart(2, "0")} / ${String(LULU_VN_SCRIPT.length).padStart(2, "0")}`;
+  }
+  if (vnClickCue) vnClickCue.hidden = isLast;
+  if (beginCh1Btn) beginCh1Btn.hidden = !isLast;
+
+  // Progressive crisp English text display (clicking again completes instantly!)
+  if (vnTypeTimer) {
+    clearInterval(vnTypeTimer);
+    vnTypeTimer = null;
+  }
+  isVnTyping = true;
+  let charPos = 0;
+  vnLine.textContent = "";
+  vnTypeTimer = setInterval(() => {
+    charPos += 2;
+    vnLine.textContent = beat.text.slice(0, charPos);
+    if (charPos >= beat.text.length) {
+      clearInterval(vnTypeTimer);
+      vnTypeTimer = null;
+      isVnTyping = false;
+    }
+  }, 18);
+
+  // Play Lulu's authentic Japanese voice line!
+  playLuluVoice(beat.voice);
+}
+
+function triggerTextboxPressFeedback() {
+  if (!vnTextbox) return;
+  vnTextbox.classList.remove("is-pressed");
+  void vnTextbox.offsetWidth;
+  vnTextbox.classList.add("is-pressed");
+  setTimeout(() => vnTextbox.classList.remove("is-pressed"), 115);
+}
+
+function advanceVnDialogue() {
+  if (currentPage !== 1 || isEnteringCh1) return;
+  triggerTextboxPressFeedback();
+  playVnClickSfx();
+
+  if (isVnTyping && vnIdx >= 0 && LULU_VN_SCRIPT[vnIdx]) {
+    if (vnTypeTimer) {
+      clearInterval(vnTypeTimer);
+      vnTypeTimer = null;
+    }
+    vnLine.textContent = LULU_VN_SCRIPT[vnIdx].text;
+    isVnTyping = false;
+    return;
+  }
+
+  if (vnIdx < LULU_VN_SCRIPT.length - 1) {
+    showVnBeat(vnIdx + 1);
+  } else {
+    enterChapter1();
+  }
+}
+
+if (vnTextbox) {
+  vnTextbox.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#beginCh1Btn")) return;
+    advanceVnDialogue();
   });
 }
 
-if (closeBookBtn) {
-  closeBookBtn.addEventListener("click", () => setBookOpen(false));
-}
-
-function enterChapter(chapterId) {
-  if (isEnteringChapter) return;
-  isEnteringChapter = true;
-  playPaperTurnSfx(false);
-
-  if (turningLeaf) turningLeaf.classList.add("is-flipping");
-  bookRig.classList.add("is-entering");
-
-  setTimeout(() => {
-    if (enterVeil) enterVeil.classList.add("active");
-  }, 260);
-
+function enterChapter1() {
+  if (isEnteringCh1) return;
+  isEnteringCh1 = true;
+  playVnClickSfx();
+  stopLuluVoice();
+  if (enterVeil) enterVeil.classList.add("active");
   setTimeout(() => {
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: "PORTFOLIO_NAV", chapter: chapterId, instant: true }, "*");
+      window.parent.postMessage({ type: "PORTFOLIO_NAV", chapter: 1, instant: true }, "*");
     } else {
-      const map = {
-        1: "../ch1-detective/index.html",
-        2: "../ch2-train/index.html",
-        3: "../ch3-wakeup/index.html",
-        4: "../ch4-contact/index.html",
-      };
-      window.location.href = map[chapterId] || map[1];
+      window.location.href = "../ch1-detective/index.html";
     }
-  }, 940);
+  }, 680);
 }
 
-if (beginStoryBtn) {
-  beginStoryBtn.addEventListener("click", () => enterChapter(1));
+if (beginCh1Btn) beginCh1Btn.addEventListener("click", enterChapter1);
+if (skipToCh1Btn) skipToCh1Btn.addEventListener("click", enterChapter1);
+
+// =========================================================================
+// FIXED 1-STEP VERTICAL SCROLL SNAP (Page 1 <-> Page 2)
+// =========================================================================
+function goToPage(pageIdx) {
+  const next = pageIdx === 1 ? 1 : 0;
+  if (next === currentPage || isEnteringCh1) return;
+  currentPage = next;
+  scrollLockedUntil = performance.now() + 920;
+
+  if (coverTrack) coverTrack.classList.toggle("at-page-2", currentPage === 1);
+
+  if (currentPage === 1) {
+    // Classic stiff VN entrance of Lulu from the right side!
+    setTimeout(() => {
+      if (currentPage !== 1) return;
+      if (vnLuluWrap) vnLuluWrap.classList.add("is-visible");
+      if (vnIdx < 0) showVnBeat(0);
+      else if (soundEnabled && LULU_VN_SCRIPT[vnIdx]) playLuluVoice(LULU_VN_SCRIPT[vnIdx].voice);
+    }, 340);
+  } else {
+    stopLuluVoice();
+    if (vnLuluWrap) vnLuluWrap.classList.remove("is-visible");
+  }
 }
 
-tocLinks.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const ch = Number(btn.dataset.targetCh || 1);
-    enterChapter(ch);
+if (scrollStartBtn) {
+  scrollStartBtn.addEventListener("click", () => {
+    playVnClickSfx();
+    goToPage(1);
   });
-});
+}
+if (backCoverBtn) {
+  backCoverBtn.addEventListener("click", () => {
+    playVnClickSfx();
+    goToPage(0);
+  });
+}
+
+// Single fixed wheel step (Page 1 -> Page 2, Page 2 -> Page 1)
+window.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now < scrollLockedUntil) return;
+    if (e.deltaY > 14 && currentPage === 0) goToPage(1);
+    else if (e.deltaY < -14 && currentPage === 1) goToPage(0);
+  },
+  { passive: false }
+);
+
+// Touch swipe 1-step snap
+let touchStartY = 0;
+window.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+}, { passive: true });
+window.addEventListener("touchend", (e) => {
+  if (e.changedTouches.length !== 1) return;
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  if (dy > 40 && currentPage === 0) goToPage(1);
+  else if (dy < -40 && currentPage === 1) goToPage(0);
+}, { passive: true });
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    if (!isBookOpen) setBookOpen(true);
-    else enterChapter(1);
-  } else if (e.key === "Escape" && isBookOpen) {
-    setBookOpen(false);
-  }
-});
-
-// =========================================================================
-// SUBTLE 3D DESK PARALLAX + WARM FLOATING DUST MOTES
-// =========================================================================
-window.addEventListener("mousemove", (e) => {
-  const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-  const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-  const maxTilt = isBookOpen ? 1.8 : 4.2;
-  bookRig.style.setProperty("--tilt-y", `${(nx * maxTilt).toFixed(2)}deg`);
-  bookRig.style.setProperty("--tilt-x", `${(-ny * maxTilt * 0.7).toFixed(2)}deg`);
-  if (deskLampGlow) {
-    deskLampGlow.style.transform = `translate(${(-nx * 18).toFixed(1)}px, ${(-ny * 12).toFixed(1)}px)`;
-  }
-});
-
-// Ambient floating dust specs in the desk lamp beam
-const dctx = deskCanvas ? deskCanvas.getContext("2d") : null;
-const dust = Array.from({ length: 28 }, () => ({
-  x: Math.random(),
-  y: Math.random(),
-  r: 1.0 + Math.random() * 2.1,
-  vx: (Math.random() - 0.35) * 0.008,
-  vy: -0.005 - Math.random() * 0.009,
-  ph: Math.random() * Math.PI * 2,
-}));
-
-function resizeDesk() {
-  if (!deskCanvas) return;
-  deskCanvas.width = window.innerWidth;
-  deskCanvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resizeDesk);
-resizeDesk();
-
-let lastT = performance.now();
-function tickDesk(now) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
-  lastT = now;
-  if (dctx && deskCanvas) {
-    const w = deskCanvas.width;
-    const h = deskCanvas.height;
-    dctx.clearRect(0, 0, w, h);
-    const t = now * 0.001;
-    for (let i = 0; i < dust.length; i++) {
-      const p = dust[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      if (p.x > 1.05) p.x = -0.05;
-      if (p.x < -0.05) p.x = 1.05;
-      if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
-      const a = (0.12 + 0.20 * (0.5 + 0.5 * Math.sin(t * 1.4 + p.ph))) * (1 - p.x * 0.35);
-      dctx.fillStyle = `rgba(242, 214, 160, ${a.toFixed(3)})`;
-      dctx.beginPath();
-      dctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-      dctx.fill();
+  if (currentPage === 0) {
+    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      playVnClickSfx();
+      goToPage(1);
+    }
+  } else {
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      goToPage(0);
+    } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+      e.preventDefault();
+      advanceVnDialogue();
     }
   }
-  requestAnimationFrame(tickDesk);
-}
-requestAnimationFrame(tickDesk);
+});

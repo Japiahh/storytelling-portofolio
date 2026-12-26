@@ -60,11 +60,11 @@ body {
   pointer-events: auto;
 }
 
-/* Unobtrusive bottom-left Chapter Switcher */
+/* Global Chibi Lulu Narrator Mascot + Chapter Switcher Navbar */
 .chapter-dock {
   position: fixed;
   left: 16px;
-  bottom: 16px;
+  bottom: 14px;
   z-index: 50;
   display: flex;
   flex-direction: column-reverse;
@@ -72,17 +72,119 @@ body {
   gap: 8px;
 }
 
+.dock-mascot-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+/* Adorable Animated Chibi Lulu sitting right on top of the left edge of the navbar! */
+.chibi-mascot-btn {
+  position: relative;
+  z-index: 3;
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 62px;
+  height: 62px;
+  margin-right: -14px;
+  margin-bottom: -4px;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  animation: chibiIdleBob 2.8s ease-in-out infinite;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.chibi-mascot-btn:hover,
+.chapter-dock.open .chibi-mascot-btn {
+  transform: translateY(-5px) scale(1.09);
+  filter: drop-shadow(0 8px 16px rgba(255, 214, 92, 0.42));
+}
+
+.chibi-mascot-btn.is-hop {
+  animation: chibiClickHop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes chibiIdleBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-3.5px) rotate(1.2deg); }
+}
+
+@keyframes chibiClickHop {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-11px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.chibi-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.chibi-f1 { opacity: 1; }
+.chibi-f2 { opacity: 0; }
+
+/* Happy ^ ^ smiling wave frame on periodic blink, hover, or open menu! */
+.chibi-mascot-btn.is-happy .chibi-f1,
+.chibi-mascot-btn:hover .chibi-f1,
+.chapter-dock.open .chibi-mascot-btn .chibi-f1 {
+  opacity: 0;
+}
+
+.chibi-mascot-btn.is-happy .chibi-f2,
+.chibi-mascot-btn:hover .chibi-f2,
+.chapter-dock.open .chibi-mascot-btn .chibi-f2 {
+  opacity: 1;
+}
+
+/* Tiny Narrator speech tooltip floating above Chibi Lulu on hover */
+.chibi-tooltip {
+  position: absolute;
+  left: 4px;
+  bottom: calc(100% + 4px);
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px 8px 8px 2px;
+  background: rgba(14, 14, 22, 0.90);
+  border: 1px solid rgba(255, 214, 92, 0.55);
+  color: #fff3c4;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chibi-mascot-btn:hover .chibi-tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chapter-dock.open .chibi-tooltip {
+  opacity: 0 !important;
+}
+
 .chapter-dock-toggle {
   appearance: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
-  background: rgba(10, 10, 16, 0.72);
+  padding: 7px 13px 7px 18px;
+  background: rgba(10, 10, 16, 0.78);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  color: rgba(235, 238, 248, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  color: rgba(238, 240, 248, 0.90);
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.08em;
