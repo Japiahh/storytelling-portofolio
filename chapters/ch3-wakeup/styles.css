@@ -411,10 +411,6 @@ body.is-standby .progress-rail {
   height: 30vh;
 }
 
-.px-room2-box.mode-ig.has-gita-notif {
-  top: 10vh;
-}
-
 /* Portrait smartphone proportion (~9:16) docked closer to the balcony character when doomscrolling */
 .px-room2-box.mode-ig {
   left: 55.5%;
@@ -428,6 +424,11 @@ body.is-standby .progress-rail {
   box-shadow:
     5px 5px 0 rgba(8, 11, 32, 0.55),
     0 0 18px rgba(215, 224, 255, 0.24);
+}
+
+.px-room2-box.mode-ig.has-gita-notif {
+  top: 10vh;
+  height: clamp(286px, 37.5vh, 368px);
 }
 
 .px-room2-box.mode-ig::before {
@@ -1565,6 +1566,10 @@ body.is-standby .progress-rail {
     border-color 0.2s ease;
 }
 
+.gita-call-banner[hidden] {
+  display: none !important;
+}
+
 /* Subtle holographic scanline texture matching #room2CommsBox */
 .gita-call-banner::before {
   content: "";
@@ -1581,13 +1586,13 @@ body.is-standby .progress-rail {
 }
 
 .gita-call-banner.under-ig {
-  left: 55.5%;
-  top: calc(10vh + clamp(286px, 37.5vh, 368px) + 10px);
-  width: clamp(210px, 26vh, 270px);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 7px;
-  padding: 9px 10px;
+  left: max(16px, min(calc(100vw - min(470px, 34vw) - 16px), calc(55.5% + clamp(174px, 21.5vh, 212px) / 2 - min(470px, 34vw) / 2)));
+  top: calc(10vh + clamp(286px, 37.5vh, 368px) + 12px);
+  width: min(470px, 34vw);
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
 }
 
 .gita-call-banner.visible {

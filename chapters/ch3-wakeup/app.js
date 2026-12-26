@@ -3176,7 +3176,9 @@ function enterRoom2Doomscroll(runId) {
   room2CommsBox.classList.remove("mode-gita-call");
   room2CommsBox.classList.add("mode-ig");
   if (gitaCallBanner && gitaCallbackOffered) {
-    gitaCallBanner.classList.add("under-ig");
+    room2CommsBox.classList.add("has-gita-notif");
+    gitaCallBanner.hidden = false;
+    gitaCallBanner.classList.add("visible", "under-ig");
   }
   r2HeaderDot.className = "px-dot-r2 feed-live";
   r2HeaderTitle.textContent = "INSTAPX";
@@ -5424,7 +5426,18 @@ r2SkipBtn.addEventListener("click", () => {
   } else if (!gitaCallbackOffered) {
     showGitaCallbackBanner(r2RunId);
   } else {
-    stopRoom2IdleExperience();
+    // Cancel pending chat timers/typing without wiping Gita's active notification!
+    r2Timers.forEach((id) => clearTimeout(id));
+    r2Timers = [];
+    hideRoom2InteractablesShowcase();
+    if (r2DotInterval) {
+      clearInterval(r2DotInterval);
+      r2DotInterval = null;
+    }
+    if (r2ActiveTypingEl && r2ActiveTypingEl.parentNode) {
+      r2ActiveTypingEl.parentNode.removeChild(r2ActiveTypingEl);
+    }
+    r2ActiveTypingEl = null;
     enterRoom2Doomscroll(r2RunId);
   }
 });
