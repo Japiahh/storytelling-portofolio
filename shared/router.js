@@ -24,14 +24,14 @@ const CHAPTERS = {
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=64",
+    src: "chapters/ch2-train/index.html?v=65",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=87",
+    src: "chapters/ch3-wakeup/index.html?v=88",
     accent: "#6fb6ff",
     luluQuip: "Ch.03: 3 AM penthouse vibes~",
   },

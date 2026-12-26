@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&family=Shippori+Mincho:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=39" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body>
   <main class="train-stage" id="trainStage">
@@ -72,6 +72,10 @@
     </section>
 
     <!-- Bottom Scroll Cue / Next Chapter Trigger -->
+    <div class="pan-cue" id="panCue" hidden aria-hidden="true">
+      <span>◀</span><span>drag to look around</span><span>▶</span>
+    </div>
+
     <div class="scroll-cue" id="scrollCue">
       <span id="scrollCueText">scroll to move forward in time</span>
       <span class="cue-arrow" id="scrollCueArrow">⌄</span>
@@ -152,6 +156,6 @@
 
   <script src="../../shared/gen_bgm.js?v=2"></script>
   <script src="../../shared/pause_guard.js?v=2"></script>
-  <script src="ch2.js?v=57"></script>
+  <script src="ch2.js?v=58"></script>
 </body>
 </html>

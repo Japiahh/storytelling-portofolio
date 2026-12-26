@@ -50,8 +50,36 @@ body {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* Subtle horizontal pan hint on narrow/mobile viewports */
+.pan-cue[hidden] {
+  display: none !important;
+}
+
+.pan-cue {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: 6px 11px;
+  background: rgba(7, 10, 26, 0.72);
+  border: 1.5px solid rgba(111, 182, 255, 0.45);
+  color: #dcecff;
+  font-family: "Press Start 2P", monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.pan-cue.is-dismissed {
+  opacity: 0;
 }
 
 /* Standby underlay state while Chapter 2 lighter-to-Ch3 reveal fades in smoothly */
@@ -62,6 +90,7 @@ body {
 }
 
 body.is-standby .hud-top,
+body.is-standby .pan-cue,
 body.is-standby .scroll-prompt,
 body.is-standby .progress-rail {
   opacity: 0 !important;

@@ -1043,6 +1043,34 @@ let overscrollToCh3 = 0;
 // Subtle mouse parallax
 const mouse = { nx: 0, ny: 0, sx: 0, sy: 0 };
 
+// Horizontal panoramic panning for narrow/mobile viewports (desktop 16:9 stays 100% locked!)
+let panX = 0;
+let panTargetX = 0;
+let panHasMoved = false;
+let lastPanDragEndAt = 0;
+const panCue = document.getElementById("panCue");
+
+function getMaxPanX() {
+  if (!sceneCache.interiorRect) return 0;
+  const excess = (sceneCache.interiorRect.w - viewW) * 0.5 - 14;
+  return excess > 36 ? excess : 0;
+}
+
+function syncPanBounds() {
+  const maxPan = getMaxPanX();
+  if (maxPan <= 0) {
+    panX = 0;
+    panTargetX = 0;
+  } else {
+    panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX));
+    panX = Math.max(-maxPan, Math.min(maxPan, panX));
+  }
+  if (panCue) {
+    panCue.hidden = maxPan <= 0 || outroActive;
+    panCue.classList.toggle("is-dismissed", panHasMoved);
+  }
+}
+
 // Organic Sakuga 3-frame Idle Choreography (crisp cel-animation timing — ZERO alpha-dip blink!)
 // [f: frame 1..3, dur: seconds, smooth: true only for gentle wind sway 1<->2; eye blinks (3) are instant crisp cel cuts!]
 const IDLE_SEQ = [
@@ -1596,6 +1624,7 @@ function rebuildSceneCaches() {
 
   sceneCache.bloomDay = bakeSakugaBloom(viewW, viewH, false);
   sceneCache.bloomSunset = bakeSakugaBloom(viewW, viewH, true);
+  syncPanBounds();
 }
 
 // Ultra-fast endless scrolling meadow using pre-baked 2-tile mirrored strip (only 2 drawImage calls, zero scale(-1,1)!)
@@ -1609,7 +1638,7 @@ function drawEndlessMeadow(g, strip, w, h, t, isSunset) {
   const stripW = strip.width;
   const tileH = sceneCache.meadowTileH;
   const yOff = h * 0.04 - mouse.sy * 7;
-  const scrollOffset = ((t * 165) % stripW) + mouse.sx * 10;
+  const scrollOffset = ((t * 165) % stripW) + mouse.sx * 10 - panX * 0.35;
 
   let startX = -((scrollOffset % stripW + stripW) % stripW);
   while (startX < w) {
@@ -1639,7 +1668,7 @@ function drawEraScene(g, w, h, t, isUni, idleState) {
 
   // 2. Pre-scaled Day / Sunset Train Interior (1:1 pixel blit!)
   if (interiorTex && r) {
-    const ix = r.x - mouse.sx * 14;
+    const ix = r.x + panX - mouse.sx * 14;
     const iy = r.y - mouse.sy * 8 + railBump * 0.65;
     g.drawImage(interiorTex, ix, iy, r.w, r.h);
 
@@ -2382,6 +2411,16 @@ function loop(now) {
   wipeProg += (wipeTarget - wipeProg) * Math.min(1, dt * 7.5);
   if (Math.abs(wipeTarget - wipeProg) < 0.0006) wipeProg = wipeTarget;
 
+  const maxPan = getMaxPanX();
+  if (maxPan > 0) {
+    panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX));
+    panX += (panTargetX - panX) * Math.min(1, dt * 11);
+    if (Math.abs(panTargetX - panX) < 0.1) panX = panTargetX;
+  } else {
+    panX = 0;
+    panTargetX = 0;
+  }
+
   for (let i = 0; i < motes.length; i++) {
     const m = motes[i];
     m.x += m.vx * dt;
@@ -2682,8 +2721,25 @@ if (devResetBtn) {
   });
 }
 
+let mousePanActive = false;
+let mousePanStartX = 0;
+let mousePanLastX = 0;
+let mousePanTotal = 0;
+let mousePanVelX = 0;
+
 canvas.addEventListener("pointerdown", (e) => {
-  if (!devMode) return;
+  if (outroActive) return;
+  if (!devMode) {
+    if (e.pointerType === "mouse" && e.button === 0 && getMaxPanX() > 0) {
+      mousePanActive = true;
+      mousePanStartX = e.clientX;
+      mousePanLastX = e.clientX;
+      mousePanTotal = 0;
+      mousePanVelX = 0;
+      canvas.style.cursor = "grabbing";
+    }
+    return;
+  }
   const hitBox = hitTestEditablePropBox(e.clientX, e.clientY);
   if (!hitBox) return;
   selectedPropId = hitBox.prop.id;
@@ -2699,11 +2755,27 @@ window.addEventListener("mousemove", (e) => {
   mouse.nx = (e.clientX / window.innerWidth - 0.5) * 2;
   mouse.ny = (e.clientY / window.innerHeight - 0.5) * 2;
 
+  if (mousePanActive && !devMode) {
+    const maxPan = getMaxPanX();
+    if (maxPan > 0) {
+      const dx = e.clientX - mousePanLastX;
+      mousePanLastX = e.clientX;
+      mousePanVelX = dx;
+      mousePanTotal += Math.abs(dx);
+      panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX + dx * 1.15));
+      if (mousePanTotal > 36 && !panHasMoved) {
+        panHasMoved = true;
+        if (panCue) panCue.classList.add("is-dismissed");
+      }
+    }
+    return;
+  }
+
   if (devMode && draggingProp && sceneCache.interiorRect) {
     const r = sceneCache.interiorRect;
     const targetPx = e.clientX - dragOffset.x;
     const targetPy = e.clientY - dragOffset.y;
-    draggingProp.nx = Math.max(0.02, Math.min(0.98, (targetPx - r.x) / r.w));
+    draggingProp.nx = Math.max(0.02, Math.min(0.98, (targetPx - (r.x + panX)) / r.w));
     draggingProp.nyBottom = Math.max(0.15, Math.min(1.02, (targetPy - r.y) / r.h));
     didDragMove = true;
     syncDevInspector();
@@ -2717,11 +2789,22 @@ window.addEventListener("mousemove", (e) => {
   if (devMode) {
     canvas.style.cursor = hitBox ? "grab" : "default";
   } else {
-    canvas.style.cursor = (hitBox || hitUni) ? "pointer" : "default";
+    canvas.style.cursor = (hitBox || hitUni) ? "pointer" : (getMaxPanX() > 0 ? "grab" : "default");
   }
 });
 
 window.addEventListener("pointerup", () => {
+  if (mousePanActive) {
+    const maxPan = getMaxPanX();
+    if (mousePanTotal > 8) {
+      if (maxPan > 0) {
+        panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX + mousePanVelX * 4));
+      }
+      lastPanDragEndAt = performance.now();
+    }
+    mousePanActive = false;
+    canvas.style.cursor = getMaxPanX() > 0 ? "grab" : "default";
+  }
   if (draggingProp) {
     if (didDragMove) savePropLayout(false);
     draggingProp = null;
@@ -2730,7 +2813,7 @@ window.addEventListener("pointerup", () => {
 });
 
 canvas.addEventListener("click", (e) => {
-  if (devMode) return;
+  if (devMode || performance.now() - lastPanDragEndAt < 240) return;
   const hitBox = hitTestSmkPropBox(e.clientX, e.clientY);
   if (hitBox) {
     openPropModal(hitBox.prop);
@@ -2769,18 +2852,81 @@ window.addEventListener(
   { passive: false }
 );
 
-let touchY = 0;
+let touchStartX = 0;
+let touchStartY = 0;
+let lastTouchX = 0;
+let lastTouchY = 0;
+let touchAxis = null; // null | "x" | "y"
+let touchVelX = 0;
+let touchTotalPan = 0;
+let touchPanIgnored = false;
+
 window.addEventListener("touchstart", (e) => {
-  if (outroActive) return;
-  if (e.touches.length === 1) touchY = e.touches[0].clientY;
+  if (outroActive || e.touches.length !== 1) return;
+  if (e.target && e.target.closest && e.target.closest(".prop-modal, .dev-panel, button, input")) {
+    touchPanIgnored = true;
+    touchAxis = null;
+    return;
+  }
+  touchPanIgnored = false;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  lastTouchX = touchStartX;
+  lastTouchY = touchStartY;
+  touchAxis = null;
+  touchVelX = 0;
+  touchTotalPan = 0;
 }, { passive: true });
+
 window.addEventListener("touchmove", (e) => {
-  if (outroActive) return;
-  if (e.touches.length !== 1) return;
-  const dy = touchY - e.touches[0].clientY;
-  touchY = e.touches[0].clientY;
-  wipeTarget = Math.max(0, Math.min(1, wipeTarget + dy * 0.0018));
-}, { passive: true });
+  if (outroActive || touchPanIgnored || e.touches.length !== 1) return;
+  const x = e.touches[0].clientX;
+  const y = e.touches[0].clientY;
+  const dx = x - lastTouchX;
+  const dy = lastTouchY - y;
+  lastTouchX = x;
+  lastTouchY = y;
+
+  if (!touchAxis) {
+    if (Math.hypot(x - touchStartX, y - touchStartY) > 8) {
+      touchAxis = (Math.abs(x - touchStartX) > Math.abs(y - touchStartY) * 1.1 && getMaxPanX() > 0) ? "x" : "y";
+    } else {
+      return;
+    }
+  }
+
+  if (touchAxis === "x") {
+    const maxPan = getMaxPanX();
+    if (maxPan > 0) {
+      e.preventDefault();
+      touchVelX = dx;
+      touchTotalPan += Math.abs(dx);
+      panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX + dx * 1.25));
+      if (touchTotalPan > 36 && !panHasMoved) {
+        panHasMoved = true;
+        if (panCue) panCue.classList.add("is-dismissed");
+      }
+    }
+  } else {
+    wipeTarget = Math.max(0, Math.min(1, wipeTarget + dy * 0.0018));
+  }
+}, { passive: false });
+
+function finishCh2TouchPan() {
+  if (touchAxis === "x") {
+    const maxPan = getMaxPanX();
+    if (maxPan > 0) {
+      panTargetX = Math.max(-maxPan, Math.min(maxPan, panTargetX + touchVelX * 5));
+    }
+    if (touchTotalPan > 8) {
+      lastPanDragEndAt = performance.now();
+    }
+  }
+  touchAxis = null;
+  touchPanIgnored = false;
+}
+window.addEventListener("touchend", finishCh2TouchPan, { passive: true });
+window.addEventListener("touchcancel", finishCh2TouchPan, { passive: true });
 
 window.addEventListener("keydown", (e) => {
   if (outroActive) return;

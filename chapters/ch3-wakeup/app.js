@@ -1065,6 +1065,36 @@ let cameraX = 0;           // Horizontal world camera offset in [0, ROOM2_X]
 let roomTransition = null; // { fromX, toX, startTime, duration, targetRoom }
 let lastWheelTrigger = 0;
 
+// Intra-room horizontal panoramic pan for narrow/mobile viewports (desktop 16:9 stays 100% locked!)
+let panOffsetSceneX = 0;
+let panTargetSceneX = 0;
+let panHasMoved = false;
+let lastPanDragEndAt = 0;
+const panCue = document.getElementById("panCue");
+
+function getMaxPanSceneX() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scale = Math.max(vw / W, vh / H);
+  const excessScene = W - vw / scale;
+  return excessScene > 40 ? excessScene * 0.5 : 0;
+}
+
+function syncPanBounds() {
+  const maxPan = getMaxPanSceneX();
+  if (maxPan <= 0) {
+    panOffsetSceneX = 0;
+    panTargetSceneX = 0;
+  } else {
+    panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX));
+    panOffsetSceneX = Math.max(-maxPan, Math.min(maxPan, panOffsetSceneX));
+  }
+  if (panCue) {
+    panCue.hidden = maxPan <= 0 || editLayoutMode;
+    panCue.classList.toggle("is-dismissed", panHasMoved);
+  }
+}
+
 // Typing progress queue state (locks ArrowRight until current beat's messages finish appearing!)
 let isTyping = false;
 let typingSide = null;
@@ -1228,6 +1258,7 @@ function resizeCanvas() {
   canvas.width = Math.floor(window.innerWidth * dpr);
   canvas.height = Math.floor(window.innerHeight * dpr);
   ctx.imageSmoothingEnabled = false;
+  syncPanBounds();
 }
 
 function drawPanoramaWorld() {
@@ -1239,10 +1270,11 @@ function drawPanoramaWorld() {
   const baseX = (cw - drawW) * 0.5;
   const offsetY = Math.floor((ch - drawH) * 0.5);
 
-  const room1X = Math.floor(baseX - cameraX * scale);
-  const wallX = Math.floor(baseX + (W - cameraX) * scale);
+  const effectiveCamX = cameraX + panOffsetSceneX;
+  const room1X = Math.floor(baseX - effectiveCamX * scale);
+  const wallX = Math.floor(baseX + (W - effectiveCamX) * scale);
   const wallDrawW = Math.ceil(WALL_W * scale);
-  const room2X = Math.floor(baseX + (ROOM2_X - cameraX) * scale);
+  const room2X = Math.floor(baseX + (ROOM2_X - effectiveCamX) * scale);
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -1298,7 +1330,7 @@ function sceneToViewport(sx, sy) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const scale = Math.max(vw / W, vh / H);
-  const ox = (vw - W * scale) * 0.5;
+  const ox = (vw - W * scale) * 0.5 - panOffsetSceneX * scale;
   const oy = (vh - H * scale) * 0.5;
   return { x: ox + sx * scale, y: oy + sy * scale };
 }
@@ -1308,7 +1340,7 @@ function viewportToScene(vx, vy) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const scale = Math.max(vw / W, vh / H);
-  const ox = (vw - W * scale) * 0.5;
+  const ox = (vw - W * scale) * 0.5 - panOffsetSceneX * scale;
   const oy = (vh - H * scale) * 0.5;
   return { x: (vx - ox) / scale, y: (vy - oy) / scale };
 }
@@ -1444,6 +1476,7 @@ function startRoomTransition(targetRoom) {
   if (typeof playRoomTransitionSfx === "function") playRoomTransitionSfx(targetRoom);
   canvas.style.cursor = "default";
   const toX = targetRoom === 1 ? ROOM2_X : 0;
+  panTargetSceneX = 0;
   roomTransition = {
     fromX: cameraX,
     toX,
@@ -1456,12 +1489,14 @@ function startRoomTransition(targetRoom) {
 function enterNextRoom() {
   if (currentBeat !== MAX_BEAT) return;
   if (roomIndex === 1 || (roomTransition && roomTransition.targetRoom === 1)) return;
+  panTargetSceneX = 0;
   startRoomTransition(1);
 }
 
 function returnToBedroom() {
   if (!devMode) return;
   if (roomIndex === 0 && !roomTransition) return;
+  panTargetSceneX = 0;
   startRoomTransition(0);
 }
 
@@ -1516,6 +1551,7 @@ function jumpToTransition() {
   roomTransition = null;
   roomIndex = 0;
   cameraX = 0;
+  panTargetSceneX = 0;
   currentBeat = MAX_BEAT;
   targetFrame = STORY_BEATS[MAX_BEAT].frame;
   currentFrame = targetFrame;
@@ -1529,6 +1565,7 @@ function resetScene() {
   roomTransition = null;
   roomIndex = 0;
   cameraX = 0;
+  panTargetSceneX = 0;
   currentBeat = 0;
   targetFrame = STORY_BEATS[0].frame;
   renderMessagesInstantUpTo(0);
@@ -1578,6 +1615,7 @@ function setEditLayoutMode(enabled) {
   editLayoutBtn.textContent = editLayoutMode ? "✎ DONE" : "✎ EDIT";
   devLayoutBar.hidden = !editLayoutMode;
   dragState = null;
+  syncPanBounds();
   if (editLayoutMode) {
     hoveredHotspot = null;
     roomTooltip.hidden = true;
@@ -1819,33 +1857,121 @@ window.addEventListener(
   { passive: false }
 );
 
-// Touch swipe support for trackpads / mobile
+// Axis-locked touch horizontal pan (geser kanan/kiri) + vertical swipe-to-Room-2
 let touchStartX = 0;
 let touchStartY = 0;
+let lastTouchX = 0;
+let lastTouchY = 0;
+let touchAxis = null; // null | "x" | "y"
+let touchVelSceneX = 0;
+let touchTotalPanPx = 0;
+let touchPanIgnored = false;
+
 window.addEventListener(
   "touchstart",
   (e) => {
     if (e.touches.length !== 1) return;
+    if (
+      editLayoutMode ||
+      roomTransition ||
+      (e.target &&
+        e.target.closest &&
+        e.target.closest(".px-chat-messages, .r2-doomscroll, .gita-call-banner, .room-tooltip, .dev-layout-bar, button, a, input"))
+    ) {
+      touchPanIgnored = true;
+      touchAxis = null;
+      return;
+    }
+    touchPanIgnored = false;
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
+    lastTouchX = touchStartX;
+    lastTouchY = touchStartY;
+    touchAxis = null;
+    touchVelSceneX = 0;
+    touchTotalPanPx = 0;
   },
   { passive: true }
 );
 
 window.addEventListener(
-  "touchend",
+  "touchmove",
   (e) => {
-    if (e.changedTouches.length !== 1 || roomTransition) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if ((dy < -36 || dx < -36) && currentBeat === MAX_BEAT && roomIndex === 0) {
-      enterNextRoom();
-    } else if ((dy > 36 || dx > 36) && devMode && roomIndex === 1) {
-      returnToBedroom();
+    if (touchPanIgnored || editLayoutMode || roomTransition || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+    const dx = x - lastTouchX;
+    lastTouchX = x;
+    lastTouchY = y;
+
+    if (!touchAxis) {
+      if (Math.hypot(x - touchStartX, y - touchStartY) > 8) {
+        touchAxis =
+          Math.abs(x - touchStartX) > Math.abs(y - touchStartY) * 1.1 && getMaxPanSceneX() > 0
+            ? "x"
+            : "y";
+      } else {
+        return;
+      }
+    }
+
+    if (touchAxis === "x") {
+      const maxPan = getMaxPanSceneX();
+      if (maxPan > 0) {
+        e.preventDefault();
+        const scale = Math.max(window.innerWidth / W, window.innerHeight / H);
+        const deltaScene = -(dx / scale) * 1.15;
+        touchVelSceneX = deltaScene;
+        touchTotalPanPx += Math.abs(dx);
+        panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX + deltaScene));
+        if (touchTotalPanPx > 36 && !panHasMoved) {
+          panHasMoved = true;
+          if (panCue) panCue.classList.add("is-dismissed");
+        }
+      }
     }
   },
-  { passive: true }
+  { passive: false }
 );
+
+function finishCh3TouchPan(e) {
+  if (touchPanIgnored || roomTransition) {
+    touchAxis = null;
+    touchPanIgnored = false;
+    return;
+  }
+  const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : lastTouchY;
+  const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : lastTouchX;
+  const totalDy = endY - touchStartY;
+  const totalDx = endX - touchStartX;
+
+  if (touchAxis === "x") {
+    const maxPan = getMaxPanSceneX();
+    if (maxPan > 0) {
+      panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX + touchVelSceneX * 4));
+    }
+    if (touchTotalPanPx > 8) {
+      lastPanDragEndAt = performance.now();
+    }
+  } else if (touchAxis === "y" || touchAxis === null) {
+    if (totalDy < -48 && currentBeat === MAX_BEAT && roomIndex === 0) {
+      enterNextRoom();
+    } else if (totalDy > 48 && devMode && roomIndex === 1) {
+      returnToBedroom();
+    } else if (getMaxPanSceneX() <= 0) {
+      if (totalDx < -36 && currentBeat === MAX_BEAT && roomIndex === 0) {
+        enterNextRoom();
+      } else if (totalDx > 36 && devMode && roomIndex === 1) {
+        returnToBedroom();
+      }
+    }
+  }
+  touchAxis = null;
+  touchPanIgnored = false;
+}
+
+window.addEventListener("touchend", finishCh3TouchPan, { passive: true });
+window.addEventListener("touchcancel", finishCh3TouchPan, { passive: true });
 
 // Offscreen 1344x756 buffers for Room 1 (locked 4-layer bedroom) & Room 2 (balcony idle character + reflection)
 const world = document.createElement("canvas");
@@ -5370,6 +5496,21 @@ function renderLoop(now = 0) {
     }
   }
 
+  // Smoothly damp intra-room horizontal panoramic pan on narrow/mobile viewports
+  const maxPan = getMaxPanSceneX();
+  if (maxPan > 0) {
+    panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX));
+    const prevPan = panOffsetSceneX;
+    panOffsetSceneX += (panTargetSceneX - panOffsetSceneX) * 0.18;
+    if (Math.abs(panTargetSceneX - panOffsetSceneX) < 0.05) panOffsetSceneX = panTargetSceneX;
+    if (r2ShowcaseActive && Math.abs(panOffsetSceneX - prevPan) > 0.05) {
+      repositionRoom2Showcase();
+    }
+  } else if (panOffsetSceneX !== 0) {
+    panOffsetSceneX = 0;
+    panTargetSceneX = 0;
+  }
+
   // Advance endless doomscroll feed smoothly when active in Room 2
   updateRoom2Doomscroll(now);
   // Advance ping-pong auto-scroll on the hovered Repository Info Card
@@ -5579,8 +5720,24 @@ function hitTestEditableObject(clientX, clientY) {
   return null;
 }
 
+let mousePanActive = false;
+let mousePanLastX = 0;
+let mousePanTotalPx = 0;
+let mousePanVelSceneX = 0;
+
 canvas.addEventListener("mousedown", (e) => {
-  if (!editLayoutMode || roomIndex !== 1 || e.button !== 0) return;
+  if (e.button !== 0) return;
+  if (!editLayoutMode) {
+    if (!roomTransition && getMaxPanSceneX() > 0) {
+      mousePanActive = true;
+      mousePanLastX = e.clientX;
+      mousePanTotalPx = 0;
+      mousePanVelSceneX = 0;
+      canvas.style.cursor = "grabbing";
+    }
+    return;
+  }
+  if (roomIndex !== 1) return;
   const hit = hitTestEditableObject(e.clientX, e.clientY);
   if (!hit) return;
   e.preventDefault();
@@ -5598,6 +5755,24 @@ canvas.addEventListener("mousedown", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
+  if (mousePanActive && !editLayoutMode) {
+    const maxPan = getMaxPanSceneX();
+    if (maxPan > 0) {
+      const dx = e.clientX - mousePanLastX;
+      mousePanLastX = e.clientX;
+      const scale = Math.max(window.innerWidth / W, window.innerHeight / H);
+      const deltaScene = -(dx / scale) * 1.15;
+      mousePanVelSceneX = deltaScene;
+      mousePanTotalPx += Math.abs(dx);
+      panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX + deltaScene));
+      if (mousePanTotalPx > 36 && !panHasMoved) {
+        panHasMoved = true;
+        if (panCue) panCue.classList.add("is-dismissed");
+      }
+    }
+    return;
+  }
+
   if (editLayoutMode && dragState) {
     const pt = viewportToScene(e.clientX, e.clientY);
     const dx = pt.x - dragState.startSceneX;
@@ -5634,13 +5809,24 @@ window.addEventListener("mousemove", (e) => {
     }
     positionRepoInfoCard(e.clientX, e.clientY);
   } else {
-    canvas.style.cursor = "default";
+    canvas.style.cursor = getMaxPanSceneX() > 0 ? "grab" : "default";
     activeCardId = null;
     roomTooltip.hidden = true;
   }
 });
 
 window.addEventListener("mouseup", () => {
+  if (mousePanActive) {
+    const maxPan = getMaxPanSceneX();
+    if (mousePanTotalPx > 8) {
+      if (maxPan > 0) {
+        panTargetSceneX = Math.max(-maxPan, Math.min(maxPan, panTargetSceneX + mousePanVelSceneX * 4));
+      }
+      lastPanDragEndAt = performance.now();
+    }
+    mousePanActive = false;
+    canvas.style.cursor = getMaxPanSceneX() > 0 ? "grab" : "default";
+  }
   if (dragState) {
     dragState = null;
     canvas.style.cursor = editLayoutMode ? "grab" : "default";
@@ -5656,7 +5842,7 @@ canvas.addEventListener("mouseleave", () => {
 });
 
 canvas.addEventListener("click", (e) => {
-  if (editLayoutMode) return;
+  if (editLayoutMode || performance.now() - lastPanDragEndAt < 240) return;
   const hit = hitTestRoom2(e.clientX, e.clientY);
   if (!hit) return;
   if (hit.action === "toggleLofi") {
@@ -5680,6 +5866,7 @@ const stageViewportEl = document.getElementById("stageViewport");
 if (stageViewportEl) {
   stageViewportEl.addEventListener("click", (e) => {
     if (roomIndex !== 0 || roomTransition || editLayoutMode) return;
+    if (performance.now() - lastPanDragEndAt < 240) return;
     if (e.target && e.target.closest && e.target.closest("button, a, input, .hud-top, .dev-layout-bar")) {
       return;
     }

@@ -28,6 +28,40 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/* Subtle horizontal pan cue on narrow/mobile viewports */
+.pan-cue[hidden] {
+  display: none !important;
+}
+
+.pan-cue {
+  position: fixed;
+  bottom: max(56px, calc(env(safe-area-inset-bottom) + 46px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(10, 18, 36, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: "Shippori Mincho", serif;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.90);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.pan-cue.is-dismissed {
+  opacity: 0;
 }
 
 /* Standby underlay state (while Chapter 1 blackout veil is fading out): smoothly fades in HUD upon promotion! */
@@ -37,6 +71,7 @@ body {
 }
 
 body.is-standby .ch2-hud,
+body.is-standby .pan-cue,
 body.is-standby .scroll-cue,
 body.is-standby .wipe-rail {
   opacity: 0 !important;
@@ -358,6 +393,7 @@ body.in-outro-reveal #ch2Canvas,
 body.in-outro-reveal .ch2-hud,
 body.in-outro-reveal .era-scrim,
 body.in-outro-reveal .era-editorial,
+body.in-outro-reveal .pan-cue,
 body.in-outro-reveal .scroll-cue,
 body.in-outro-reveal .finish-cue,
 body.in-outro-reveal .wipe-rail {
