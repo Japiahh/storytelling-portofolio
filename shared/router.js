@@ -3,10 +3,16 @@
 // transitions with ZERO flash, ZERO reload gap, and ZERO audio interruption!
 
 const CHAPTERS = {
+  0: {
+    id: 0,
+    shortLabel: "COVER // BOOK",
+    src: "chapters/ch0-cover/index.html?v=2",
+    accent: "#e2c182",
+  },
   1: {
     id: 1,
     shortLabel: "CH.01 // CTRA",
-    src: "chapters/ch1-detective/index.html?v=21",
+    src: "chapters/ch1-detective/index.html?v=22",
     accent: "#e8b46c",
   },
   2: {
@@ -41,18 +47,21 @@ const dockActiveLabel = document.getElementById("dockActiveLabel");
 const dockDot = chapterDock.querySelector(".dock-dot");
 const dockItems = Array.from(document.querySelectorAll(".dock-item"));
 
-let activeChapterId = 1;
+let activeChapterId = 0;
 let isSwitching = false;
 
 function getRequestedChapterFromURL() {
   const params = new URLSearchParams(window.location.search);
-  const raw = Number(params.get("ch"));
-  if (CHAPTERS[raw]) return raw;
-  return 1;
+  const rawParam = params.get("ch");
+  if (rawParam !== null && rawParam !== "") {
+    const raw = Number(rawParam);
+    if (CHAPTERS[raw]) return raw;
+  }
+  return 0;
 }
 
 function updateDockUI(chId) {
-  const meta = CHAPTERS[chId] || CHAPTERS[1];
+  const meta = CHAPTERS[chId] || CHAPTERS[0];
   dockActiveLabel.textContent = meta.shortLabel;
   if (dockDot) {
     dockDot.style.background = meta.accent;
@@ -66,7 +75,8 @@ function updateDockUI(chId) {
 function syncUrl(chId) {
   try {
     const url = new URL(window.location.href);
-    url.searchParams.set("ch", String(chId));
+    if (chId === 0) url.searchParams.delete("ch");
+    else url.searchParams.set("ch", String(chId));
     window.history.replaceState({}, "", url.toString());
   } catch (_) {}
 }

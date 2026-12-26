@@ -414,6 +414,9 @@ const dustMotes = Array.from({ length: 28 }, () => ({
 //   - Scroll-Driven Train Audio (starts gently right at 50% blackout scroll!)
 // =========================================================================
 let audioOn = true;
+try {
+  if (localStorage.getItem("portfolio_sound_pref") === "off") audioOn = false;
+} catch (_) {}
 let actx = null;
 let masterGain = null;
 let officeGain = null;
@@ -725,15 +728,19 @@ function unlockAudio() {
   window.addEventListener(ev, unlockAudio, { passive: true });
 });
 
+soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
 soundBtn.addEventListener("click", () => {
   audioOn = !audioOn;
   soundBtn.textContent = audioOn ? "SOUND: ON" : "SOUND: OFF";
+  try { localStorage.setItem("portfolio_sound_pref", audioOn ? "on" : "off"); } catch (_) {}
   if (audioOn) startAudioEngine();
   else stopAudioEngine();
 });
 
-// Start default ON right away (resumes cleanly on first gesture if browser blocks autoplay)
-try { startAudioEngine(); } catch (_) {}
+// Start audio right away if enabled in the Cover Book permission page
+if (audioOn) {
+  try { startAudioEngine(); } catch (_) {}
+}
 
 // =========================================================================
 // PHASE CONTROLLER (PART 1 -> PART 2 -> PART 3 TWIST -> BLACKOUT SCROLL)

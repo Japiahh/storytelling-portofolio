@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mochamad Rizkyka Zainal Rafi’i — Interactive Story Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <main class="desk-stage" id="deskStage">
+    <!-- Subtle warm floating dust motes under a quiet desk lamp -->
+    <canvas id="deskCanvas" aria-hidden="true"></canvas>
+
+    <!-- Warm lamp spotlight vignette -->
+    <div class="desk-lamp-glow" id="deskLampGlow" aria-hidden="true"></div>
+
+    <!-- Centered 3D Interactive Hardcover Book -->
+    <div class="book-scene" id="bookScene">
+      <div class="book-rig" id="bookRig">
+        <!-- Layered paper thickness edges -->
+        <div class="book-back-board" aria-hidden="true"></div>
+        <div class="book-page-stack-right" aria-hidden="true"></div>
+        <div class="book-page-stack-left" aria-hidden="true"></div>
+        <div class="book-ribbon" aria-hidden="true"></div>
+
+        <!-- RIGHT INSIDE PAGE (Page II: Synopsis, Controls & Table of Contents) -->
+        <section class="book-page page-right" id="pageRight" aria-label="Synopsis and Exploration Guide">
+          <div class="page-inner">
+            <header class="page-head">
+              <span class="page-kicker">PAGE II · SYNOPSIS &amp; GUIDE</span>
+              <span class="page-roman">II</span>
+            </header>
+
+            <h2 class="page-title">Four Chapters to Daylight</h2>
+            <p class="page-lead">
+              Rather than a static sheet of credentials, this portfolio unfolds as a quiet
+              four-chapter story—beginning with someone standing in behind the scenes,
+              traveling through years of study and late-night craft, until it finally steps
+              out into morning light.
+            </p>
+
+            <div class="guide-block">
+              <div class="block-label">HOW TO EXPLORE</div>
+              <ul class="guide-list">
+                <li>
+                  <span class="key-pill">CLICK / → / ENTER</span>
+                  <span>Advance dialogue, beats, and story transitions</span>
+                </li>
+                <li>
+                  <span class="key-pill">SCROLL WHEEL</span>
+                  <span>Move smoothly between scenes &amp; chapters</span>
+                </li>
+                <li>
+                  <span class="key-pill">TAP OBJECTS</span>
+                  <span>Inspect highlighted items &amp; characters for projects &amp; certs</span>
+                </li>
+                <li>
+                  <span class="key-pill">CH.01–04 MENU</span>
+                  <span>Jump directly to any chapter or Contact &amp; CV anytime</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="toc-block">
+              <div class="block-label">CONTENTS</div>
+              <div class="toc-grid">
+                <button class="toc-link" data-target-ch="1" type="button">
+                  <span class="toc-num">I.</span>
+                  <span class="toc-name">Opening Chapter</span>
+                  <span class="toc-dots"></span>
+                  <span class="toc-arrow">↗</span>
+                </button>
+                <button class="toc-link" data-target-ch="2" type="button">
+                  <span class="toc-num">II.</span>
+                  <span class="toc-name">The Train</span>
+                  <span class="toc-dots"></span>
+                  <span class="toc-arrow">↗</span>
+                </button>
+                <button class="toc-link" data-target-ch="3" type="button">
+                  <span class="toc-num">III.</span>
+                  <span class="toc-name">The Wake Up</span>
+                  <span class="toc-dots"></span>
+                  <span class="toc-arrow">↗</span>
+                </button>
+                <button class="toc-link" data-target-ch="4" type="button">
+                  <span class="toc-num">IV.</span>
+                  <span class="toc-name">Contact &amp; CV</span>
+                  <span class="toc-dots"></span>
+                  <span class="toc-arrow">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <footer class="page-foot page-foot-right">
+              <button class="begin-btn" id="beginStoryBtn" type="button">
+                <span>BEGIN CHAPTER I</span>
+                <span class="begin-arrow">→</span>
+              </button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- Turning Right Leaf (animated in 3D when entering Chapter 1!) -->
+        <div class="turning-leaf" id="turningLeaf" aria-hidden="true">
+          <div class="turning-leaf-front"></div>
+          <div class="turning-leaf-back"></div>
+        </div>
+
+        <!-- FRONT HARDCOVER LEAF (Front = Embossed Cover, Back = Page I: Audio Permission & Notice) -->
+        <div class="cover-leaf" id="coverLeaf">
+          <!-- FRONT FACE: Closed Hardcover Book -->
+          <section class="cover-front" id="coverFront" role="button" tabindex="0" aria-label="Open Interactive Story Portfolio Book">
+            <div class="cover-spine-band" aria-hidden="true"></div>
+            <div class="cover-sheen" id="coverSheen" aria-hidden="true"></div>
+            <div class="cover-frame">
+              <div class="cover-top-meta">
+                <span class="cover-edition">EDITION 2026</span>
+                <span class="cover-divider">·</span>
+                <span class="cover-edition">FOUR CHAPTERS</span>
+              </div>
+
+              <div class="cover-emblem" aria-hidden="true">
+                <span class="emblem-diamond"></span>
+                <span class="emblem-diamond is-lg"></span>
+                <span class="emblem-diamond"></span>
+                <span class="emblem-diamond"></span>
+              </div>
+
+              <div class="cover-title-block">
+                <p class="cover-kicker">INTERACTIVE STORY PORTFOLIO</p>
+                <h1 class="cover-title">
+                  Mochamad Rizkyka<br />
+                  <span>Zainal Rafi’i</span>
+                </h1>
+                <p class="cover-role">AI Engineer · Telkom University</p>
+              </div>
+
+              <div class="cover-bottom">
+                <button class="open-book-btn" id="openBookBtn" type="button">
+                  <span>OPEN BOOK</span>
+                  <span class="open-arrow">→</span>
+                </button>
+                <p class="cover-hint">Click cover or press Enter</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- BACK FACE OF FRONT COVER -> BECOMES LEFT PAGE (Page I: Audio Permission & Viewing Notice) -->
+          <section class="book-page page-left" id="pageLeft" aria-label="Audio Permission and Reading Notice">
+            <div class="page-inner">
+              <header class="page-head">
+                <span class="page-roman">I</span>
+                <span class="page-kicker">PAGE I · PERMISSION &amp; NOTICE</span>
+              </header>
+
+              <h2 class="page-title">Before You Begin</h2>
+              <p class="page-lead">
+                Each chapter carries its own original procedural soundtrack and atmospheric
+                sound effects crafted directly in your browser. Please choose how you would
+                like to experience the audio before turning the page.
+              </p>
+
+              <div class="perm-card">
+                <div class="perm-head">
+                  <span class="perm-dot" id="permDot"></span>
+                  <span class="perm-label">AUDIO PERMISSION</span>
+                  <span class="perm-status" id="permStatus">SOUND ON</span>
+                </div>
+                <p class="perm-desc">
+                  100% original Web Audio synthesis—zero external media trackers, adjustable
+                  anytime via the top-right sound toggle.
+                </p>
+                <div class="perm-actions">
+                  <button class="perm-btn is-selected" id="audioOnBtn" type="button">
+                    ♪ ENABLE SOUND
+                  </button>
+                  <button class="perm-btn" id="audioOffBtn" type="button">
+                    ✕ STAY MUTED
+                  </button>
+                </div>
+              </div>
+
+              <div class="notice-list">
+                <div class="notice-item">
+                  <strong>Best Experience:</strong>
+                  <span>Desktop or landscape screen with headphones or soft speaker volume.</span>
+                </div>
+                <div class="notice-item">
+                  <strong>In a Hurry?</strong>
+                  <span>Use the Table of Contents on the next page or the bottom-left dock to jump directly to Contact &amp; CV.</span>
+                </div>
+                <div class="notice-item">
+                  <strong>Privacy:</strong>
+                  <span>Fully static site. No analytics cookies or personal data are collected.</span>
+                </div>
+              </div>
+
+              <footer class="page-foot page-foot-left">
+                <button class="close-book-btn" id="closeBookBtn" type="button">
+                  ← CLOSE COVER
+                </button>
+                <span class="page-sign">M. Rizkyka · Bandung</span>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smooth blackout veil when turning the page into Chapter 1 -->
+    <div class="enter-veil" id="enterVeil" aria-hidden="true"></div>
+  </main>
+
+  <script src="cover.js?v=1"></script>
+</body>
+</html>

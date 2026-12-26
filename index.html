@@ -34,10 +34,17 @@
     <nav class="chapter-dock" id="chapterDock" aria-label="Chapter Navigation">
       <button class="chapter-dock-toggle" id="dockToggle" type="button" aria-expanded="false">
         <span class="dock-dot"></span>
-        <span id="dockActiveLabel">CH.01 // CTRA</span>
+        <span id="dockActiveLabel">COVER // BOOK</span>
         <span class="dock-caret">▴</span>
       </button>
       <div class="chapter-dock-menu" id="dockMenu" hidden>
+        <button class="dock-item" data-ch="0" type="button">
+          <span class="dock-num">00</span>
+          <span class="dock-info">
+            <strong>PROLOGUE BOOK</strong>
+            <small>Cover · Audio &amp; Guide</small>
+          </span>
+        </button>
         <button class="dock-item" data-ch="1" type="button">
           <span class="dock-num">01</span>
           <span class="dock-info">
@@ -70,6 +77,6 @@
     </nav>
   </main>
 
-  <script src="shared/router.js?v=22"></script>
+  <script src="shared/router.js?v=24"></script>
 </body>
 </html>

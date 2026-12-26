@@ -1,0 +1,787 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d12;
+  color: #241f18;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================================
+   WARM QUIET READING DESK BACKDROP
+   ========================================================================= */
+.desk-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 75% 70% at 32% 24%, rgba(62, 46, 30, 0.42) 0%, rgba(16, 17, 24, 0.92) 66%, #090a0f 100%),
+    linear-gradient(160deg, #16151c 0%, #0d0f16 55%, #090a0e 100%);
+}
+
+#deskCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.desk-lamp-glow {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    circle at 36% 24%,
+    rgba(245, 206, 140, 0.14) 0%,
+    rgba(218, 172, 108, 0.05) 36%,
+    rgba(0, 0, 0, 0) 68%
+  );
+  transition: transform 0.4s ease-out;
+}
+
+/* =========================================================================
+   3D INTERACTIVE HARDCOVER BOOK RIG
+   ========================================================================= */
+.book-scene {
+  position: relative;
+  z-index: 10;
+  perspective: 2200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px 24px 66px;
+}
+
+.book-rig {
+  --page-w: clamp(320px, 38vw, 480px);
+  --page-h: clamp(490px, 78vh, 650px);
+  position: relative;
+  width: var(--page-w);
+  height: var(--page-h);
+  transform-style: preserve-3d;
+  transform: translateX(0) rotateX(var(--tilt-x, 1.5deg)) rotateY(var(--tilt-y, -2deg));
+  transition:
+    transform 0.92s cubic-bezier(0.22, 0.9, 0.28, 1),
+    filter 0.6s ease;
+}
+
+/* When opened, shift the book right by half a page width so the 2-page spread centers cleanly! */
+.book-rig.is-open {
+  transform: translateX(calc(var(--page-w) * 0.5)) rotateX(var(--tilt-x, 0.8deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+.book-rig.is-entering {
+  transform: translateX(calc(var(--page-w) * 0.42)) scale(1.09) rotateX(2deg);
+}
+
+/* Hardcover back board & realistic drop shadow on the reading desk */
+.book-back-board {
+  position: absolute;
+  inset: -7px -9px -9px -4px;
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(145deg, #1b2130 0%, #10141e 100%);
+  border: 1px solid rgba(218, 184, 122, 0.22);
+  box-shadow:
+    0 34px 70px rgba(0, 0, 0, 0.72),
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    -8px 18px 42px rgba(0, 0, 0, 0.50);
+  transform: translateZ(-12px);
+  transition: left 0.85s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.book-rig.is-open .book-back-board {
+  left: calc(-1 * var(--page-w) - 9px);
+  border-radius: 12px;
+}
+
+/* Layered paper edge thickness (right side always, left side appears once opened) */
+.book-page-stack-right {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  right: -5px;
+  width: 10px;
+  border-radius: 0 5px 5px 0;
+  background: repeating-linear-gradient(
+    to right,
+    #e5dcc6 0px,
+    #d6cbb2 1.5px,
+    #eee6d2 3px
+  );
+  transform: translateZ(-5px);
+}
+
+.book-page-stack-left {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: calc(-1 * var(--page-w) - 5px);
+  width: 10px;
+  border-radius: 5px 0 0 5px;
+  background: repeating-linear-gradient(
+    to left,
+    #e5dcc6 0px,
+    #d6cbb2 1.5px,
+    #eee6d2 3px
+  );
+  opacity: 0;
+  transform: translateZ(-5px);
+  transition: opacity 0.5s ease 0.3s;
+}
+
+.book-rig.is-open .book-page-stack-left {
+  opacity: 1;
+}
+
+/* Silk burgundy bookmark ribbon peeking below the spine */
+.book-ribbon {
+  position: absolute;
+  left: -4px;
+  bottom: -24px;
+  width: 18px;
+  height: 36px;
+  background: linear-gradient(180deg, #8b2836 0%, #611722 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  transform: translateZ(-8px);
+}
+
+/* =========================================================================
+   FRONT HARDCOVER LEAF (Rotates 0deg -> -180deg around spine!)
+   ========================================================================= */
+.cover-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.98s cubic-bezier(0.24, 0.88, 0.28, 1);
+}
+
+.book-rig.is-open .cover-leaf {
+  transform: rotateY(-180deg);
+}
+
+.cover-front {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 4px 11px 11px 4px;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(218, 184, 122, 0.13) 0%, transparent 52%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    linear-gradient(155deg, #1b2232 0%, #121724 55%, #0d111b 100%);
+  border: 1px solid rgba(218, 184, 122, 0.34);
+  box-shadow:
+    inset 14px 0 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 232, 184, 0.16);
+  padding: 24px 26px 24px 36px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cover-spine-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(218, 184, 122, 0.22) 72%,
+    rgba(0, 0, 0, 0.36) 100%
+  );
+  border-right: 1px solid rgba(218, 184, 122, 0.16);
+}
+
+.cover-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 240, 204, 0.10) 0%,
+    rgba(255, 240, 204, 0.02) 34%,
+    transparent 56%
+  );
+  opacity: 0.7;
+}
+
+.cover-frame {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  border: 1px solid rgba(218, 184, 122, 0.34);
+  border-radius: 3px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.cover-frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(218, 184, 122, 0.15);
+  pointer-events: none;
+}
+
+.cover-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: rgba(224, 194, 138, 0.74);
+}
+
+.cover-emblem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.emblem-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(224, 194, 138, 0.62);
+}
+
+.emblem-diamond.is-lg {
+  width: 9px;
+  height: 9px;
+  background: rgba(224, 194, 138, 0.24);
+  border-color: rgba(236, 208, 152, 0.9);
+}
+
+.cover-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cover-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: rgba(224, 194, 138, 0.78);
+}
+
+.cover-title {
+  font-family: "Cinzel", "Shippori Mincho", Georgia, serif;
+  font-size: clamp(23px, 2.35vw, 32px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.05em;
+  color: #f3e6cc;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.cover-title span {
+  color: #e2c182;
+}
+
+.cover-role {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 16.5px;
+  letter-spacing: 0.04em;
+  color: rgba(230, 220, 202, 0.76);
+}
+
+.cover-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.open-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 193, 130, 0.65);
+  background: rgba(226, 193, 130, 0.12);
+  color: #f6e7c8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.cover-front:hover .open-book-btn,
+.open-book-btn:hover {
+  background: #e2c182;
+  color: #131722;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(226, 193, 130, 0.26);
+}
+
+.cover-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.10em;
+  color: rgba(224, 194, 138, 0.50);
+}
+
+/* =========================================================================
+   WARM COTTON PAPER PAGES (Left = Page I, Right = Page II)
+   ========================================================================= */
+.book-page {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 252, 242, 0.85) 0%, transparent 55%),
+    linear-gradient(180deg, #f8f2e4 0%, #f1e8d5 100%);
+  color: #26211a;
+  overflow: hidden;
+}
+
+.book-rig.is-open .cover-front {
+  pointer-events: none;
+}
+
+.page-left {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
+  pointer-events: none;
+  border-radius: 10px 2px 2px 10px;
+  border: 1px solid rgba(124, 102, 72, 0.25);
+  box-shadow:
+    inset -22px 0 32px rgba(72, 54, 32, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.book-rig.is-open .page-left {
+  pointer-events: auto;
+}
+
+.page-right {
+  z-index: 4;
+  border-radius: 2px 10px 10px 2px;
+  border: 1px solid rgba(124, 102, 72, 0.25);
+  box-shadow:
+    inset 22px 0 32px rgba(72, 54, 32, 0.15),
+    inset -1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.page-inner {
+  height: 100%;
+  padding: clamp(20px, 3vh, 28px) clamp(20px, 2.4vw, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(118, 96, 68, 0.24);
+}
+
+.page-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #7c6344;
+}
+
+.page-roman {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8c6e47;
+}
+
+.page-title {
+  font-family: "Shippori Mincho", "Cinzel", Georgia, serif;
+  font-size: clamp(20px, 2.0vw, 26px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1c1813;
+}
+
+.page-lead {
+  font-size: clamp(12.2px, 1.0vw, 13.4px);
+  line-height: 1.6;
+  color: #463c30;
+}
+
+/* PAGE I: Audio Permission Box */
+.perm-card {
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.72);
+  border: 1px solid rgba(140, 110, 70, 0.30);
+  box-shadow: 0 6px 16px rgba(72, 54, 30, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.perm-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #6b5234;
+}
+
+.perm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2f9e66;
+  box-shadow: 0 0 8px rgba(47, 158, 102, 0.55);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.perm-dot.is-muted {
+  background: #a08c74;
+  box-shadow: none;
+}
+
+.perm-status {
+  margin-left: auto;
+  color: #257a4f;
+}
+
+.perm-status.is-muted {
+  color: #8a755c;
+}
+
+.perm-desc {
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: #5a4e3e;
+}
+
+.perm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.perm-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(132, 106, 72, 0.34);
+  background: rgba(255, 255, 255, 0.55);
+  color: #4d4030;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.perm-btn:hover {
+  border-color: #7c5c34;
+  transform: translateY(-1px);
+}
+
+.perm-btn.is-selected {
+  background: #222838;
+  border-color: #222838;
+  color: #f6e7c8;
+  box-shadow: 0 5px 14px rgba(24, 29, 44, 0.22);
+}
+
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.notice-item {
+  font-size: 11.8px;
+  line-height: 1.48;
+  color: #4f4436;
+}
+
+.notice-item strong {
+  color: #221c15;
+  margin-right: 4px;
+}
+
+/* PAGE II: Guide & Table of Contents */
+.block-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #876b47;
+  margin-bottom: 7px;
+}
+
+.guide-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.6px;
+  line-height: 1.38;
+  color: #443a2e;
+}
+
+.key-pill {
+  flex-shrink: 0;
+  min-width: 112px;
+  text-align: center;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(34, 40, 56, 0.08);
+  border: 1px solid rgba(118, 96, 68, 0.26);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #2a241d;
+}
+
+.toc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #2c241b;
+  font-family: "Shippori Mincho", Georgia, serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.toc-link:hover {
+  background: rgba(164, 128, 76, 0.14);
+  color: #14110d;
+  transform: translateX(2px);
+}
+
+.toc-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8c6e47;
+  width: 24px;
+}
+
+.toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted rgba(132, 106, 72, 0.45);
+  height: 1px;
+  margin-top: 3px;
+}
+
+.toc-arrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: #8c6e47;
+}
+
+/* Page Footers & Primary CTA */
+.page-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(118, 96, 68, 0.22);
+}
+
+.page-foot-right {
+  justify-content: flex-end;
+}
+
+.close-book-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #7c6344;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  cursor: pointer;
+  padding: 5px 2px;
+  transition: color 0.16s ease;
+}
+
+.close-book-btn:hover {
+  color: #1f1912;
+}
+
+.page-sign {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 13.5px;
+  color: #7c6548;
+}
+
+.begin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid #1e2434;
+  background: linear-gradient(135deg, #1b2233 0%, #2a334a 100%);
+  color: #f6e7c8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(24, 28, 42, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.begin-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #252e44 0%, #34405c 100%);
+  box-shadow: 0 11px 24px rgba(24, 28, 42, 0.34);
+}
+
+/* =========================================================================
+   3D TURNING PAGE LEAF (Flips when entering a chapter!)
+   ========================================================================= */
+.turning-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  opacity: 0;
+  transition: transform 0.86s cubic-bezier(0.28, 0.82, 0.26, 1), opacity 0.12s ease;
+}
+
+.turning-leaf.is-flipping {
+  opacity: 1;
+  transform: rotateY(-172deg);
+}
+
+.turning-leaf-front,
+.turning-leaf-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 10px 10px 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.turning-leaf-front {
+  background: linear-gradient(90deg, #e7ddc6 0%, #f7f0e0 18%, #f3ead6 100%);
+  box-shadow: inset 18px 0 28px rgba(72, 54, 32, 0.18);
+}
+
+.turning-leaf-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(270deg, #e7ddc6 0%, #f5eddb 18%, #efe5cf 100%);
+  box-shadow: inset -18px 0 28px rgba(72, 54, 32, 0.18);
+}
+
+/* Smooth transition veil into the selected chapter */
+.enter-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #08090e;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.72s ease;
+}
+
+.enter-veil.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Responsive fallback for narrow screens: single clean page view */
+@media (max-width: 820px) {
+  .book-rig {
+    --page-w: min(360px, 88vw);
+    --page-h: min(560px, 78vh);
+  }
+  .book-rig.is-open {
+    transform: translateX(0) rotateX(0deg) rotateY(0deg);
+  }
+  .book-rig.is-open .book-back-board {
+    left: -4px;
+  }
+  .book-rig.is-open .cover-leaf {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
