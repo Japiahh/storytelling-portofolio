@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Shippori+Mincho:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=71" />
+  <link rel="stylesheet" href="styles.css?v=72" />
 </head>
 <body>
   <div class="stage-viewport" id="stageViewport">
@@ -78,9 +78,6 @@
             <span id="r2HeaderTitle">GROUP // RARA · LULU</span>
           </div>
           <div class="r2-header-right">
-            <button class="r2-lulu-recall-btn" id="r2LuluRecallBtn" type="button" title="Answer Lulu's missed call" hidden>
-              ☎ LULU
-            </button>
             <span class="px-chat-status" id="r2StatusTag">LIVE</span>
             <button class="r2-dev-mini dev-only" id="r2SkipBtn" type="button" title="Advance Room 2 phase (Dev Mode)" hidden>
               &gt;&gt;
@@ -95,19 +92,6 @@
 
         <!-- Endless Pixel Instagram-style Doomscroll Feed (shown after group chat disconnects) -->
         <div class="r2-doomscroll" id="r2Doomscroll" hidden>
-          <!-- Incoming Callback Notification from LULU (appears after 1m30s of doomscrolling!) -->
-          <div class="lulu-call-banner" id="luluCallBanner" hidden>
-            <div class="lcb-head">
-              <span class="lcb-dot"></span>
-              <span class="lcb-sender">LULU</span>
-              <span class="lcb-tag">CALL</span>
-            </div>
-            <div class="lcb-sub">DIRECT LINE // SHIFT DEBRIEF</div>
-            <div class="lcb-actions">
-              <button class="lcb-btn lcb-accept" id="luluAcceptBtn" type="button">ACCEPT</button>
-              <button class="lcb-btn lcb-ignore" id="luluIgnoreBtn" type="button">IGNORE</button>
-            </div>
-          </div>
           <div class="r2-ig-stories" id="r2IgStories"></div>
           <div class="r2-ig-viewport">
             <div class="r2-feed-track" id="r2FeedTrack"></div>
@@ -121,6 +105,18 @@
           </div>
         </div>
       </aside>
+      <!-- Floating Purple Incoming Call Notification from GITA (appears 30s into Room 2 chat, never covers chat, stays until opened!) -->
+      <div class="gita-call-banner" id="gitaCallBanner" role="button" tabindex="0" aria-label="Answer incoming call from Gita" hidden>
+        <div class="gcb-head">
+          <span class="gcb-dot"></span>
+          <span class="gcb-sender">GITA</span>
+          <span class="gcb-tag">INCOMING CALL</span>
+        </div>
+        <div class="gcb-sub">PRIVATE LINE // SHIFT DEBRIEF</div>
+        <div class="gcb-actions">
+          <button class="gcb-btn gcb-accept" id="gitaAcceptBtn" type="button">OPEN CALL ↗</button>
+        </div>
+      </div>
     </div>
 
     <!-- Interaction prompt (fades out after first ArrowRight) -->
@@ -217,6 +213,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=72"></script>
+  <script src="app.js?v=73"></script>
 </body>
 </html>

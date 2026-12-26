@@ -1007,10 +1007,8 @@ const r2IgStories = document.getElementById("r2IgStories");
 const r2FeedTrack = document.getElementById("r2FeedTrack");
 const r2SkipBtn = document.getElementById("r2SkipBtn");
 const r2ReplayBtn = document.getElementById("r2ReplayBtn");
-const r2LuluRecallBtn = document.getElementById("r2LuluRecallBtn");
-const luluCallBanner = document.getElementById("luluCallBanner");
-const luluAcceptBtn = document.getElementById("luluAcceptBtn");
-const luluIgnoreBtn = document.getElementById("luluIgnoreBtn");
+const gitaCallBanner = document.getElementById("gitaCallBanner");
+const gitaAcceptBtn = document.getElementById("gitaAcceptBtn");
 const ch4CinematicOverlay = document.getElementById("ch4CinematicOverlay");
 const ch4Epigraph = document.getElementById("ch4Epigraph");
 
@@ -2541,37 +2539,36 @@ const DOOMSCROLL_POSTS = [
 ];
 
 // =========================================================================
-// LULU 1m30s CALLBACK -> DIRECT CALL -> CINEMATIC CHAPTER 3 -> CHAPTER 4
-//   After Citra doomscrolls for 1 minute 30 seconds (90,000ms), Lulu calls back
-//   with a confirmation banner. Only if the visitor confirms [ACCEPT], the call
-//   plays out and transitions smoothly into Chapter 4 with the centered epigraph:
-//   "She’s Citra now, even if she wasn’t before."
+// GITA 30s PERSISTENT PURPLE CALLBACK -> DIRECT CALL -> CH3 -> CH4 TRANSITION
+//   Appears 30 seconds into Room 2's conversation without covering the chat box,
+//   persists until opened, replaces any active chat/feed with Gita's purple direct
+//   call, and transitions into Chapter 4 with "She’s Citra now, even if she wasn’t before."
 // =========================================================================
-const LULU_CALLBACK_DELAY_MS = 90000; // Exact 1 minute 30 seconds of doomscrolling
+const GITA_CALLBACK_DELAY_MS = 30000; // 30 seconds into Room 2 conversation
 
-const LULU_CALLBACK_SCRIPT = [
-  { side: "system", text: "DIRECT CALL CONNECTED // LULU", pause: 900 },
-  { side: "lulu", sender: "LULU", text: "Still scrolling at this hour? Put the feed down for two seconds—I called with good news." },
+const GITA_CALLBACK_SCRIPT = [
+  { side: "system", text: "DIRECT CALL CONNECTED // GITA", pause: 900 },
+  { side: "gita", sender: "GITA", text: "Still awake? Sorry to cut in during the chat—I wanted to tell you directly." },
   { side: "outgoing", text: "..." },
-  { side: "lulu", sender: "LULU", text: "I just checked the contract logs from earlier tonight." },
-  { side: "lulu", sender: "LULU", text: "Your assignment—carrying someone else's name, the dossier, the whole act—actually finished right back in Chapter 2, on that evening train." },
+  { side: "gita", sender: "GITA", text: "I checked the contract logs from earlier tonight." },
+  { side: "gita", sender: "GITA", text: "Your assignment—carrying someone else's name, the dossier, the whole proxy role—actually ended back in Chapter 2, on that evening train." },
   { side: "outgoing", text: "...Back on the train?" },
-  { side: "lulu", sender: "LULU", text: "Yep! You've been sitting up here at 3 AM working overtime for free. Classic you." },
-  { side: "lulu", sender: "LULU", text: "So as your payment—no, your reward—Chapter 4 is completely yours." },
-  { side: "lulu", sender: "LULU", text: "No codenames. No scripts. No standing in for anyone else." },
-  { side: "lulu", sender: "LULU", text: "Step out into the daylight and be yourself—as Citra as you want to be." },
+  { side: "gita", sender: "GITA", text: "Yes. You didn't have to keep carrying it all the way into 3 AM." },
+  { side: "gita", sender: "GITA", text: "So as your payment—and your freedom—Chapter 4 is completely yours." },
+  { side: "gita", sender: "GITA", text: "No codenames. No scripts. No standing in for anyone else." },
+  { side: "gita", sender: "GITA", text: "Step out into the daylight and be yourself—as Citra as you want to be." },
   { side: "outgoing", text: "...Just Citra." },
-  { side: "lulu", sender: "LULU", text: "Go on, Citra. Morning's already waiting across the table." },
+  { side: "gita", sender: "GITA", text: "Go ahead, Citra. Morning is already waiting across the table." },
   { side: "system", text: "CALL ENDED // SHIFT COMPLETE", pause: 1300 },
 ];
 
-let r2Phase = "idle"; // "idle" | "chat" | "doomscroll" | "lulu-call" | "ch4-outro"
+let r2Phase = "idle"; // "idle" | "chat" | "doomscroll" | "gita-call" | "ch4-outro"
 let r2RunId = 0;
 let r2Timers = [];
 let r2DotInterval = null;
 let r2ActiveTypingEl = null;
-let luluRingInterval = null;
-let luluCallbackOffered = false;
+let gitaRingInterval = null;
+let gitaCallbackOffered = false;
 let ch4TransitionLaunched = false;
 
 // Natural human random delay helper
@@ -2705,25 +2702,24 @@ function stopRoom2IdleExperience() {
     clearInterval(r2DotInterval);
     r2DotInterval = null;
   }
-  if (luluRingInterval) {
-    clearInterval(luluRingInterval);
-    luluRingInterval = null;
+  if (gitaRingInterval) {
+    clearInterval(gitaRingInterval);
+    gitaRingInterval = null;
   }
   if (r2ActiveTypingEl && r2ActiveTypingEl.parentNode) {
     r2ActiveTypingEl.parentNode.removeChild(r2ActiveTypingEl);
   }
   r2ActiveTypingEl = null;
-  luluCallbackOffered = false;
+  gitaCallbackOffered = false;
   r2Phase = "idle";
-  room2CommsBox.classList.remove("visible", "mode-ig", "mode-lulu-call");
+  room2CommsBox.classList.remove("visible", "mode-ig", "mode-gita-call");
   r2ChatMessages.hidden = false;
   r2ChatMessages.innerHTML = "";
   r2Doomscroll.hidden = true;
-  if (luluCallBanner) {
-    luluCallBanner.classList.remove("visible");
-    luluCallBanner.hidden = true;
+  if (gitaCallBanner) {
+    gitaCallBanner.classList.remove("visible");
+    gitaCallBanner.hidden = true;
   }
-  if (r2LuluRecallBtn) r2LuluRecallBtn.hidden = true;
   r2IgStories.innerHTML = "";
   r2FeedTrack.innerHTML = "";
   doomScrollY = 0;
@@ -2932,62 +2928,43 @@ function buildDoomscrollFeed() {
   });
 }
 
-function playLuluRingSfx() {
+function playGitaRingSfx() {
   if (!ambientOn || !ambCtx || !ambMaster) return;
   const now = ambCtx.currentTime;
-  [659.25, 880, 1046.5].forEach((freq, i) => {
-    const t = now + i * 0.085;
+  [523.25, 659.25, 783.99].forEach((freq, i) => {
+    const t = now + i * 0.09;
     const osc = ambCtx.createOscillator();
     const env = ambCtx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, t);
     env.gain.setValueAtTime(0.0001, t);
-    env.gain.linearRampToValueAtTime(0.045, t + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    env.gain.linearRampToValueAtTime(0.042, t + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
     osc.connect(env).connect(ambMaster);
     osc.start(t);
-    osc.stop(t + 0.24);
+    osc.stop(t + 0.26);
   });
 }
 
-function showLuluCallbackBanner(runId) {
-  if (runId !== r2RunId || roomIndex !== 1 || r2Phase !== "doomscroll") return;
-  if (!luluCallBanner) return;
-  luluCallbackOffered = true;
-  if (r2LuluRecallBtn) r2LuluRecallBtn.hidden = true;
-  luluCallBanner.hidden = false;
+function showGitaCallbackBanner(runId) {
+  if (runId !== r2RunId || roomIndex !== 1) return;
+  if (r2Phase === "gita-call" || r2Phase === "ch4-outro" || ch4TransitionLaunched) return;
+  if (!gitaCallBanner) return;
+  gitaCallbackOffered = true;
+  gitaCallBanner.hidden = false;
   requestAnimationFrame(() => {
-    luluCallBanner.classList.add("visible");
+    gitaCallBanner.classList.add("visible");
   });
-  playLuluRingSfx();
-  if (luluRingInterval) clearInterval(luluRingInterval);
-  luluRingInterval = setInterval(() => {
-    if (runId !== r2RunId || luluCallBanner.hidden) {
-      clearInterval(luluRingInterval);
-      luluRingInterval = null;
+  playGitaRingSfx();
+  if (gitaRingInterval) clearInterval(gitaRingInterval);
+  gitaRingInterval = setInterval(() => {
+    if (runId !== r2RunId || !gitaCallBanner || gitaCallBanner.hidden) {
+      clearInterval(gitaRingInterval);
+      gitaRingInterval = null;
       return;
     }
-    playLuluRingSfx();
-  }, 4600);
-}
-
-function dismissLuluCallbackBanner() {
-  if (luluRingInterval) {
-    clearInterval(luluRingInterval);
-    luluRingInterval = null;
-  }
-  if (luluCallBanner) {
-    luluCallBanner.classList.remove("visible");
-    setTimeout(() => {
-      if (luluCallBanner && !luluCallBanner.classList.contains("visible")) {
-        luluCallBanner.hidden = true;
-      }
-    }, 300);
-  }
-  // Keep a discreet golden missed-call button in header so the user can answer later if they change their mind
-  if (r2LuluRecallBtn && r2Phase === "doomscroll") {
-    r2LuluRecallBtn.hidden = false;
-  }
+    playGitaRingSfx();
+  }, 5400);
 }
 
 function launchCh3ToCh4Transition() {
@@ -3042,24 +3019,38 @@ function launchCh3ToCh4Transition() {
   r2Timers.push(t1, t2, t3, t4);
 }
 
-function acceptLuluCallback() {
-  if (roomIndex !== 1 || ch4TransitionLaunched) return;
-  const runId = r2RunId;
-  if (luluRingInterval) {
-    clearInterval(luluRingInterval);
-    luluRingInterval = null;
-  }
-  if (luluCallBanner) {
-    luluCallBanner.classList.remove("visible");
-    luluCallBanner.hidden = true;
-  }
-  if (r2LuluRecallBtn) r2LuluRecallBtn.hidden = true;
+function acceptGitaCallback() {
+  if (roomIndex !== 1 || ch4TransitionLaunched || r2Phase === "gita-call") return;
 
-  r2Phase = "lulu-call";
+  // Immediately interrupt & replace any active group chat or doomscroll cleanly!
+  r2RunId += 1;
+  const runId = r2RunId;
+  r2Timers.forEach((id) => clearTimeout(id));
+  r2Timers = [];
+  if (r2DotInterval) {
+    clearInterval(r2DotInterval);
+    r2DotInterval = null;
+  }
+  if (gitaRingInterval) {
+    clearInterval(gitaRingInterval);
+    gitaRingInterval = null;
+  }
+  if (r2ActiveTypingEl && r2ActiveTypingEl.parentNode) {
+    r2ActiveTypingEl.parentNode.removeChild(r2ActiveTypingEl);
+  }
+  r2ActiveTypingEl = null;
+  hideRoom2InteractablesShowcase();
+
+  if (gitaCallBanner) {
+    gitaCallBanner.classList.remove("visible");
+    gitaCallBanner.hidden = true;
+  }
+
+  r2Phase = "gita-call";
   room2CommsBox.classList.remove("mode-ig");
-  room2CommsBox.classList.add("visible", "mode-lulu-call");
-  r2HeaderDot.className = "px-dot-r2";
-  r2HeaderTitle.textContent = "DIRECT // LULU";
+  room2CommsBox.classList.add("visible", "mode-gita-call");
+  r2HeaderDot.className = "px-dot-r2 gita-live";
+  r2HeaderTitle.textContent = "DIRECT // GITA";
   r2StatusTag.className = "px-chat-status";
   r2StatusTag.textContent = "LIVE";
   r2Doomscroll.hidden = true;
@@ -3068,13 +3059,13 @@ function acceptLuluCallback() {
 
   let idx = 0;
   function playNextCallLine() {
-    if (runId !== r2RunId || roomIndex !== 1 || r2Phase !== "lulu-call") return;
-    if (idx >= LULU_CALLBACK_SCRIPT.length) {
+    if (runId !== r2RunId || roomIndex !== 1 || r2Phase !== "gita-call") return;
+    if (idx >= GITA_CALLBACK_SCRIPT.length) {
       launchCh3ToCh4Transition();
       return;
     }
 
-    const item = LULU_CALLBACK_SCRIPT[idx];
+    const item = GITA_CALLBACK_SCRIPT[idx];
     idx += 1;
 
     if (item.side === "system") {
@@ -3104,9 +3095,9 @@ function acceptLuluCallback() {
     r2ActiveTypingEl = bubble;
 
     r2StatusTag.className = "px-chat-status";
-    if (item.side === "lulu") {
-      r2StatusTag.textContent = "LULU...";
-      r2StatusTag.classList.add("typing-lulu");
+    if (item.side === "gita") {
+      r2StatusTag.textContent = "GITA...";
+      r2StatusTag.classList.add("typing-gita");
     } else {
       r2StatusTag.textContent = "TYPING...";
       r2StatusTag.classList.add("typing-char");
@@ -3125,7 +3116,7 @@ function acceptLuluCallback() {
         : 850 + Math.min(1650, Math.round(item.text.length * 19));
 
     const revealT = setTimeout(() => {
-      if (runId !== r2RunId || r2Phase !== "lulu-call") return;
+      if (runId !== r2RunId || r2Phase !== "gita-call") return;
       if (r2DotInterval) {
         clearInterval(r2DotInterval);
         r2DotInterval = null;
@@ -3158,8 +3149,7 @@ function acceptLuluCallback() {
 function enterRoom2Doomscroll(runId) {
   if (runId !== r2RunId) return;
   r2Phase = "doomscroll";
-  luluCallbackOffered = false;
-  room2CommsBox.classList.remove("mode-lulu-call");
+  room2CommsBox.classList.remove("mode-gita-call");
   room2CommsBox.classList.add("mode-ig");
   r2HeaderDot.className = "px-dot-r2 feed-live";
   r2HeaderTitle.textContent = "INSTAPX";
@@ -3167,11 +3157,6 @@ function enterRoom2Doomscroll(runId) {
   r2StatusTag.textContent = "IG";
   r2ChatMessages.hidden = true;
   r2Doomscroll.hidden = false;
-  if (luluCallBanner) {
-    luluCallBanner.classList.remove("visible");
-    luluCallBanner.hidden = true;
-  }
-  if (r2LuluRecallBtn) r2LuluRecallBtn.hidden = true;
   if (!editLayoutMode && roomIndex === 1) {
     room2CommsBox.classList.add("visible");
   }
@@ -3183,11 +3168,13 @@ function enterRoom2Doomscroll(runId) {
   }, 500);
   r2Timers.push(recalcT);
 
-  // Schedule Lulu's callback notification after 1 minute 30 seconds (90,000ms) of scrolling!
-  const luluCallbackTimer = setTimeout(() => {
-    showLuluCallbackBanner(runId);
-  }, LULU_CALLBACK_DELAY_MS);
-  r2Timers.push(luluCallbackTimer);
+  // If visitor skipped straight to doomscroll before 30s elapsed, ensure Gita still calls after 30s!
+  if (!gitaCallbackOffered) {
+    const gitaFallbackTimer = setTimeout(() => {
+      showGitaCallbackBanner(runId);
+    }, GITA_CALLBACK_DELAY_MS);
+    r2Timers.push(gitaFallbackTimer);
+  }
 }
 
 function updateRoom2Doomscroll(nowMs) {
@@ -3271,6 +3258,12 @@ function startRoom2IdleExperience() {
     if (runId !== r2RunId || roomIndex !== 1) return;
     hideRoom2InteractablesShowcase();
     if (!editLayoutMode) room2CommsBox.classList.add("visible");
+
+    // Schedule Gita's persistent purple incoming call 30 seconds into the conversation!
+    const gitaCallTimer = setTimeout(() => {
+      showGitaCallbackBanner(runId);
+    }, GITA_CALLBACK_DELAY_MS);
+    r2Timers.push(gitaCallTimer);
 
     let idx = 0;
     function playNextLine() {
@@ -5339,21 +5332,33 @@ editLayoutBtn.addEventListener("click", () => {
 resetBtn.addEventListener("click", resetScene);
 scrollRoomBtn.addEventListener("click", enterNextRoom);
 
-// Lulu callback confirmation controls (ONLY accepting enters the call & Ch3 -> Ch4 transition!)
-if (luluAcceptBtn) luluAcceptBtn.addEventListener("click", acceptLuluCallback);
-if (luluIgnoreBtn) luluIgnoreBtn.addEventListener("click", dismissLuluCallbackBanner);
-if (r2LuluRecallBtn) r2LuluRecallBtn.addEventListener("click", acceptLuluCallback);
+// Gita persistent purple call banner (click anywhere on card or OPEN CALL button to replace active chat!)
+if (gitaCallBanner) {
+  gitaCallBanner.addEventListener("click", acceptGitaCallback);
+  gitaCallBanner.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      acceptGitaCallback();
+    }
+  });
+}
+if (gitaAcceptBtn) {
+  gitaAcceptBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    acceptGitaCallback();
+  });
+}
 
-// Dev-only Room 2 idle chat quick review controls:
-//   1st click >>: Group Chat -> Doomscroll
-//   2nd click >>: Doomscroll -> Lulu Incoming Callback Notification
-//   3rd click >>: Lulu Call -> Cinematic Ch3 -> Ch4 Transition
+// Dev-only Room 2 quick review controls:
+//   - If Gita banner isn't shown yet -> trigger Gita's purple call notification immediately
+//   - If inside Gita's direct call -> jump straight to the Ch3 -> Ch4 epigraph transition
+//   - Otherwise -> jump to Doomscroll
 r2SkipBtn.addEventListener("click", () => {
   if (!devMode || roomIndex !== 1) return;
-  if (r2Phase === "doomscroll") {
-    showLuluCallbackBanner(r2RunId);
-  } else if (r2Phase === "lulu-call") {
+  if (r2Phase === "gita-call") {
     launchCh3ToCh4Transition();
+  } else if (!gitaCallbackOffered) {
+    showGitaCallbackBanner(r2RunId);
   } else {
     stopRoom2IdleExperience();
     enterRoom2Doomscroll(r2RunId);

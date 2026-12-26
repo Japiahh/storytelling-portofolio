@@ -18,7 +18,7 @@ const CHAPTERS = {
   3: {
     id: 3,
     shortLabel: "CH.03 // WAKE UP",
-    src: "chapters/ch3-wakeup/index.html?v=73",
+    src: "chapters/ch3-wakeup/index.html?v=74",
     accent: "#6fb6ff",
   },
   4: {
