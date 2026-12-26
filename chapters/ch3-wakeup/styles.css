@@ -397,7 +397,22 @@ body.is-standby .progress-rail {
   background: rgba(10, 14, 46, 0.50);
   border: 2px solid rgba(138, 162, 255, 0.42);
   pointer-events: none;
-  transition: left 0.45s ease, top 0.45s ease, width 0.45s ease, height 0.45s ease, opacity 0.25s steps(4);
+  transition:
+    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s steps(4);
+}
+
+/* Smooth upward shift animation when Gita's wire notification docks right underneath */
+.px-room2-box.has-gita-notif {
+  top: 8.5vh;
+  height: 30vh;
+}
+
+.px-room2-box.mode-ig.has-gita-notif {
+  top: 10vh;
 }
 
 /* Portrait smartphone proportion (~9:16) docked closer to the balcony character when doomscrolling */
@@ -1514,48 +1529,93 @@ body.is-standby .progress-rail {
 }
 
 /* =========================================================================
-   GITA 30s PERSISTENT PURPLE INCOMING CALL + DIRECT CALL + CH3->CH4 TRANSITION
-   Positioned cleanly at top-right (never covers Room 2 chat or Citra!), stays until opened.
+   GITA 30s PERSISTENT PURPLE WIRE NOTIFICATION + DIRECT CALL + CH3->CH4 TRANSITION
+   Docks cleanly directly BELOW #room2CommsBox while the chat shifts smoothly upward,
+   connected to Citra's headset by its own glowing purple pixel optic wire!
    ========================================================================= */
 .gita-call-banner {
-  position: fixed;
-  top: 68px;
-  right: 24px;
-  width: 262px;
+  position: absolute;
+  left: 38.5%;
+  top: calc(8.5vh + 30vh + 12px);
+  width: min(470px, 34vw);
   z-index: 45;
   box-sizing: border-box;
   pointer-events: auto;
   cursor: pointer;
-  background: rgba(24, 10, 42, 0.90);
-  border: 2px solid #c084fc;
+  overflow: hidden;
+  background: rgba(24, 10, 44, 0.64);
+  border: 2px solid rgba(192, 132, 252, 0.88);
   box-shadow:
-    5px 5px 0 rgba(5, 3, 16, 0.78),
-    0 0 22px rgba(168, 85, 247, 0.42);
-  padding: 12px 14px 12px;
+    5px 5px 0 rgba(5, 3, 16, 0.72),
+    0 0 22px rgba(168, 85, 247, 0.34);
+  padding: 10px 13px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transform: translateX(26px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transform: translateY(22px) scale(0.96);
   opacity: 0;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.30s ease, box-shadow 0.2s ease;
+  transition:
+    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Subtle holographic scanline texture matching #room2CommsBox */
+.gita-call-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(216, 180, 254, 0.05) 0px,
+    rgba(216, 180, 254, 0.05) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.gita-call-banner.under-ig {
+  left: 55.5%;
+  top: calc(10vh + clamp(286px, 37.5vh, 368px) + 10px);
+  width: clamp(210px, 26vh, 270px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 9px 10px;
 }
 
 .gita-call-banner.visible {
-  transform: translateX(0);
-  opacity: 1;
-  animation: gitaBannerGlow 2.4s ease-in-out infinite;
+  transform: translateY(0) scale(1);
+  opacity: 0.90;
+  animation: gitaBannerGlow 2.6s ease-in-out infinite;
 }
 
 .gita-call-banner:hover {
-  border-color: #e9d5ff;
+  opacity: 0.98;
+  border-color: #f3e8ff;
   box-shadow:
-    5px 5px 0 rgba(5, 3, 16, 0.82),
-    0 0 28px rgba(192, 132, 252, 0.65);
+    5px 5px 0 rgba(5, 3, 16, 0.78),
+    0 0 28px rgba(192, 132, 252, 0.62);
 }
 
 @keyframes gitaBannerGlow {
-  0%, 100% { box-shadow: 5px 5px 0 rgba(5, 3, 16, 0.78), 0 0 18px rgba(168, 85, 247, 0.36); }
-  50%      { box-shadow: 5px 5px 0 rgba(5, 3, 16, 0.78), 0 0 28px rgba(192, 132, 252, 0.66); }
+  0%, 100% { box-shadow: 5px 5px 0 rgba(5, 3, 16, 0.72), 0 0 16px rgba(168, 85, 247, 0.30); }
+  50%      { box-shadow: 5px 5px 0 rgba(5, 3, 16, 0.72), 0 0 26px rgba(192, 132, 252, 0.58); }
+}
+
+.gcb-info {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .gcb-head {
@@ -1563,7 +1623,7 @@ body.is-standby .progress-rail {
   align-items: center;
   gap: 7px;
   font-family: "Press Start 2P", monospace;
-  font-size: 8.5px;
+  font-size: 8px;
   letter-spacing: 0.05em;
 }
 
@@ -1582,38 +1642,34 @@ body.is-standby .progress-rail {
 }
 
 .gcb-sender {
-  color: #d8b4fe;
+  color: #e9d5ff;
   flex-shrink: 0;
 }
 
 .gcb-tag {
-  margin-left: auto;
-  color: #f3e8ff;
-  font-size: 6.5px;
+  color: #c084fc;
+  font-size: 7px;
   letter-spacing: 0.04em;
-  opacity: 0.90;
   white-space: nowrap;
 }
 
 .gcb-sub {
   font-family: "VT323", monospace;
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.05;
   letter-spacing: 0.06em;
   color: #e9d5ff;
-}
-
-.gcb-actions {
-  display: flex;
-  margin-top: 2px;
+  opacity: 0.9;
 }
 
 .gcb-btn {
-  flex: 1;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
   appearance: none;
-  padding: 8px 10px;
+  padding: 8px 11px;
   font-family: "Press Start 2P", monospace;
-  font-size: 8px;
+  font-size: 7.5px;
   letter-spacing: 0.05em;
   text-align: center;
   cursor: pointer;

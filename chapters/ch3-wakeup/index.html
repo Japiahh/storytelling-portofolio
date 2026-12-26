@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Shippori+Mincho:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=72" />
+  <link rel="stylesheet" href="styles.css?v=73" />
 </head>
 <body>
   <div class="stage-viewport" id="stageViewport">
@@ -105,17 +105,17 @@
           </div>
         </div>
       </aside>
-      <!-- Floating Purple Incoming Call Notification from GITA (appears 30s into Room 2 chat, never covers chat, stays until opened!) -->
+      <!-- Holographic Wire Incoming Call Notification from GITA (docks directly BELOW Room 2 chat with its own purple optic wire!) -->
       <div class="gita-call-banner" id="gitaCallBanner" role="button" tabindex="0" aria-label="Answer incoming call from Gita" hidden>
-        <div class="gcb-head">
-          <span class="gcb-dot"></span>
-          <span class="gcb-sender">GITA</span>
-          <span class="gcb-tag">INCOMING CALL</span>
+        <div class="gcb-info">
+          <div class="gcb-head">
+            <span class="gcb-dot"></span>
+            <span class="gcb-sender">GITA</span>
+            <span class="gcb-tag">// INCOMING CALL</span>
+          </div>
+          <div class="gcb-sub">PRIVATE LINE · SHIFT DEBRIEF</div>
         </div>
-        <div class="gcb-sub">PRIVATE LINE // SHIFT DEBRIEF</div>
-        <div class="gcb-actions">
-          <button class="gcb-btn gcb-accept" id="gitaAcceptBtn" type="button">OPEN CALL ↗</button>
-        </div>
+        <button class="gcb-btn gcb-accept" id="gitaAcceptBtn" type="button">OPEN CALL ↗</button>
       </div>
     </div>
 
@@ -213,6 +213,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=73"></script>
+  <script src="app.js?v=74"></script>
 </body>
 </html>

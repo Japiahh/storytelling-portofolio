@@ -2712,12 +2712,12 @@ function stopRoom2IdleExperience() {
   r2ActiveTypingEl = null;
   gitaCallbackOffered = false;
   r2Phase = "idle";
-  room2CommsBox.classList.remove("visible", "mode-ig", "mode-gita-call");
+  room2CommsBox.classList.remove("visible", "mode-ig", "mode-gita-call", "has-gita-notif");
   r2ChatMessages.hidden = false;
   r2ChatMessages.innerHTML = "";
   r2Doomscroll.hidden = true;
   if (gitaCallBanner) {
-    gitaCallBanner.classList.remove("visible");
+    gitaCallBanner.classList.remove("visible", "under-ig");
     gitaCallBanner.hidden = true;
   }
   r2IgStories.innerHTML = "";
@@ -2951,6 +2951,8 @@ function showGitaCallbackBanner(runId) {
   if (r2Phase === "gita-call" || r2Phase === "ch4-outro" || ch4TransitionLaunched) return;
   if (!gitaCallBanner) return;
   gitaCallbackOffered = true;
+  room2CommsBox.classList.add("has-gita-notif");
+  gitaCallBanner.classList.toggle("under-ig", r2Phase === "doomscroll");
   gitaCallBanner.hidden = false;
   requestAnimationFrame(() => {
     gitaCallBanner.classList.add("visible");
@@ -3042,12 +3044,12 @@ function acceptGitaCallback() {
   hideRoom2InteractablesShowcase();
 
   if (gitaCallBanner) {
-    gitaCallBanner.classList.remove("visible");
+    gitaCallBanner.classList.remove("visible", "under-ig");
     gitaCallBanner.hidden = true;
   }
 
   r2Phase = "gita-call";
-  room2CommsBox.classList.remove("mode-ig");
+  room2CommsBox.classList.remove("mode-ig", "has-gita-notif");
   room2CommsBox.classList.add("visible", "mode-gita-call");
   r2HeaderDot.className = "px-dot-r2 gita-live";
   r2HeaderTitle.textContent = "DIRECT // GITA";
@@ -3151,6 +3153,9 @@ function enterRoom2Doomscroll(runId) {
   r2Phase = "doomscroll";
   room2CommsBox.classList.remove("mode-gita-call");
   room2CommsBox.classList.add("mode-ig");
+  if (gitaCallBanner && gitaCallbackOffered) {
+    gitaCallBanner.classList.add("under-ig");
+  }
   r2HeaderDot.className = "px-dot-r2 feed-live";
   r2HeaderTitle.textContent = "INSTAPX";
   r2StatusTag.className = "px-chat-status";
@@ -3419,8 +3424,13 @@ function drawRoom2OpticWire(t) {
   const lineAlpha = Math.max(0.08, Math.min(0.42, 0.30 * shimmer * glitchDip));
   const nodeAlpha = Math.max(0.14, Math.min(0.52, 0.38 * shimmer * glitchDip));
 
-  const lineColor = `rgba(142, 174, 255, ${lineAlpha.toFixed(3)})`;
-  const nodeColor = `rgba(182, 206, 255, ${nodeAlpha.toFixed(3)})`;
+  const isGitaCallActive = r2Phase === "gita-call";
+  const lineColor = isGitaCallActive
+    ? `rgba(192, 132, 252, ${Math.min(0.55, lineAlpha * 1.35).toFixed(3)})`
+    : `rgba(142, 174, 255, ${lineAlpha.toFixed(3)})`;
+  const nodeColor = isGitaCallActive
+    ? `rgba(226, 190, 255, ${Math.min(0.68, nodeAlpha * 1.35).toFixed(3)})`
+    : `rgba(182, 206, 255, ${nodeAlpha.toFixed(3)})`;
 
   function drawR2PixLine(x0, y0, x1, y1, col) {
     let gx0 = Math.round(x0 / step);
@@ -3445,6 +3455,36 @@ function drawRoom2OpticWire(t) {
   r2x.save();
   drawR2PixLine(ex, ey, elbowX, elbowY, lineColor);
   drawR2PixLine(elbowX, elbowY, bx, by, lineColor);
+
+  // Secondary PURPLE holographic optic wire connecting Citra's eye to Gita's wire notification directly below the chat!
+  if (gitaCallBanner && !gitaCallBanner.hidden && gitaCallBanner.classList.contains("visible")) {
+    const gRect = gitaCallBanner.getBoundingClientRect();
+    if (gRect.width > 0 && gRect.height > 0) {
+      const gRight = viewportToScene(gRect.right, gRect.top + gRect.height * 0.5);
+      const gLeft  = viewportToScene(gRect.left,  gRect.top + gRect.height * 0.5);
+      const gIsLeft = ((gLeft.x + gRight.x) * 0.5) <= ex;
+      const gx = gIsLeft ? gRight.x : gLeft.x;
+      const gy = gRight.y;
+      const gDy = gy - ey;
+      const gDiag = Math.min(Math.abs(gx - ex) * 0.40, Math.abs(gDy));
+      const gElbowX = gIsLeft ? ex - gDiag : ex + gDiag;
+      const gElbowY = gy;
+
+      const gPulse = 0.86 + 0.22 * Math.sin(t * 6.4);
+      const gLineA = Math.max(0.18, Math.min(0.62, 0.44 * gPulse * glitchDip));
+      const gNodeA = Math.max(0.28, Math.min(0.76, 0.58 * gPulse * glitchDip));
+      const gLineCol = `rgba(192, 132, 252, ${gLineA.toFixed(3)})`;
+      const gNodeCol = `rgba(233, 213, 255, ${gNodeA.toFixed(3)})`;
+
+      drawR2PixLine(ex, ey, gElbowX, gElbowY, gLineCol);
+      drawR2PixLine(gElbowX, gElbowY, gx, gy, gLineCol);
+
+      const ngx = Math.round(gx / step) * step;
+      const ngy = Math.round(gy / step) * step;
+      r2x.fillStyle = gNodeCol;
+      r2x.fillRect(ngx - step, ngy - step, step * 2, step * 2);
+    }
+  }
 
   const nex = Math.round(ex / step) * step;
   const ney = Math.round(ey / step) * step;
