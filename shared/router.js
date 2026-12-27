@@ -42,6 +42,13 @@ const CHAPTERS = {
     accent: "#38a2ff",
     luluQuip: "Ch.04: She's finally just Citra!",
   },
+  5: {
+    id: 5,
+    shortLabel: "CREDITS // LULU",
+    src: "chapters/ch5-credits/index.html?v=1",
+    accent: "#ffd65c",
+    luluQuip: "Encore! Time to comment on the credits~",
+  },
 };
 
 const CHAPTER_DEV_TOOLS = {
@@ -72,6 +79,11 @@ const CHAPTER_DEV_TOOLS = {
   4: [
     { label: "FOCUS L2D", action: "ch4_focus" },
     { label: "ALL LINKS", action: "ch4_links" },
+  ],
+  5: [
+    { label: "ROLL CREDITS", action: "ch5_roll" },
+    { label: "↺ REPLAY", action: "ch5_replay" },
+    { label: "→ COVER", action: "ch5_cover" },
   ],
 };
 

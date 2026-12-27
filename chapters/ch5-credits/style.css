@@ -1,0 +1,608 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060608;
+  color: #f5f1e6;
+  font-family: "IM Fell English", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.credits-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 42%, rgba(28, 24, 18, 0.55) 0%, #060608 74%),
+    #060608;
+}
+
+#dustCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Warm overhead spotlight glides smoothly left alongside Lulu */
+.stage-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 42% 72% at 50% 40%,
+    rgba(255, 224, 152, 0.12) 0%,
+    rgba(42, 36, 26, 0.06) 46%,
+    rgba(6, 6, 8, 0) 76%
+  );
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+}
+
+.credits-shell.is-rolling .stage-spotlight {
+  transform: translate3d(-25vw, 0, 0);
+}
+
+/* Lulu Stage */
+.lulu-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lulu-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(-110px, -11vh, -32px);
+  height: clamp(600px, 100vh, 1020px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translate3d(-50%, 0, 0);
+  transition:
+    left 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    height 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease;
+  will-change: left, height, transform;
+}
+
+.lulu-wrap.is-aside {
+  left: 23%;
+  bottom: clamp(-95px, -9vh, -28px);
+  height: clamp(500px, 86vh, 880px);
+}
+
+.lulu-bob {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  animation: luluBreath 3.8s ease-in-out infinite;
+}
+
+.lulu-bob.vn-hop {
+  animation: luluHop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes luluBreath {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+@keyframes luluHop {
+  0%   { transform: translateY(0); }
+  42%  { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+#luluImg {
+  height: 100%;
+  width: auto;
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 86%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 86%);
+}
+
+/* Stage 1: Clean Pre-Credit Visual Novel Box */
+.pre-vn-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  padding: 0 clamp(24px, 4vw, 60px) clamp(46px, 6.6vh, 72px);
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pre-vn-area.is-hidden {
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+
+.pre-vn-box {
+  position: relative;
+  width: min(1000px, 86vw);
+  min-height: 138px;
+  padding: 22px 34px 24px;
+  background: rgba(10, 10, 14, 0.92);
+  border: 1px solid rgba(255, 224, 152, 0.28);
+  border-radius: 5px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.09s ease, border-color 0.16s ease;
+}
+
+.pre-vn-box:hover {
+  border-color: rgba(255, 224, 152, 0.52);
+}
+
+.pre-vn-box:active,
+.pre-vn-box.is-pressed {
+  transform: translateY(2px) scale(0.996);
+}
+
+.pre-vn-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffd65c;
+}
+
+.pre-vn-line {
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: clamp(18px, 1.6vw, 22.5px);
+  line-height: 1.5;
+  color: #f6f2e8;
+  padding-right: 26px;
+}
+
+.pre-vn-caret {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  font-size: 14px;
+  color: rgba(255, 214, 92, 0.82);
+  animation: caretBob 1.15s ease-in-out infinite;
+}
+
+@keyframes caretBob {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50%      { transform: translateY(3px); opacity: 1; }
+}
+
+/* Stage 2: Rolling Credits Column (right side on desktop) */
+.roll-viewport[hidden],
+.comment-bubble[hidden] {
+  display: none !important;
+}
+
+.roll-viewport {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 41%;
+  right: 5%;
+  z-index: 10;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+}
+
+.roll-track {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 12px 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 72px;
+  will-change: transform;
+}
+
+.roll-header {
+  text-align: center;
+  padding: 24px 0 8px;
+}
+
+.roll-eyebrow {
+  font-family: "Orbitron", "JetBrains Mono", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: rgba(255, 214, 92, 0.72);
+  margin-bottom: 12px;
+}
+
+.roll-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f8f5ee;
+  text-shadow: 0 4px 26px rgba(255, 214, 92, 0.16);
+}
+
+.roll-sub {
+  margin-top: 8px;
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  color: rgba(238, 228, 206, 0.68);
+}
+
+.roll-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.roll-section-title {
+  text-align: center;
+  font-family: "Orbitron", "JetBrains Mono", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: #ffd65c;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 214, 92, 0.22);
+}
+
+.credit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 24px;
+  padding: 5px 0;
+}
+
+.credit-role {
+  text-align: right;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(235, 229, 214, 0.62);
+}
+
+.credit-name {
+  text-align: left;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(16.5px, 1.45vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #faf7ef;
+}
+
+.credit-row-lulu .credit-name {
+  color: #ffd65c;
+  text-shadow: 0 0 18px rgba(255, 214, 92, 0.30);
+}
+
+.writer-gag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.crossed-author {
+  position: relative;
+  display: inline-block;
+  color: rgba(235, 226, 210, 0.45);
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+
+.crossed-author::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 52%;
+  height: 2px;
+  background: #ffd65c;
+  transform: rotate(-3deg);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(255, 214, 92, 0.55);
+}
+
+.handwritten-lulu {
+  font-family: "Caveat", cursive;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 700;
+  line-height: 0.85;
+  color: #ffd65c;
+  display: inline-block;
+  transform: rotate(-5deg) translateY(2px);
+  text-shadow:
+    0 2px 14px rgba(255, 214, 92, 0.44),
+    0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.craft-honesty-note {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  text-align: center;
+  font-family: "IM Fell English", Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(236, 228, 210, 0.62);
+}
+
+/* Finale Sculpted White Vita Neural Collective Emblem */
+.vita-finale-block {
+  margin-top: 40px;
+  padding: 28px 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.vita-finale-logo {
+  width: clamp(128px, 16vw, 178px);
+  height: auto;
+  display: block;
+  filter:
+    drop-shadow(0 12px 32px rgba(255, 255, 255, 0.16))
+    drop-shadow(0 0 18px rgba(210, 224, 248, 0.18));
+}
+
+.vita-finale-name {
+  font-family: "Orbitron", "JetBrains Mono", sans-serif;
+  font-size: clamp(13px, 1.35vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: #f4f6fb;
+}
+
+.vita-finale-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  color: rgba(255, 214, 92, 0.72);
+}
+
+/* Stage 2 Live Commentary Bubble near Lulu */
+.comment-bubble {
+  position: fixed;
+  left: 4%;
+  bottom: 34px;
+  width: min(410px, 34vw);
+  z-index: 18;
+  padding: 15px 18px 16px;
+  background: rgba(10, 10, 15, 0.90);
+  border: 1px solid rgba(255, 214, 92, 0.34);
+  border-left: 3px solid #ffd65c;
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.comment-bubble.is-pop {
+  animation: bubblePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bubblePop {
+  0%   { transform: translateY(8px) scale(0.97); opacity: 0.65; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.cb-head {
+  font-family: "Orbitron", "JetBrains Mono", sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #ffd65c;
+  margin-bottom: 6px;
+}
+
+.cb-line {
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: clamp(15.5px, 1.25vw, 18px);
+  line-height: 1.44;
+  color: #f6f2e8;
+}
+
+/* Stage 3 Dark Return Curtain */
+.outro-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #040406;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+
+.outro-veil.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* =========================================================================
+   RESPONSIVE — MOBILE PORTRAIT (390×844) & PHONE LANDSCAPE (844×390)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .credits-shell.is-rolling .stage-spotlight {
+    transform: translate3d(-22vw, 24vh, 0);
+  }
+
+  .lulu-wrap {
+    height: 74dvh;
+    bottom: 8dvh;
+  }
+
+  .lulu-wrap.is-aside {
+    left: 20%;
+    bottom: -3dvh;
+    height: 40dvh;
+    opacity: 0.92;
+  }
+
+  .pre-vn-area {
+    padding: 0 14px max(22px, env(safe-area-inset-bottom));
+  }
+
+  .pre-vn-box {
+    width: 100%;
+    min-height: 126px;
+    padding: 16px 18px 18px;
+  }
+
+  .pre-vn-line {
+    font-size: 16px;
+    line-height: 1.46;
+  }
+
+  .roll-viewport {
+    top: 56px;
+    left: 14px;
+    right: 14px;
+    bottom: 34dvh;
+  }
+
+  .roll-track {
+    gap: 54px;
+  }
+
+  .credit-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .credit-role,
+  .credit-name {
+    text-align: center;
+  }
+
+  .credit-role {
+    font-size: 11px;
+  }
+
+  .credit-name {
+    font-size: 16.5px;
+  }
+
+  .writer-gag {
+    justify-content: center;
+  }
+
+  .vita-finale-logo {
+    width: 128px;
+  }
+
+  .comment-bubble {
+    left: 14px;
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: auto;
+    padding: 12px 14px 13px;
+  }
+
+  .cb-head {
+    font-size: 8.5px;
+  }
+
+  .cb-line {
+    font-size: 14.5px;
+    line-height: 1.38;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .lulu-wrap {
+    height: 108dvh;
+    bottom: -14dvh;
+  }
+
+  .lulu-wrap.is-aside {
+    left: 20%;
+    bottom: -10dvh;
+    height: 92dvh;
+  }
+
+  .pre-vn-area {
+    padding: 0 20px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .pre-vn-box {
+    width: min(720px, 90vw);
+    min-height: 82px;
+    padding: 12px 18px 14px;
+  }
+
+  .pre-vn-line {
+    font-size: 15px;
+    line-height: 1.34;
+  }
+
+  .roll-viewport {
+    left: 42%;
+    right: 4%;
+  }
+
+  .comment-bubble {
+    left: 3%;
+    bottom: 12px;
+    width: min(290px, 36vw);
+    padding: 10px 12px;
+  }
+
+  .cb-line {
+    font-size: 13px;
+    line-height: 1.32;
+  }
+}

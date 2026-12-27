@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>End Credits — Ritrovare la Vita</title>
+  <link rel="icon" type="image/png" href="../../shared/assets/vita_logo_red.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <main class="credits-shell" id="creditsShell">
+    <canvas id="dustCanvas" aria-hidden="true"></canvas>
+    <div class="stage-spotlight" id="stageSpotlight" aria-hidden="true"></div>
+
+    <!-- Lulu Stage (centered during encore intro, glides left when credits roll) -->
+    <div class="lulu-stage" aria-hidden="true">
+      <div class="lulu-wrap" id="luluWrap">
+        <div class="lulu-bob" id="luluBob">
+          <img id="luluImg" src="../ch0-cover/assets/lulu_vn_happy.png?v=1" alt="Lulu" draggable="false" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 1: Clean Pre-Credit Visual Novel Box -->
+    <section class="pre-vn-area" id="preVnArea" aria-label="Lulu Encore Dialogue">
+      <div
+        class="pre-vn-box"
+        id="preVnBox"
+        role="button"
+        tabindex="0"
+        aria-label="Advance Lulu dialogue"
+      >
+        <div class="pre-vn-name">Lulu</div>
+        <p class="pre-vn-line" id="preVnLine"></p>
+        <span class="pre-vn-caret" id="preVnCaret" aria-hidden="true">▾</span>
+      </div>
+    </section>
+
+    <!-- Stage 2: Rolling Credits Viewport -->
+    <section class="roll-viewport" id="rollViewport" hidden aria-label="End Credits">
+      <div class="roll-track" id="rollTrack">
+        <header class="roll-header">
+          <div class="roll-eyebrow">FINALE · ENCORE</div>
+          <h1 class="roll-title">Ritrovare la Vita</h1>
+          <div class="roll-sub">End Credits</div>
+        </header>
+
+        <!-- CAST (Citra spam gag!) -->
+        <section class="roll-group" data-cue="cast-citra">
+          <h2 class="roll-section-title">CAST</h2>
+          <div class="credit-row">
+            <span class="credit-role">Agent CTRA</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Detective · Bounty Hunter · Fixer</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Coin-Flipping Menace</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">SMK Commuter</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Telkom University Student</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">3 AM Penthouse Insomniac</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Balcony Doomscroller</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Daytime Terrace Host</span>
+            <span class="credit-name">Citra</span>
+          </div>
+          <div class="credit-row">
+            <span class="credit-role">Herself (Off the Clock)</span>
+            <span class="credit-name">Citra</span>
+          </div>
+        </section>
+
+        <!-- SPECIAL APPEARANCES -->
+        <section class="roll-group">
+          <h2 class="roll-section-title">SPECIAL APPEARANCES</h2>
+          <div class="credit-row" data-cue="cast-rara">
+            <span class="credit-role">Rara</span>
+            <span class="credit-name">Rara</span>
+          </div>
+          <div class="credit-row" data-cue="cast-gita">
+            <span class="credit-role">Machine Learning</span>
+            <span class="credit-name">Gita</span>
+          </div>
+          <div class="credit-row credit-row-lulu" data-cue="cast-lulu">
+            <span class="credit-role">Princess of the Kingdom</span>
+            <span class="credit-name">Lulu</span>
+          </div>
+        </section>
+
+        <!-- PRODUCTION & CRAFT -->
+        <section class="roll-group">
+          <h2 class="roll-section-title">PRODUCTION &amp; CRAFT</h2>
+          <div class="credit-row" data-cue="gemmie">
+            <span class="credit-role">Illustrator · Co-Writer · Music</span>
+            <span class="credit-name">Gemmie</span>
+          </div>
+          <div class="credit-row credit-row-writer" data-cue="writer">
+            <span class="credit-role">Writer &amp; Director</span>
+            <span class="credit-name writer-gag">
+              <span class="crossed-author">Mochamad Rizkyka Zainal Rafi’i</span>
+              <span class="handwritten-lulu">Lulu!</span>
+            </span>
+          </div>
+          <div class="credit-row" data-cue="target">
+            <span class="credit-role">The Target</span>
+            <span class="credit-name">Mochamad Rizkyka Zainal Rafi’i</span>
+          </div>
+          <p class="craft-honesty-note">
+            Directed &amp; curated by Mochamad Rizkyka Zainal Rafi’i · Built in honest AI collaboration with Gemmie.
+          </p>
+        </section>
+
+        <!-- FINALE EMBLEM: Sculpted White Vita Neural Collective Logo -->
+        <section class="vita-finale-block" id="vitaFinaleBlock" data-cue="finale">
+          <img
+            class="vita-finale-logo"
+            src="../../shared/assets/vita_logo_white.png?v=1"
+            alt="Vita Neural Collective"
+            draggable="false"
+          />
+          <div class="vita-finale-name">VITA NEURAL COLLECTIVE</div>
+          <div class="vita-finale-sub">FIN · THANK YOU FOR READING</div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Live Commentary Bubble anchored near Lulu while credits roll -->
+    <aside class="comment-bubble" id="commentBubble" hidden aria-live="polite">
+      <div class="cb-head">LULU · LIVE COMMENTARY</div>
+      <p class="cb-line" id="commentLine"></p>
+    </aside>
+
+    <!-- Stage 3: Dark Return Curtain -->
+    <div class="outro-veil" id="outroVeil" aria-hidden="true"></div>
+  </main>
+
+  <script src="../../shared/pause_guard.js?v=2"></script>
+  <script src="credits.js?v=1"></script>
+</body>
+</html>
