@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=19" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
@@ -69,6 +69,23 @@
               </svg>
             </span>
           </button>
+
+          <footer class="cover-colophon" aria-label="Edition details">
+            <div class="colophon-meta">
+              <span class="colophon-item">
+                <span class="colophon-label">VISITORS</span>
+                <span class="colophon-val" id="coverVisitorCount">····</span>
+              </span>
+              <span class="colophon-sep" aria-hidden="true">✦</span>
+              <span class="colophon-item">
+                <span class="colophon-label">VERSION</span>
+                <span class="colophon-val" id="coverVersionTag">v1.0.0</span>
+              </span>
+            </div>
+            <p class="colophon-note">
+              Every arrival leaves a quiet trace—yet a blank page only finds its color when someone chooses to read.
+            </p>
+          </footer>
         </div>
       </section>
 
@@ -128,6 +145,6 @@
   </main>
 
   <script src="../../shared/pause_guard.js?v=2"></script>
-  <script src="cover.js?v=16"></script>
+  <script src="cover.js?v=17"></script>
 </body>
 </html>

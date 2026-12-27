@@ -1053,3 +1053,86 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => {
   if (e.key === "Control" || e.key === "Shift") ctrlShiftArmed = false;
 });
+
+// =========================================================================
+// PAGE 1 COLOPHON: LIVE VISITOR COUNTER (Abacus) + VERSION TAG
+// =========================================================================
+function formatVisitorCount(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num < 0) return "0001";
+  const intVal = Math.floor(num);
+  return intVal < 1000 ? String(intVal).padStart(4, "0") : intVal.toLocaleString("en-US");
+}
+
+function initCoverColophon() {
+  const VISITOR_NS = "japiahh-ritrovare-la-vita";
+  const VISITOR_KEY = "visitors";
+  const PORTFOLIO_VERSION = "v1.0.0";
+  const SESSION_KEY = "ritrovare_visit_counted_v1";
+  const CACHE_KEY = "ritrovare_visit_cache_v1";
+
+  const countEl = document.getElementById("coverVisitorCount");
+  const versionEl = document.getElementById("coverVersionTag");
+  if (versionEl) versionEl.textContent = PORTFOLIO_VERSION;
+  if (!countEl) return;
+
+  let cached = null;
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        cached = Math.floor(parsed);
+        countEl.textContent = formatVisitorCount(cached);
+      }
+    }
+  } catch (_) {}
+
+  const isLocal =
+    /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(window.location.hostname) ||
+    window.location.protocol === "file:";
+
+  let alreadyCounted = false;
+  try {
+    alreadyCounted = sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch (_) {}
+
+  const shouldHit = !isLocal && !alreadyCounted;
+  const endpoint = shouldHit
+    ? `https://abacus.jasoncameron.dev/hit/${VISITOR_NS}/${VISITOR_KEY}`
+    : `https://abacus.jasoncameron.dev/get/${VISITOR_NS}/${VISITOR_KEY}`;
+
+  fetch(endpoint, { method: "GET", mode: "cors", cache: "no-store" })
+    .then((res) => {
+      if (res.status === 404) {
+        countEl.textContent = formatVisitorCount(cached || 1);
+        return null;
+      }
+      if (!res.ok) throw new Error("counter unavailable");
+      return res.json();
+    })
+    .then((data) => {
+      if (!data || !Number.isFinite(Number(data.value))) return;
+      const val = Math.floor(Number(data.value));
+      countEl.textContent = formatVisitorCount(val);
+      try {
+        localStorage.setItem(CACHE_KEY, String(val));
+        if (shouldHit) sessionStorage.setItem(SESSION_KEY, "1");
+      } catch (_) {}
+    })
+    .catch(() => {
+      let fallback = cached;
+      if (!fallback) {
+        fallback = 1;
+        try {
+          if (!alreadyCounted) {
+            localStorage.setItem(CACHE_KEY, String(fallback));
+            sessionStorage.setItem(SESSION_KEY, "1");
+          }
+        } catch (_) {}
+      }
+      countEl.textContent = formatVisitorCount(fallback);
+    });
+}
+
+initCoverColophon();
