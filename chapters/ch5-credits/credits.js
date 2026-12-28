@@ -28,37 +28,37 @@ Object.values(EXPR_PATHS).forEach((src) => {
 const PRE_CREDITS_SCRIPT = [
   {
     expr: "excited",
-    voice: "assets/voice/lulu_c01.mp3?v=1",
+    voice: "assets/voice/lulu_c01.mp3?v=2",
     text: "Hey!! Miss me?! Come on, don't lie—this place was way too quiet without me, wasn't it?!",
   },
   {
     expr: "proud",
-    voice: "assets/voice/lulu_c02.mp3?v=1",
+    voice: "assets/voice/lulu_c02.mp3?v=2",
     text: "Wait, wait—Citra already gave you her whole sunny recap at the café, so now it's MY turn to tell the REAL version of what you just survived!",
   },
   {
     expr: "tease",
-    voice: "assets/voice/lulu_c03.mp3?v=1",
+    voice: "assets/voice/lulu_c03.mp3?v=2",
     text: "First, I threw Citra into a rain-soaked noir detective gig with the most absurd bounty on earth—and she STILL knocked over half her desk and pulled off the shot ahead of schedule!",
   },
   {
     expr: "confused",
-    voice: "assets/voice/lulu_c04.mp3?v=1",
+    voice: "assets/voice/lulu_c04.mp3?v=2",
     text: "Then came the train! Morning to sunset, projects everywhere—meanwhile Rara literally slept through her entire scene under a comic book, and Gita stood by the door like winter itself barely saying two words!",
   },
   {
     expr: "excited",
-    voice: "assets/voice/lulu_c05.mp3?v=1",
+    voice: "assets/voice/lulu_c05.mp3?v=2",
     text: "Then 3 AM hit, so naturally I kicked the penthouse channel open with 200% chaos and ZERO work—right up until Gita casually closed the shift in ten seconds flat and sent Citra off to daylight!",
   },
   {
     expr: "happy",
-    voice: "assets/voice/lulu_c06.mp3?v=1",
+    voice: "assets/voice/lulu_c06.mp3?v=2",
     text: "Honestly though… thank you for staying all the way to the end! Most visitors never make it past the first door, let alone walk through all four worlds with us.",
   },
   {
     expr: "tease",
-    voice: "assets/voice/lulu_c07.mp3?v=1",
+    voice: "assets/voice/lulu_c07.mp3?v=2",
     text: "Hold on—don't leave yet! Dim the lights and roll the credits! I'm scooting over so I can give some VERY necessary commentary!",
   },
 ];
@@ -66,42 +66,42 @@ const PRE_CREDITS_SCRIPT = [
 const CREDIT_COMMENTARY = {
   "cast-citra": {
     expr: "confused",
-    voice: "assets/voice/lulu_cm_citra.mp3?v=1",
+    voice: "assets/voice/lulu_cm_citra.mp3?v=2",
     text: "WAIT A SECOND—why is Citra listed nine times?! Okay fine, maybe I dumped EVERY starring role on her… hey, at least she actually got them done!",
   },
   "cast-rara": {
     expr: "tease",
-    voice: "assets/voice/lulu_cm_rara.mp3?v=1",
+    voice: "assets/voice/lulu_cm_rara.mp3?v=2",
     text: "'Rara as Rara'?! She refused to act a single line—she literally brought a comic book, fell asleep, and still demanded a credit!",
   },
   "cast-gita": {
     expr: "proud",
-    voice: "assets/voice/lulu_cm_gita.mp3?v=1",
+    voice: "assets/voice/lulu_cm_gita.mp3?v=2",
     text: "'Gita as Machine Learning'… honestly, fair. Quiet, freezing cold, terrifyingly accurate—nobody's arguing with that one.",
   },
   "cast-lulu": {
     expr: "excited",
-    voice: "assets/voice/lulu_cm_lulu.mp3?v=1",
+    voice: "assets/voice/lulu_cm_lulu.mp3?v=2",
     text: "NOW we're talking!! 'Princess of the Kingdom'!! Crown, spotlight, zero heavy lifting—10 out of 10 casting!",
   },
   gemmie: {
     expr: "happy",
-    voice: "assets/voice/lulu_cm_gemmie.mp3?v=1",
+    voice: "assets/voice/lulu_cm_gemmie.mp3?v=2",
     text: "Big shoutout to Gemmie for the illustrations, co-writing, and music! Basically the whole backstage crew turning my wild ideas into reality!",
   },
   writer: {
     expr: "tease",
-    voice: "assets/voice/lulu_cm_writer.mp3?v=1",
+    voice: "assets/voice/lulu_cm_writer.mp3?v=2",
     text: "Hehehe~ Fixed a tiny typo on the Writer credit! Don't worry—look right below, I gave him the most iconic role in the whole show!",
   },
   target: {
     expr: "proud",
-    voice: "assets/voice/lulu_cm_target.mp3?v=1",
+    voice: "assets/voice/lulu_cm_target.mp3?v=2",
     text: "‘The Target’! Hey, without him none of these four worlds would even exist—though I'm still keeping the crown!",
   },
   finale: {
     expr: "happy",
-    voice: "assets/voice/lulu_cm_finale.mp3?v=1",
+    voice: "assets/voice/lulu_cm_finale.mp3?v=2",
     text: "And that's a wrap! Thanks again for reading Ritrovare la Vita—see you back at page one~!",
   },
 };
@@ -419,7 +419,7 @@ function beginCreditsRoll() {
 
   // First cheerful cue before Citra's cast rolls in
   setLuluExpression("proud", true);
-  playLuluVoice("assets/voice/lulu_cm_start.mp3?v=1", () => {
+  playLuluVoice("assets/voice/lulu_cm_start.mp3?v=2", () => {
     if (stage === "rolling" && commentaryQueue.length > 0 && !isPaused) {
       const nextKey = commentaryQueue.shift();
       queueNextTimer = setTimeout(() => {
