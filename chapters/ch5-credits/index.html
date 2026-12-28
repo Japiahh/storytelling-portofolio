@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <main class="credits-shell" id="creditsShell">
@@ -48,7 +48,7 @@
           <div class="roll-sub">End Credits</div>
         </header>
 
-        <!-- CAST (Citra spam gag!) -->
+        <!-- CAST (Citra spam + Rara + Gita + Lulu + The Target) -->
         <section class="roll-group" data-cue="cast-citra">
           <h2 class="roll-section-title">CAST</h2>
           <div class="credit-row">
@@ -87,42 +87,45 @@
             <span class="credit-role">Herself (Off the Clock)</span>
             <span class="credit-name">Citra</span>
           </div>
-        </section>
-
-        <!-- SPECIAL APPEARANCES -->
-        <section class="roll-group">
-          <h2 class="roll-section-title">SPECIAL APPEARANCES</h2>
-          <div class="credit-row" data-cue="cast-rara">
+          <div class="credit-row credit-row-spaced" data-cue="cast-rara">
             <span class="credit-role">Rara</span>
             <span class="credit-name">Rara</span>
           </div>
-          <div class="credit-row" data-cue="cast-gita">
+          <div class="credit-row credit-row-spaced" data-cue="cast-gita">
             <span class="credit-role">Machine Learning</span>
             <span class="credit-name">Gita</span>
           </div>
-          <div class="credit-row credit-row-lulu" data-cue="cast-lulu">
+          <div class="credit-row credit-row-lulu credit-row-spaced" data-cue="cast-lulu">
             <span class="credit-role">Princess of the Kingdom</span>
             <span class="credit-name">Lulu</span>
+          </div>
+          <div class="credit-row credit-row-spaced" data-cue="target">
+            <span class="credit-role">The Target</span>
+            <span class="credit-name">Mochamad Rizkyka Zainal Rafi’i</span>
           </div>
         </section>
 
         <!-- PRODUCTION & CRAFT -->
         <section class="roll-group">
           <h2 class="roll-section-title">PRODUCTION &amp; CRAFT</h2>
-          <div class="credit-row" data-cue="gemmie">
-            <span class="credit-role">Illustrator · Co-Writer · Music</span>
+          <div class="credit-row credit-row-spaced" data-cue="gemmie">
+            <span class="credit-role">Illustrator</span>
             <span class="credit-name">Gemmie</span>
           </div>
-          <div class="credit-row credit-row-writer" data-cue="writer">
+          <div class="credit-row credit-row-spaced">
+            <span class="credit-role">Co-Writer</span>
+            <span class="credit-name">Gemmie</span>
+          </div>
+          <div class="credit-row credit-row-spaced">
+            <span class="credit-role">Music</span>
+            <span class="credit-name">Gemmie</span>
+          </div>
+          <div class="credit-row credit-row-writer credit-row-spaced" data-cue="writer">
             <span class="credit-role">Writer &amp; Director</span>
             <span class="credit-name writer-gag">
               <span class="crossed-author">Mochamad Rizkyka Zainal Rafi’i</span>
               <span class="handwritten-lulu">Lulu!</span>
             </span>
-          </div>
-          <div class="credit-row" data-cue="target">
-            <span class="credit-role">The Target</span>
-            <span class="credit-name">Mochamad Rizkyka Zainal Rafi’i</span>
           </div>
           <p class="craft-honesty-note">
             Directed &amp; curated by Mochamad Rizkyka Zainal Rafi’i · Built in honest AI collaboration with Gemmie.
@@ -154,6 +157,6 @@
   </main>
 
   <script src="../../shared/pause_guard.js?v=2"></script>
-  <script src="credits.js?v=4"></script>
+  <script src="credits.js?v=5"></script>
 </body>
 </html>

@@ -92,7 +92,7 @@ const CREDIT_COMMENTARY = {
   writer: {
     expr: "tease",
     voice: "assets/voice/lulu_cm_writer.mp3?v=2",
-    text: "Hehehe~ Fixed a tiny typo on the Writer credit! Don't worry—look right below, I gave him the most iconic role in the whole show!",
+    text: "Hehehe~ Fixed a tiny typo on the Writer credit! Hey, don't complain—I already gave him 'The Target' up in the Cast!",
   },
   target: {
     expr: "proud",
@@ -522,8 +522,8 @@ function tick(now) {
     // 2. Smooth credits roll + cue triggers
     if (stage === "rolling" && rollViewport && rollTrack) {
       stopRollY = computeStopRollY();
-      const baseSpeed = dcW <= 768 ? 32 : 38;
-      const mult = fastForwardHeld ? 2.8 : 1.0;
+      const baseSpeed = dcW <= 768 ? 17 : 20;
+      const mult = fastForwardHeld ? 3.2 : 1.0;
       rollY += (baseSpeed * mult + wheelBoost) * dt;
       wheelBoost *= Math.exp(-6.5 * dt);
       if (Math.abs(wheelBoost) < 0.8) wheelBoost = 0;

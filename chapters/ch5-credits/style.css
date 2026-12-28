@@ -236,11 +236,11 @@ body {
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  padding: 0 12px 120px;
+  padding: 0 12px 140px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 72px;
+  gap: 96px;
   will-change: transform;
 }
 
@@ -301,6 +301,10 @@ body {
   align-items: baseline;
   gap: 24px;
   padding: 5px 0;
+}
+
+.credit-row-spaced {
+  margin-top: 42px;
 }
 
 .credit-role {
