@@ -141,7 +141,10 @@ let fastForwardHeld = false;
 let wheelBoost = 0;
 let finaleHoldElapsed = 0;
 const FINALE_HOLD_MS = 4000;
+const FINALE_MAX_WAIT_MS = 9600;
 const firedCues = new Set();
+let commentaryQueue = [];
+let queueNextTimer = null;
 
 // Ambient music-box audio
 let actx = null;
@@ -252,6 +255,10 @@ function setLuluExpression(expr, bounce = true) {
 
 function stopLuluVoice() {
   voicePausedByNav = false;
+  if (queueNextTimer) {
+    clearTimeout(queueNextTimer);
+    queueNextTimer = null;
+  }
   if (currentVoiceAudio) {
     try {
       currentVoiceAudio.pause();
@@ -261,7 +268,7 @@ function stopLuluVoice() {
   }
 }
 
-function playLuluVoice(src) {
+function playLuluVoice(src, onFinished) {
   stopLuluVoice();
   if (!soundEnabled || isPaused || !src) return;
   try {
@@ -269,7 +276,10 @@ function playLuluVoice(src) {
     audio.volume = 0.92;
     currentVoiceAudio = audio;
     const clearIfSame = () => {
-      if (currentVoiceAudio === audio) currentVoiceAudio = null;
+      if (currentVoiceAudio === audio) {
+        currentVoiceAudio = null;
+        if (typeof onFinished === "function") onFinished();
+      }
     };
     audio.addEventListener("ended", clearIfSame);
     audio.addEventListener("error", clearIfSame);
@@ -277,17 +287,45 @@ function playLuluVoice(src) {
   } catch (_) {}
 }
 
-function showCommentary(cueKey) {
+function playCommentaryNow(cueKey) {
   const item = CREDIT_COMMENTARY[cueKey];
   if (!item || !commentBubble || !commentLine) return;
   setLuluExpression(item.expr, true);
-  if (item.voice) playLuluVoice(item.voice);
+  if (item.voice) {
+    playLuluVoice(item.voice, () => {
+      if (stage === "rolling" && commentaryQueue.length > 0 && !isPaused) {
+        const nextKey = commentaryQueue.shift();
+        queueNextTimer = setTimeout(() => {
+          queueNextTimer = null;
+          if (stage === "rolling" && !isPaused) playCommentaryNow(nextKey);
+        }, 280);
+      }
+    });
+  }
   commentBubble.hidden = false;
   commentLine.textContent = item.text;
   commentBubble.classList.remove("is-pop");
   void commentBubble.offsetWidth;
   commentBubble.classList.add("is-pop");
   playCueChime();
+}
+
+function showCommentary(cueKey) {
+  if (!CREDIT_COMMENTARY[cueKey]) return;
+  // Finale or fast-forward overrides queue immediately; otherwise queue cleanly so Lulu finishes speaking!
+  if (cueKey === "finale") {
+    commentaryQueue = [];
+    playCommentaryNow(cueKey);
+    return;
+  }
+  if (soundEnabled && currentVoiceAudio && !fastForwardHeld && Math.abs(wheelBoost) < 40) {
+    if (!commentaryQueue.includes(cueKey)) {
+      commentaryQueue.push(cueKey);
+    }
+    return;
+  }
+  commentaryQueue = [];
+  playCommentaryNow(cueKey);
 }
 
 function showPreBeat(idx) {
@@ -363,6 +401,7 @@ function beginCreditsRoll() {
   isTyping = false;
   stage = "rolling";
   firedCues.clear();
+  commentaryQueue = [];
   finaleHoldElapsed = 0;
   wheelBoost = 0;
   startEncoreMusicBox();
@@ -380,7 +419,15 @@ function beginCreditsRoll() {
 
   // First cheerful cue before Citra's cast rolls in
   setLuluExpression("proud", true);
-  playLuluVoice("assets/voice/lulu_cm_start.mp3?v=1");
+  playLuluVoice("assets/voice/lulu_cm_start.mp3?v=1", () => {
+    if (stage === "rolling" && commentaryQueue.length > 0 && !isPaused) {
+      const nextKey = commentaryQueue.shift();
+      queueNextTimer = setTimeout(() => {
+        queueNextTimer = null;
+        if (stage === "rolling" && !isPaused) playCommentaryNow(nextKey);
+      }, 280);
+    }
+  });
   if (commentBubble && commentLine) {
     commentBubble.hidden = false;
     commentLine.textContent = "Roll it! Let's see if they spelled my title right~";
@@ -389,6 +436,7 @@ function beginCreditsRoll() {
 
 function replayCredits() {
   stopLuluVoice();
+  commentaryQueue = [];
   stage = "pre";
   preIdx = -1;
   firedCues.clear();
@@ -474,8 +522,8 @@ function tick(now) {
     // 2. Smooth credits roll + cue triggers
     if (stage === "rolling" && rollViewport && rollTrack) {
       stopRollY = computeStopRollY();
-      const baseSpeed = dcW <= 768 ? 44 : 52;
-      const mult = fastForwardHeld ? 2.6 : 1.0;
+      const baseSpeed = dcW <= 768 ? 32 : 38;
+      const mult = fastForwardHeld ? 2.8 : 1.0;
       rollY += (baseSpeed * mult + wheelBoost) * dt;
       wheelBoost *= Math.exp(-6.5 * dt);
       if (Math.abs(wheelBoost) < 0.8) wheelBoost = 0;
@@ -507,7 +555,8 @@ function tick(now) {
       }
     } else if (stage === "finaleHold") {
       finaleHoldElapsed += dt * 1000;
-      if (finaleHoldElapsed >= FINALE_HOLD_MS) {
+      const voiceDone = !currentVoiceAudio || !soundEnabled;
+      if ((finaleHoldElapsed >= FINALE_HOLD_MS && voiceDone) || finaleHoldElapsed >= FINALE_MAX_WAIT_MS) {
         returnToCover();
       }
     }

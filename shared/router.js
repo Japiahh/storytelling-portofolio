@@ -45,7 +45,7 @@ const CHAPTERS = {
   5: {
     id: 5,
     shortLabel: "CREDITS // LULU",
-    src: "chapters/ch5-credits/index.html?v=2",
+    src: "chapters/ch5-credits/index.html?v=3",
     accent: "#ffd65c",
     luluQuip: "Encore! Time to comment on the credits~",
   },
