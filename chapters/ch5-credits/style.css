@@ -383,7 +383,7 @@ body {
   color: rgba(236, 228, 210, 0.62);
 }
 
-/* Finale Sculpted White Vita Neural Collective Emblem + 4-Character White Lineup */
+/* Finale Sculpted White Vita Neural Collective Emblem + 4 Member Logos (Lulu, Citra, Rara, Gita) */
 .vita-finale-block {
   margin-top: 40px;
   padding: 24px 0 18px;
@@ -392,11 +392,11 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .vita-finale-logo {
-  width: clamp(118px, 14vw, 162px);
+  width: clamp(128px, 15.5vw, 174px);
   height: auto;
   display: block;
   filter:
@@ -412,28 +412,38 @@ body {
   color: #f4f6fb;
 }
 
-.vita-cast-lineup {
-  margin-top: 10px;
-  width: min(560px, 100%);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  gap: clamp(6px, 1vw, 14px);
-  padding: 0 4px;
+.vita-member-logos {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 2.8vw, 38px);
 }
 
-.vita-cast-char {
-  width: 100%;
+.vita-member-logo {
+  width: clamp(46px, 4.6vw, 62px);
   height: auto;
   display: block;
-  opacity: 0.94;
-  filter:
-    drop-shadow(0 8px 20px rgba(255, 255, 255, 0.12))
-    drop-shadow(0 0 12px rgba(220, 232, 255, 0.10));
+}
+
+.vml-lulu {
+  filter: drop-shadow(0 6px 16px rgba(255, 214, 92, 0.24));
+}
+
+.vml-citra {
+  filter: drop-shadow(0 6px 16px rgba(56, 184, 255, 0.24));
+}
+
+.vml-rara {
+  filter: drop-shadow(0 6px 16px rgba(235, 52, 62, 0.24));
+}
+
+.vml-gita {
+  filter: drop-shadow(0 6px 16px rgba(164, 104, 248, 0.26));
 }
 
 .vita-finale-sub {
-  margin-top: clamp(36px, 5.5vh, 58px);
+  margin-top: clamp(44px, 6.8vh, 72px);
   font-family: "JetBrains Mono", monospace;
   font-size: 10.5px;
   letter-spacing: 0.28em;
@@ -567,7 +577,7 @@ body {
   }
 
   .vita-finale-logo {
-    width: 96px;
+    width: 112px;
   }
 
   .vita-finale-name {
@@ -575,14 +585,17 @@ body {
     letter-spacing: 0.2em;
   }
 
-  .vita-cast-lineup {
-    margin-top: 6px;
-    gap: 4px;
-    padding: 0;
+  .vita-member-logos {
+    margin-top: 8px;
+    gap: 18px;
+  }
+
+  .vita-member-logo {
+    width: 42px;
   }
 
   .vita-finale-sub {
-    margin-top: 26px;
+    margin-top: 34px;
     font-size: 9.5px;
     letter-spacing: 0.2em;
   }
@@ -638,17 +651,20 @@ body {
   }
 
   .vita-finale-logo {
-    width: 84px;
+    width: 92px;
   }
 
-  .vita-cast-lineup {
-    width: min(360px, 100%);
-    margin-top: 4px;
-    gap: 6px;
+  .vita-member-logos {
+    margin-top: 6px;
+    gap: 18px;
+  }
+
+  .vita-member-logo {
+    width: 38px;
   }
 
   .vita-finale-sub {
-    margin-top: 18px;
+    margin-top: 24px;
   }
 
   .comment-bubble {
