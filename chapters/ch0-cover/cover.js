@@ -63,21 +63,13 @@ try {
 } catch (_) {}
 
 // =========================================================================
-// PAGE 1: 60FPS ANIMATED 4-CHARACTER STORYTELLING COVER GIMMICK
-//   - Top-Left (Gita): hands over the "Ritrovare la Vita" paper manuscript
-//     with violet-tipped hair, brooding gloomy vertical lines & shocked "?!"
-//   - Mid-Right (Lulu): swoops in to hijack/intercept the manuscript mid-handoff
-//     with golden-tipped hair & playful comic "XD" bubble
-//   - Lower-Right (Citra): reaches up to receive the script, cut off by Lulu,
-//     with cyan-tipped hair & throbbing anime anger vein emote
-//   - Bottom-Left (Rara): quiet floating "Zzz" manifestation sleeping off-screen
+// PAGE 1: 60FPS ANIMATED DIAGONAL HANDS + FLOATING HAIR + CELESTIAL LIGHT RAYS
 // =========================================================================
 const HAND_ASSETS = {
-  handGita:  "assets/cover_hand_gita_script.png?v=1",
-  handLulu:  "assets/cover_hand_lulu_snatch.png?v=1",
-  hairLulu:  "assets/cover_hair_lulu_right.png?v=1",
-  handCitra: "assets/cover_hand_citra_annoyed.png?v=1",
-  hairCitra: "assets/cover_hair_citra_fresh.png?v=1",
+  handLulu:  "assets/cover_hand_lulu.png?v=1",
+  handCitra: "assets/cover_hand_citra.png?v=1",
+  hairLulu:  "assets/cover_hair_lulu.png?v=1",
+  hairCitra: "assets/cover_hair_citra.png?v=1",
 };
 const handImgs = {};
 Object.keys(HAND_ASSETS).forEach((k) => {
@@ -105,14 +97,14 @@ window.addEventListener("mousemove", (e) => {
   mouse.ny = (e.clientY / window.innerHeight - 0.5) * 2;
 });
 
-const sparkMotes = Array.from({ length: 30 }, (_, idx) => ({
-  x: 0.08 + Math.random() * 0.84,
+const sparkMotes = Array.from({ length: 32 }, () => ({
+  x: 0.12 + Math.random() * 0.76,
   y: 0.14 + Math.random() * 0.72,
-  r: 1.2 + Math.random() * 2.3,
-  vx: (Math.random() - 0.5) * 0.011,
-  vy: -0.007 - Math.random() * 0.013,
+  r: 1.2 + Math.random() * 2.5,
+  vx: (Math.random() - 0.5) * 0.012,
+  vy: -0.008 - Math.random() * 0.014,
   ph: Math.random() * Math.PI * 2,
-  tone: idx % 3, // 0 = gold (Lulu), 1 = cyan (Citra), 2 = violet (Gita)
+  gold: Math.random() < 0.55,
 }));
 
 let hcW = 1280;
@@ -130,283 +122,6 @@ function resizeHandsCanvas() {
 }
 window.addEventListener("resize", resizeHandsCanvas);
 resizeHandsCanvas();
-
-// --- Anime Emote 1: Gita's Gloomy Aura + Shocked/Confused "?!" + Sweatdrop ---
-function drawGitaGloomAura(ctx, x, y, sc, t) {
-  ctx.save();
-  ctx.translate(x, y);
-
-  // Brooding deep violet-indigo gloom cloud (visible on both dark banner & white page)
-  const auraR = 165 * sc;
-  const gGrad = ctx.createRadialGradient(0, 12 * sc, 8 * sc, 0, 12 * sc, auraR);
-  gGrad.addColorStop(0.0, "rgba(44, 30, 88, 0.42)");
-  gGrad.addColorStop(0.45, "rgba(74, 54, 138, 0.24)");
-  gGrad.addColorStop(0.78, "rgba(92, 74, 152, 0.09)");
-  gGrad.addColorStop(1.0, "rgba(28, 20, 56, 0)");
-  ctx.fillStyle = gGrad;
-  ctx.beginPath();
-  ctx.arc(0, 12 * sc, auraR, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Classic vertical manga gloom / dread lines drifting steadily downward
-  const lineOffsets = [-86, -68, -50, -34, -18, -2, 14, 30, 48, 66, 84];
-  for (let i = 0; i < lineOffsets.length; i++) {
-    const lx = lineOffsets[i] * sc;
-    const len = (58 + (i % 3) * 28) * sc;
-    const drift = ((t * 15 + i * 21) % 42) * sc;
-    const topY = -74 * sc + drift;
-    const alpha = 0.52 + 0.30 * Math.sin(t * 2.2 + i * 0.85);
-    const lGrad = ctx.createLinearGradient(lx, topY, lx, topY + len);
-    lGrad.addColorStop(0.0, "rgba(72, 54, 142, 0)");
-    lGrad.addColorStop(0.24, `rgba(62, 46, 126, ${alpha.toFixed(3)})`);
-    lGrad.addColorStop(0.74, `rgba(34, 24, 76, ${(alpha * 0.96).toFixed(3)})`);
-    lGrad.addColorStop(1.0, "rgba(24, 16, 56, 0)");
-    ctx.strokeStyle = lGrad;
-    ctx.lineWidth = (2.2 + (i % 2) * 0.9) * sc;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(lx, topY);
-    ctx.lineTo(lx, topY + len);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawGitaShockEmote(ctx, x, y, sc, t) {
-  const shiverX = Math.sin(t * 22) * 1.1 * sc;
-  const bobY = Math.sin(t * 3.1) * 3.5 * sc;
-  ctx.save();
-  ctx.translate(x + shiverX, y + bobY);
-  ctx.rotate(-0.11 + Math.sin(t * 2.4) * 0.03);
-
-  // Subtle dark gloomy pill halo behind "?!" for crisp readability on black or white
-  const halo = ctx.createRadialGradient(0, 0, 4 * sc, 0, 0, 46 * sc);
-  halo.addColorStop(0.0, "rgba(28, 20, 56, 0.52)");
-  halo.addColorStop(1.0, "rgba(28, 20, 56, 0)");
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(0, 0, 46 * sc, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Sharp shocked "?!" manga glyph
-  ctx.font = `700 ${Math.round(32 * sc)}px "Cinzel", Georgia, serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 5.5 * sc;
-  ctx.strokeStyle = "#19132e";
-  ctx.strokeText("?!", 0, 0);
-
-  const txtGrad = ctx.createLinearGradient(0, -18 * sc, 0, 16 * sc);
-  txtGrad.addColorStop(0.0, "#f4efff");
-  txtGrad.addColorStop(0.65, "#cfc0ff");
-  txtGrad.addColorStop(1.0, "#8f75d8");
-  ctx.fillStyle = txtGrad;
-  ctx.fillText("?!", 0, 0);
-
-  // Animated anime sweatdrop beside "?!"
-  const dropPhase = (t * 0.72) % 1;
-  const dropAlpha = dropPhase < 0.15 ? dropPhase / 0.15 : dropPhase > 0.78 ? (1 - dropPhase) / 0.22 : 1;
-  const dx = 28 * sc;
-  const dy = (-8 + dropPhase * 20) * sc;
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, Math.min(1, dropAlpha * 0.92));
-  ctx.translate(dx, dy);
-  ctx.beginPath();
-  ctx.moveTo(0, -11 * sc);
-  ctx.bezierCurveTo(6.5 * sc, -2 * sc, 7.5 * sc, 5 * sc, 0, 9 * sc);
-  ctx.bezierCurveTo(-7.5 * sc, 5 * sc, -6.5 * sc, -2 * sc, 0, -11 * sc);
-  ctx.closePath();
-  ctx.fillStyle = "#c8dcff";
-  ctx.fill();
-  ctx.lineWidth = 1.8 * sc;
-  ctx.strokeStyle = "#262042";
-  ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.beginPath();
-  ctx.arc(-2 * sc, 1.5 * sc, 1.7 * sc, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.restore();
-}
-
-// --- Anime Emote 2: Lulu's Mischievous "XD" Speech Bubble ---
-function drawLuluXdBubble(ctx, x, y, sc, t) {
-  const bounceY = Math.sin(t * 3.8) * 4.5 * sc;
-  const tilt = 0.08 + Math.sin(t * 2.9) * 0.045;
-  const pop = 1 + 0.045 * Math.pow(Math.max(0, Math.sin(t * 2.8)), 4);
-
-  ctx.save();
-  ctx.translate(x, y + bounceY);
-  ctx.rotate(tilt);
-  ctx.scale(pop, pop);
-
-  const bw = 78 * sc;
-  const bh = 46 * sc;
-  const r = 14 * sc;
-
-  const traceBubble = (ox, oy) => {
-    const lx = -bw * 0.5 + ox;
-    const ty = -bh * 0.5 + oy;
-    const rx = bw * 0.5 + ox;
-    const by = bh * 0.5 + oy;
-    ctx.beginPath();
-    ctx.moveTo(lx + r, ty);
-    ctx.lineTo(rx - r, ty);
-    ctx.quadraticCurveTo(rx, ty, rx, ty + r);
-    ctx.lineTo(rx, by - r);
-    ctx.quadraticCurveTo(rx, by, rx - r, by);
-    // Snappy comic tail pointing down-right toward Lulu's side
-    ctx.lineTo(ox + 20 * sc, by);
-    ctx.lineTo(ox + 28 * sc, by + 13 * sc);
-    ctx.lineTo(ox + 8 * sc, by);
-    ctx.lineTo(lx + r, by);
-    ctx.quadraticCurveTo(lx, by, lx, by - r);
-    ctx.lineTo(lx, ty + r);
-    ctx.quadraticCurveTo(lx, ty, lx + r, ty);
-    ctx.closePath();
-  };
-
-  // Golden chaotic comic offset shadow
-  traceBubble(4 * sc, 4 * sc);
-  ctx.fillStyle = "#ffd65c";
-  ctx.fill();
-
-  // Crisp parchment-white bubble fill + bold ink outline
-  traceBubble(0, 0);
-  ctx.fillStyle = "#fffdf6";
-  ctx.fill();
-  ctx.lineWidth = 2.6 * sc;
-  ctx.strokeStyle = "#141418";
-  ctx.lineJoin = "round";
-  ctx.stroke();
-
-  // Bold cheeky "XD"
-  ctx.font = `700 ${Math.round(25 * sc)}px "Caveat", "Inter", sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#141418";
-  ctx.fillText("XD", -1 * sc, 1 * sc);
-
-  // Tiny playful golden chaos sparkles dancing around the bubble
-  const spPulse = 0.65 + 0.35 * Math.sin(t * 5.2);
-  const drawMiniStar = (sx, sy, sr) => {
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.fillStyle = `rgba(255, 214, 92, ${spPulse.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.moveTo(0, -sr);
-    ctx.quadraticCurveTo(0, 0, sr, 0);
-    ctx.quadraticCurveTo(0, 0, 0, sr);
-    ctx.quadraticCurveTo(0, 0, -sr, 0);
-    ctx.quadraticCurveTo(0, 0, 0, -sr);
-    ctx.fill();
-    ctx.restore();
-  };
-  drawMiniStar(-bw * 0.56, -bh * 0.42, 7.5 * sc);
-  drawMiniStar(bw * 0.56, -bh * 0.34, 5.5 * sc);
-
-  ctx.restore();
-}
-
-// --- Anime Emote 3: Citra's Throbbing Crimson Anger Vein ("💢") ---
-function drawCitraAngerEmote(ctx, x, y, sc, t) {
-  // Sharp irritated heartbeat throb
-  const beat = Math.pow(Math.max(0, Math.sin(t * 4.4)), 6);
-  const pulse = 1 + 0.17 * beat;
-  const jitterX = beat > 0.35 ? Math.sin(t * 48) * 1.4 * sc : 0;
-
-  ctx.save();
-  ctx.translate(x + jitterX, y);
-  ctx.rotate(0.14);
-  ctx.scale(pulse, pulse);
-
-  const arm = 16 * sc;
-  const gap = 4.6 * sc;
-
-  const strokeVein = (color, width) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    // 4 classic symmetrical anime anger-vein corner arcs
-    for (let q = 0; q < 4; q++) {
-      ctx.save();
-      ctx.rotate((q * Math.PI) / 2);
-      ctx.beginPath();
-      ctx.moveTo(gap, arm);
-      ctx.quadraticCurveTo(gap, gap, arm, gap);
-      ctx.stroke();
-      ctx.restore();
-    }
-  };
-
-  // White outer outline so it pops cleanly over plaid cuff or light backdrop
-  strokeVein("#ffffff", 7.6 * sc);
-  strokeVein("#8e1b26", 5.2 * sc);
-  strokeVein("#ef3b4a", 3.2 * sc);
-
-  // Subtle frustrated pop ticks on peak beat
-  if (beat > 0.12) {
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, beat * 1.15);
-    ctx.strokeStyle = "#e63946";
-    ctx.lineWidth = 2.0 * sc;
-    ctx.lineCap = "round";
-    const r0 = 21 * sc;
-    const r1 = 27 * sc;
-    [0.75, 2.35, 3.9, 5.5].forEach((ang) => {
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
-      ctx.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
-// --- Anime Emote 4: Rara's Quiet Floating "Zzz" in Bottom-Left Corner ---
-function drawRaraSleepZzz(ctx, baseX, baseY, sc, t) {
-  ctx.save();
-  // Keep all 3 letters ("Z", "z", "z") perpetually readable as a cohesive sleepy diagonal trail
-  const letters = [
-    { ch: "Z", ox: 0,  oy: 0,   size: 32, ph: 0.0,  rot: -0.14 },
-    { ch: "z", ox: 22, oy: -20, size: 25, ph: 1.15, rot: -0.06 },
-    { ch: "z", ox: 41, oy: -38, size: 19, ph: 2.3,  rot: 0.04 },
-  ];
-
-  for (let i = 0; i < letters.length; i++) {
-    const item = letters[i];
-    const waveY = Math.sin(t * 1.45 - item.ph) * 5.5 * sc;
-    const waveX = Math.cos(t * 1.15 - item.ph) * 2.5 * sc;
-    const pulseA = 0.72 + 0.24 * (0.5 + 0.5 * Math.sin(t * 1.45 - item.ph));
-
-    ctx.save();
-    ctx.globalAlpha = pulseA;
-    ctx.translate(baseX + item.ox * sc + waveX, baseY + item.oy * sc + waveY);
-    ctx.rotate(item.rot + Math.sin(t * 1.2 - item.ph) * 0.06);
-
-    ctx.font = `700 ${Math.round(item.size * sc)}px "Caveat", Georgia, serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Subtle Rara crimson-red accent offset shadow
-    ctx.fillStyle = "rgba(196, 42, 58, 0.52)";
-    ctx.fillText(item.ch, 2.2 * sc, 2.2 * sc);
-
-    // Crisp off-white halo + dark charcoal sleepy ink
-    ctx.lineWidth = 3.0 * sc;
-    ctx.strokeStyle = "rgba(246, 244, 238, 0.94)";
-    ctx.strokeText(item.ch, 0, 0);
-    ctx.fillStyle = "#261a20";
-    ctx.fillText(item.ch, 0, 0);
-    ctx.restore();
-  }
-  ctx.restore();
-}
 
 let lastFrameTime = performance.now();
 let handsLoopActive = true;
@@ -429,168 +144,90 @@ function renderCoverHands(now) {
   if (hctx && currentPage === 0) {
     hctx.clearRect(0, 0, hcW, hcH);
 
+    // Diagonal Creation-of-Adam composition:
+    //   - Lulu's black-gloved hand & golden hair descend diagonally from the TOP-LEFT black corner!
+    //   - Citra's plaid-cuff hand & cyan hair ascend diagonally from the LOWER-RIGHT white corner!
+    const bannerBottomY = hcH * 0.4167;
     const isPortrait = hcW < hcH;
-    const isShortLandscape = !isPortrait && hcH <= 500;
-    const bannerBottomY = hcH * (isPortrait ? 0.42 : isShortLandscape ? 0.44 : 0.4167);
-    const sc = isPortrait
-      ? Math.max(0.68, Math.min(0.92, hcW / 440))
-      : Math.max(0.65, Math.min(1.18, Math.min(hcW / 1280, hcH / 720)));
+    const diagAngle = ((isPortrait ? 28 : 18.5) * Math.PI) / 180;
+    const drawW = isPortrait ? Math.max(hcW * 1.55, hcH * 0.90) : Math.max(hcW * 1.18, hcH * 1.98);
+    const drawH = drawW * (9 / 16);
+    const sparkX = hcW * 0.502 - mouse.sx * 6;
+    const sparkY = bannerBottomY + hcH * 0.036 - mouse.sy * 4;
+    const pulse = 0.72 + 0.28 * Math.sin(t * 2.1);
 
-    // Center focal point where Lulu intercepts Gita's "Ritrovare la Vita" script!
-    const interceptX = hcW * (isPortrait ? 0.50 : 0.46) - mouse.sx * 5;
-    const interceptY = bannerBottomY + hcH * (isPortrait ? 0.03 : 0.055) - mouse.sy * 4;
-    const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
-
-    // 1. Subtle Volumetric Celestial Rays behind the script handoff
+    // 1. Subtle Volumetric Celestial Light Rays radiating from between the fingertips
     hctx.save();
     for (let i = 0; i < 4; i++) {
-      const ang = -0.48 + i * 0.32 + Math.sin(t * 0.65 + i * 1.3) * 0.04;
+      const ang = -0.52 + i * 0.35 + Math.sin(t * 0.65 + i * 1.3) * 0.05;
       hctx.save();
-      hctx.translate(interceptX, interceptY);
+      hctx.translate(sparkX, sparkY);
       hctx.rotate(ang);
-      const rayH = Math.max(hcW, hcH) * 0.55;
-      const rayGrad = hctx.createLinearGradient(0, -rayH * 0.72, 0, rayH * 0.5);
+      const rayGrad = hctx.createLinearGradient(0, -drawH * 0.52, 0, drawH * 0.36);
       rayGrad.addColorStop(0.0, "rgba(255, 232, 168, 0)");
-      rayGrad.addColorStop(0.45, `rgba(255, 228, 152, ${(0.095 * pulse).toFixed(3)})`);
-      rayGrad.addColorStop(0.68, `rgba(168, 146, 235, ${(0.065 * pulse).toFixed(3)})`);
+      rayGrad.addColorStop(0.42, `rgba(255, 236, 182, ${(0.11 * pulse).toFixed(3)})`);
+      rayGrad.addColorStop(0.62, `rgba(174, 224, 255, ${(0.07 * pulse).toFixed(3)})`);
       rayGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
       hctx.fillStyle = rayGrad;
-      hctx.fillRect(-24 * sc, -rayH * 0.72, 48 * sc, rayH * 1.22);
+      hctx.fillRect(-28, -drawH * 0.52, 56, drawH * 0.88);
       hctx.restore();
     }
     hctx.restore();
 
-    // Shared organic motion waves
-    const gitaTremble = Math.sin(t * 14) * 0.9 * sc;
-    const gitaBreathY = Math.sin(t * 1.35) * 3.8 * sc;
-    const luluSnatchX = -Math.sin(t * 2.6) * 7.5 * sc;
-    const luluSnatchY = Math.sin(t * 2.6 + 0.8) * 3.2 * sc;
-    const citraBeat = Math.pow(Math.max(0, Math.sin(t * 4.4)), 6);
-    const citraTwitch = citraBeat * 3.2 * sc;
-    const citraBreathY = Math.sin(t * 1.5 + 1.4) * 3.5 * sc;
+    const reachWave = Math.sin(t * 1.15);
+    const breathPerp = Math.sin(t * 1.45) * 4.5;
+    const hairWaveL = Math.sin(t * 1.65 + 0.4) * 6.5;
+    const hairWaveR = Math.sin(t * 1.55 + 1.8) * 6.5;
 
-    // -----------------------------------------------------------------------
-    // LAYER A: GITA (Top-Left — Gloomy Aura + "Ritrovare la Vita" Script, NO Hair)
-    // -----------------------------------------------------------------------
-    const gitaW = isPortrait
-      ? hcW * 0.98
-      : Math.min(hcW * 0.72, Math.max(hcH * 1.24, hcW * 0.62));
-    const gitaH = gitaW * (9 / 16);
-    const gitaX = isPortrait ? -hcW * 0.05 : -hcW * 0.01;
-    const gitaY = isPortrait ? hcH * 0.21 : hcH * (isShortLandscape ? 0.04 : 0.055);
-    const gitaRot = (isPortrait ? -3 : -5.5) * (Math.PI / 180);
+    hctx.save();
+    hctx.translate(sparkX, sparkY);
+    hctx.rotate(diagAngle);
 
-    // A1. Gita's brooding violet gloom aura & vertical dread lines behind her sleeve & wrist
-    drawGitaGloomAura(
-      hctx,
-      gitaX + gitaW * 0.23 - mouse.sx * 6,
-      gitaY + gitaH * 0.44 - mouse.sy * 4,
-      sc * (isPortrait ? 0.85 : 1.06),
-      t
-    );
+    const ox = -drawW * 0.5005;
+    const oy = -drawH * 0.496;
 
-    // A2. Gita's diamond-blazer arm handing over the "Ritrovare la Vita" manuscript
-    if (handImgs.handGita && handImgs.handGita.complete && handImgs.handGita.naturalWidth > 0) {
-      hctx.save();
-      hctx.translate(
-        gitaX + gitaTremble - mouse.sx * 7,
-        gitaY + gitaBreathY - mouse.sy * 4
-      );
-      hctx.rotate(gitaRot);
-      hctx.drawImage(handImgs.handGita, 0, 0, gitaW, gitaH);
-      hctx.restore();
-    }
-
-    // -----------------------------------------------------------------------
-    // LAYER B: CITRA (Bottom-Right Corner — Fresh Cyan Hair + Annoyed Diagonal Arm)
-    // -----------------------------------------------------------------------
-    const citraW = isPortrait
-      ? hcW * 0.98
-      : Math.min(hcW * 0.66, Math.max(hcH * 1.14, hcW * 0.56));
-    const citraH = citraW * (9 / 16);
-    const citraLeft = hcW - citraW + hcW * (isPortrait ? 0.04 : 0.015);
-    const citraTop = hcH - citraH + hcH * (isPortrait ? -0.14 : 0.025);
-
-    // B1. Citra's fresh cyan-tipped hair sweeping cleanly from the bottom-right corner
-    if (handImgs.hairCitra && handImgs.hairCitra.complete && handImgs.hairCitra.naturalWidth > 0) {
-      hctx.save();
-      const chW = citraW * (isPortrait ? 0.84 : 0.82);
-      const chH = chW * (9 / 16);
-      const chLeft = hcW - chW + hcW * 0.01;
-      const chTop = hcH - chH + hcH * (isPortrait ? -0.16 : 0.02);
-      hctx.translate(
-        chLeft - mouse.sx * 10,
-        chTop + Math.sin(t * 1.65 + 1.8) * 5 * sc - mouse.sy * 5
-      );
-      hctx.drawImage(handImgs.hairCitra, 0, 0, chW, chH);
-      hctx.restore();
-    }
-
-    // B2. Citra's fresh annoyed plaid-cuffed hand rising diagonally from bottom-right
-    if (handImgs.handCitra && handImgs.handCitra.complete && handImgs.handCitra.naturalWidth > 0) {
-      hctx.save();
-      hctx.translate(
-        citraLeft - citraTwitch - mouse.sx * 8,
-        citraTop + citraBreathY - mouse.sy * 4
-      );
-      hctx.drawImage(handImgs.handCitra, 0, 0, citraW, citraH);
-      hctx.restore();
-    }
-
-    // -----------------------------------------------------------------------
-    // LAYER C: LULU (Upper-Mid Right — Fresh Golden Hair + Snatching Hand ABOVE Citra)
-    // -----------------------------------------------------------------------
-    const luluW = isPortrait
-      ? hcW * 1.02
-      : Math.min(hcW * 0.88, Math.max(hcH * 1.50, hcW * 0.76));
-    const luluH = luluW * (9 / 16);
-    const luluRightX = hcW + hcW * (isPortrait ? 0.04 : 0.018);
-    const luluTopY = isPortrait ? hcH * 0.21 : hcH * (isShortLandscape ? 0.04 : 0.055);
-    const luluRot = (isPortrait ? 2 : 1.5) * (Math.PI / 180);
-
-    // C1. Lulu's fresh golden-tipped hair sweeping playfully from the upper-right edge
     if (handImgs.hairLulu && handImgs.hairLulu.complete && handImgs.hairLulu.naturalWidth > 0) {
       hctx.save();
-      const lhW = luluW * (isPortrait ? 0.62 : 0.56);
-      const lhH = lhW * (9 / 16);
-      const lhLeft = hcW - lhW + hcW * 0.01;
-      const lhTop = isPortrait ? hcH * 0.23 : hcH * (isShortLandscape ? 0.14 : 0.16);
-      hctx.translate(
-        lhLeft - mouse.sx * 11,
-        lhTop + Math.sin(t * 1.7 + 0.8) * 5 * sc - mouse.sy * 5
-      );
-      hctx.drawImage(handImgs.hairLulu, 0, 0, lhW, lhH);
+      hctx.translate(ox + reachWave * 3.5 - mouse.sx * 12, oy + hairWaveL - mouse.sy * 6);
+      hctx.drawImage(handImgs.hairLulu, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+    if (handImgs.hairCitra && handImgs.hairCitra.complete && handImgs.hairCitra.naturalWidth > 0) {
+      hctx.save();
+      hctx.translate(ox - reachWave * 3.5 - mouse.sx * 12, oy + hairWaveR - mouse.sy * 6);
+      hctx.drawImage(handImgs.hairCitra, 0, 0, drawW, drawH);
       hctx.restore();
     }
 
-    // C2. Lulu's black fingerless-gloved hand darting right toward the manuscript corner!
     if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
       hctx.save();
-      hctx.translate(
-        luluRightX + luluSnatchX - mouse.sx * 8,
-        luluTopY + luluH * 0.52 + luluSnatchY - mouse.sy * 4
-      );
-      hctx.rotate(luluRot);
-      hctx.drawImage(handImgs.handLulu, -luluW, -luluH * 0.52, luluW, luluH);
+      hctx.translate(ox + reachWave * 6.5 - mouse.sx * 8, oy + breathPerp - mouse.sy * 4);
+      hctx.drawImage(handImgs.handLulu, 0, 0, drawW, drawH);
       hctx.restore();
     }
+    if (handImgs.handCitra && handImgs.handCitra.complete && handImgs.handCitra.naturalWidth > 0) {
+      hctx.save();
+      hctx.translate(ox - reachWave * 6.5 - mouse.sx * 8, oy - breathPerp * 0.85 - mouse.sy * 4);
+      hctx.drawImage(handImgs.handCitra, 0, 0, drawW, drawH);
+      hctx.restore();
+    }
+    hctx.restore();
 
-    // C3. Mischievous golden snatch spark right where Lulu's pinching fingers meet the script corner!
-    const sparkX = gitaX + gitaW * (isPortrait ? 0.50 : 0.54) - mouse.sx * 6;
-    const sparkY = gitaY + gitaH * (isPortrait ? 0.50 : 0.48) - mouse.sy * 4;
+    // 4. Delicate Celestial Creation Spark
     hctx.save();
-    const glowR = (30 + 10 * pulse) * sc;
+    const glowR = 46 + 14 * pulse;
     const spG = hctx.createRadialGradient(sparkX, sparkY, 1, sparkX, sparkY, glowR);
-    spG.addColorStop(0.0, `rgba(255, 248, 218, ${(0.88 * pulse).toFixed(3)})`);
-    spG.addColorStop(0.38, `rgba(255, 214, 92, ${(0.42 * pulse).toFixed(3)})`);
-    spG.addColorStop(1.0, "rgba(255, 214, 92, 0)");
+    spG.addColorStop(0.0, `rgba(255, 250, 232, ${(0.95 * pulse).toFixed(3)})`);
+    spG.addColorStop(0.28, `rgba(255, 222, 134, ${(0.45 * pulse).toFixed(3)})`);
+    spG.addColorStop(0.65, `rgba(148, 214, 255, ${(0.16 * pulse).toFixed(3)})`);
+    spG.addColorStop(1.0, "rgba(255, 255, 255, 0)");
     hctx.fillStyle = spG;
     hctx.beginPath();
     hctx.arc(sparkX, sparkY, glowR, 0, Math.PI * 2);
     hctx.fill();
 
-    const sr = (7 + 3.5 * pulse) * sc;
-    hctx.fillStyle = `rgba(255, 250, 234, ${(0.9 * pulse).toFixed(3)})`;
+    const sr = 8 + 4 * pulse;
+    hctx.fillStyle = `rgba(255, 252, 242, ${(0.88 * pulse).toFixed(3)})`;
     hctx.beginPath();
     hctx.moveTo(sparkX, sparkY - sr);
     hctx.quadraticCurveTo(sparkX, sparkY, sparkX + sr * 0.85, sparkY);
@@ -600,63 +237,19 @@ function renderCoverHands(now) {
     hctx.fill();
     hctx.restore();
 
-    // -----------------------------------------------------------------------
-    // LAYER D: ALL 4 CHARACTER EMOTES (Foreground Crisp Anime Storytelling!)
-    // -----------------------------------------------------------------------
-    // 1. Gita's shocked/confused "?!" + sweatdrop near her forearm/wrist
-    drawGitaShockEmote(
-      hctx,
-      gitaX + gitaW * (isPortrait ? 0.30 : 0.285) - mouse.sx * 6,
-      gitaY + gitaH * (isPortrait ? 0.26 : 0.31) - mouse.sy * 4,
-      sc * (isPortrait ? 0.88 : 1.0),
-      t
-    );
-
-    // 2. Lulu's cheeky "XD" speech bubble from her side (right-upper, below DIRECT CV)
-    drawLuluXdBubble(
-      hctx,
-      hcW * (isPortrait ? 0.77 : 0.785) - mouse.sx * 7,
-      hcH * (isPortrait ? 0.27 : isShortLandscape ? 0.23 : 0.24) - mouse.sy * 4,
-      sc * (isPortrait ? 0.88 : 1.0),
-      t
-    );
-
-    // 3. Citra's throbbing crimson anger vein ("💢") right beside her fresh annoyed hand/cuff
-    drawCitraAngerEmote(
-      hctx,
-      citraLeft + citraW * (isPortrait ? 0.56 : 0.585) - mouse.sx * 7,
-      citraTop + citraH * (isPortrait ? 0.72 : 0.66) - mouse.sy * 4,
-      sc * (isPortrait ? 0.90 : 1.02),
-      t
-    );
-
-    // 4. Rara's quiet "Zzz" manifestation drifting lazily in the bottom-left corner
-    drawRaraSleepZzz(
-      hctx,
-      hcW * (isPortrait ? 0.08 : 0.055),
-      hcH * (isPortrait ? 0.71 : 0.89),
-      sc * (isPortrait ? 0.92 : 1.06),
-      t
-    );
-
-    // -----------------------------------------------------------------------
-    // LAYER E: Floating Gold (Lulu), Cyan (Citra) & Violet (Gita) Dust Motes
-    // -----------------------------------------------------------------------
+    // 5. Floating Gold & Cyan Dust Motes
     hctx.save();
     for (let i = 0; i < sparkMotes.length; i++) {
       const m = sparkMotes[i];
       m.x += m.vx * dt;
       m.y += m.vy * dt;
-      if (m.y < 0.06) { m.y = 0.88; m.x = 0.08 + Math.random() * 0.84; }
+      if (m.y < 0.06) { m.y = 0.88; m.x = 0.10 + Math.random() * 0.80; }
       if (m.x < 0.04) m.x = 0.96;
       if (m.x > 0.96) m.x = 0.04;
       const tw = 0.30 + 0.70 * (0.5 + 0.5 * Math.sin(t * 2.2 + m.ph));
-      hctx.fillStyle =
-        m.tone === 0
-          ? `rgba(246, 208, 114, ${(0.58 * tw).toFixed(3)})`
-          : m.tone === 1
-          ? `rgba(126, 204, 248, ${(0.48 * tw).toFixed(3)})`
-          : `rgba(168, 138, 242, ${(0.46 * tw).toFixed(3)})`;
+      hctx.fillStyle = m.gold
+        ? `rgba(246, 208, 114, ${(0.62 * tw).toFixed(3)})`
+        : `rgba(126, 204, 248, ${(0.52 * tw).toFixed(3)})`;
       hctx.beginPath();
       hctx.arc(m.x * hcW, m.y * hcH, m.r, 0, Math.PI * 2);
       hctx.fill();
