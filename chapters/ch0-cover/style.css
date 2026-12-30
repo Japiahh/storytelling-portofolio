@@ -336,29 +336,6 @@ body.in-ch1-reveal .cover-stage {
   color: #e8c474;
 }
 
-.qcv-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 1px solid rgba(110, 231, 165, 0.34);
-  background: rgba(24, 72, 48, 0.38);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #8df2bd;
-}
-
-.qcv-status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #5ef0a5;
-  box-shadow: 0 0 8px rgba(94, 240, 165, 0.85);
-}
-
 .qcv-name {
   font-family: "Cinzel", Georgia, serif;
   font-size: clamp(20px, 2.35vw, 26px);

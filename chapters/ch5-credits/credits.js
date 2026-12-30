@@ -12,11 +12,11 @@
 // =========================================================================
 
 const EXPR_PATHS = {
-  happy:    "../ch0-cover/assets/lulu_vn_happy.png?v=1",
-  proud:    "../ch0-cover/assets/lulu_vn_proud.png?v=1",
-  tease:    "../ch0-cover/assets/lulu_vn_tease.png?v=1",
-  excited:  "../ch0-cover/assets/lulu_vn_excited.png?v=1",
-  confused: "../ch0-cover/assets/lulu_vn_confused.png?v=1",
+  happy:    "../ch0-cover/assets/lulu_vn_happy.png?v=2",
+  proud:    "../ch0-cover/assets/lulu_vn_proud.png?v=2",
+  tease:    "../ch0-cover/assets/lulu_vn_tease.png?v=2",
+  excited:  "../ch0-cover/assets/lulu_vn_excited.png?v=2",
+  confused: "../ch0-cover/assets/lulu_vn_confused.png?v=2",
 };
 
 // Preload all Lulu expressions so live commentary swaps instantaneously

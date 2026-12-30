@@ -10,7 +10,7 @@ const CHAPTERS = {
   0: {
     id: 0,
     shortLabel: "COVER // LULU",
-    src: "chapters/ch0-cover/index.html?v=34",
+    src: "chapters/ch0-cover/index.html?v=35",
     accent: "#ffd65c",
     luluQuip: "Scroll down for the backstage story~",
   },
@@ -24,7 +24,7 @@ const CHAPTERS = {
   2: {
     id: 2,
     shortLabel: "CH.02 // THE TRAIN",
-    src: "chapters/ch2-train/index.html?v=65",
+    src: "chapters/ch2-train/index.html?v=66",
     accent: "#8db2ff",
     luluQuip: "Ch.02: Look! Rara is sleeping again!",
   },
@@ -45,7 +45,7 @@ const CHAPTERS = {
   5: {
     id: 5,
     shortLabel: "CREDITS // LULU",
-    src: "chapters/ch5-credits/index.html?v=5",
+    src: "chapters/ch5-credits/index.html?v=6",
     accent: "#ffd65c",
     luluQuip: "Encore! Time to comment on the credits~",
   },

@@ -80,11 +80,11 @@ Object.keys(HAND_ASSETS).forEach((k) => {
 
 // Preload all 5 Lulu VN expressions for instant zero-flicker swaps
 const LULU_SPRITES = {
-  proud:    "assets/lulu_vn_proud.png?v=1",
-  tease:    "assets/lulu_vn_tease.png?v=1",
-  confused: "assets/lulu_vn_confused.png?v=1",
-  excited:  "assets/lulu_vn_excited.png?v=1",
-  happy:    "assets/lulu_vn_happy.png?v=1",
+  proud:    "assets/lulu_vn_proud.png?v=2",
+  tease:    "assets/lulu_vn_tease.png?v=2",
+  confused: "assets/lulu_vn_confused.png?v=2",
+  excited:  "assets/lulu_vn_excited.png?v=2",
+  happy:    "assets/lulu_vn_happy.png?v=2",
 };
 Object.values(LULU_SPRITES).forEach((src) => {
   const im = new Image();
