@@ -74,11 +74,10 @@ try {
 // =========================================================================
 const HAND_ASSETS = {
   handGita:  "assets/cover_hand_gita_script.png?v=1",
-  hairGita:  "assets/cover_hair_gita.png?v=1",
   handLulu:  "assets/cover_hand_lulu_snatch.png?v=1",
-  hairLulu:  "assets/cover_hair_lulu.png?v=1",
-  handCitra: "assets/cover_hand_citra.png?v=1",
-  hairCitra: "assets/cover_hair_citra.png?v=1",
+  hairLulu:  "assets/cover_hair_lulu_right.png?v=1",
+  handCitra: "assets/cover_hand_citra_annoyed.png?v=1",
+  hairCitra: "assets/cover_hair_citra_fresh.png?v=1",
 };
 const handImgs = {};
 Object.keys(HAND_ASSETS).forEach((k) => {
@@ -471,38 +470,26 @@ function renderCoverHands(now) {
     const citraBreathY = Math.sin(t * 1.5 + 1.4) * 3.5 * sc;
 
     // -----------------------------------------------------------------------
-    // LAYER A: GITA (Top-Left — Gloomy Aura + Violet Hair + "Ritrovare la Vita" Script)
+    // LAYER A: GITA (Top-Left — Gloomy Aura + "Ritrovare la Vita" Script, NO Hair)
     // -----------------------------------------------------------------------
-    const gitaW = isPortrait ? hcW * 0.98 : Math.min(hcW * 0.72, hcH * 1.28);
+    const gitaW = isPortrait
+      ? hcW * 0.98
+      : Math.min(hcW * 0.72, Math.max(hcH * 1.24, hcW * 0.62));
     const gitaH = gitaW * (9 / 16);
-    const gitaX = isPortrait ? -hcW * 0.05 : -hcW * 0.015;
-    const gitaY = isPortrait ? hcH * 0.20 : hcH * (isShortLandscape ? 0.04 : 0.05);
-    const gitaRot = (isPortrait ? -3 : -6.5) * (Math.PI / 180);
+    const gitaX = isPortrait ? -hcW * 0.05 : -hcW * 0.01;
+    const gitaY = isPortrait ? hcH * 0.21 : hcH * (isShortLandscape ? 0.04 : 0.055);
+    const gitaRot = (isPortrait ? -3 : -5.5) * (Math.PI / 180);
 
     // A1. Gita's brooding violet gloom aura & vertical dread lines behind her sleeve & wrist
     drawGitaGloomAura(
       hctx,
       gitaX + gitaW * 0.23 - mouse.sx * 6,
-      gitaY + gitaH * 0.48 - mouse.sy * 4,
+      gitaY + gitaH * 0.44 - mouse.sy * 4,
       sc * (isPortrait ? 0.85 : 1.06),
       t
     );
 
-    // A2. Gita's silver-to-violet hair anchored seamlessly off the top-left edge
-    if (handImgs.hairGita && handImgs.hairGita.complete && handImgs.hairGita.naturalWidth > 0) {
-      hctx.save();
-      const hw = isPortrait ? hcW * 0.92 : gitaW * 0.96;
-      const hh = hw * (9 / 16);
-      hctx.translate(
-        gitaX - mouse.sx * 11,
-        (isPortrait ? hcH * 0.14 : -hh * 0.04) + Math.sin(t * 1.55 + 0.4) * 5 * sc - mouse.sy * 5
-      );
-      hctx.drawImage(handImgs.hairGita, 0, 0, hw, hh);
-      hctx.restore();
-    }
-
-    // A3. Gita's diamond-blazer arm handing over the "Ritrovare la Vita" manuscript
-    //     Rotated slightly upward so the paper stays 100% above the bottom epigraph!
+    // A2. Gita's diamond-blazer arm handing over the "Ritrovare la Vita" manuscript
     if (handImgs.handGita && handImgs.handGita.complete && handImgs.handGita.naturalWidth > 0) {
       hctx.save();
       hctx.translate(
@@ -515,68 +502,76 @@ function renderCoverHands(now) {
     }
 
     // -----------------------------------------------------------------------
-    // LAYER B: CITRA (Lower-Right — Cyan Hair + Plaid Arm Reaching Up, Annoyed!)
+    // LAYER B: CITRA (Bottom-Right Corner — Fresh Cyan Hair + Annoyed Diagonal Arm)
     // -----------------------------------------------------------------------
-    const citraW = isPortrait ? hcW * 1.08 : Math.min(hcW * 0.84, hcH * 1.48);
+    const citraW = isPortrait
+      ? hcW * 0.98
+      : Math.min(hcW * 0.66, Math.max(hcH * 1.14, hcW * 0.56));
     const citraH = citraW * (9 / 16);
-    const citraAnchorX = isPortrait ? hcW * 0.08 : hcW * 0.23;
-    const citraAnchorY = isPortrait ? hcH * 0.44 : hcH * (isShortLandscape ? 0.34 : 0.36);
-    const citraRot = (isPortrait ? 13 : 11) * (Math.PI / 180);
+    const citraLeft = hcW - citraW + hcW * (isPortrait ? 0.04 : 0.015);
+    const citraTop = hcH - citraH + hcH * (isPortrait ? -0.14 : 0.025);
 
-    // B1. Citra's cyan-tipped hair flowing from lower-right
+    // B1. Citra's fresh cyan-tipped hair sweeping cleanly from the bottom-right corner
     if (handImgs.hairCitra && handImgs.hairCitra.complete && handImgs.hairCitra.naturalWidth > 0) {
       hctx.save();
-      hctx.translate(citraAnchorX + citraW * 0.85 - mouse.sx * 11, citraAnchorY + citraH * 0.55 - mouse.sy * 6);
-      hctx.rotate(citraRot * 0.6);
-      hctx.drawImage(
-        handImgs.hairCitra,
-        -citraW * 0.85,
-        -citraH * 0.52 + Math.sin(t * 1.6 + 1.9) * 5.5 * sc,
-        citraW,
-        citraH
+      const chW = citraW * (isPortrait ? 0.84 : 0.82);
+      const chH = chW * (9 / 16);
+      const chLeft = hcW - chW + hcW * 0.01;
+      const chTop = hcH - chH + hcH * (isPortrait ? -0.16 : 0.02);
+      hctx.translate(
+        chLeft - mouse.sx * 10,
+        chTop + Math.sin(t * 1.65 + 1.8) * 5 * sc - mouse.sy * 5
       );
+      hctx.drawImage(handImgs.hairCitra, 0, 0, chW, chH);
       hctx.restore();
     }
 
-    // B2. Citra's plaid-cuffed hand reaching up toward the manuscript (halted & annoyed!)
+    // B2. Citra's fresh annoyed plaid-cuffed hand rising diagonally from bottom-right
     if (handImgs.handCitra && handImgs.handCitra.complete && handImgs.handCitra.naturalWidth > 0) {
       hctx.save();
       hctx.translate(
-        citraAnchorX + citraW * 0.82 - citraTwitch - mouse.sx * 8,
-        citraAnchorY + citraH * 0.52 + citraBreathY - mouse.sy * 4
+        citraLeft - citraTwitch - mouse.sx * 8,
+        citraTop + citraBreathY - mouse.sy * 4
       );
-      hctx.rotate(citraRot);
-      hctx.drawImage(handImgs.handCitra, -citraW * 0.82, -citraH * 0.52, citraW, citraH);
+      hctx.drawImage(handImgs.handCitra, 0, 0, citraW, citraH);
       hctx.restore();
     }
 
     // -----------------------------------------------------------------------
-    // LAYER C: LULU (Mid-Right — Swooping Right In to Snatch the Script!)
+    // LAYER C: LULU (Upper-Mid Right — Fresh Golden Hair + Snatching Hand ABOVE Citra)
     // -----------------------------------------------------------------------
-    const luluW = isPortrait ? hcW * 1.06 : Math.min(hcW * 0.94, hcH * 1.66);
+    const luluW = isPortrait
+      ? hcW * 1.02
+      : Math.min(hcW * 0.88, Math.max(hcH * 1.50, hcW * 0.76));
     const luluH = luluW * (9 / 16);
-    const luluRightX = hcW + hcW * (isPortrait ? 0.04 : 0.02);
-    const luluTopY = isPortrait ? hcH * 0.23 : hcH * (isShortLandscape ? 0.09 : 0.11);
-    const luluRot = (isPortrait ? -2 : -3.5) * (Math.PI / 180);
+    const luluRightX = hcW + hcW * (isPortrait ? 0.04 : 0.018);
+    const luluTopY = isPortrait ? hcH * 0.21 : hcH * (isShortLandscape ? 0.04 : 0.055);
+    const luluRot = (isPortrait ? 2 : 1.5) * (Math.PI / 180);
 
-    // C1. Lulu's golden-tipped hair mirrored on the right edge behind her snatching arm
+    // C1. Lulu's fresh golden-tipped hair sweeping playfully from the upper-right edge
     if (handImgs.hairLulu && handImgs.hairLulu.complete && handImgs.hairLulu.naturalWidth > 0) {
       hctx.save();
-      hctx.translate(luluRightX - mouse.sx * 11, luluTopY + Math.sin(t * 1.7 + 0.8) * 5.5 * sc - mouse.sy * 5);
-      hctx.scale(-1, 1);
-      hctx.drawImage(handImgs.hairLulu, 0, luluH * 0.04, luluW * 0.78, luluH * 0.78);
+      const lhW = luluW * (isPortrait ? 0.62 : 0.56);
+      const lhH = lhW * (9 / 16);
+      const lhLeft = hcW - lhW + hcW * 0.01;
+      const lhTop = isPortrait ? hcH * 0.23 : hcH * (isShortLandscape ? 0.14 : 0.16);
+      hctx.translate(
+        lhLeft - mouse.sx * 11,
+        lhTop + Math.sin(t * 1.7 + 0.8) * 5 * sc - mouse.sy * 5
+      );
+      hctx.drawImage(handImgs.hairLulu, 0, 0, lhW, lhH);
       hctx.restore();
     }
 
-    // C2. Lulu's black fingerless-gloved hand darting right onto the manuscript edge!
+    // C2. Lulu's black fingerless-gloved hand darting right toward the manuscript corner!
     if (handImgs.handLulu && handImgs.handLulu.complete && handImgs.handLulu.naturalWidth > 0) {
       hctx.save();
       hctx.translate(
         luluRightX + luluSnatchX - mouse.sx * 8,
-        luluTopY + luluH * 0.48 + luluSnatchY - mouse.sy * 4
+        luluTopY + luluH * 0.52 + luluSnatchY - mouse.sy * 4
       );
       hctx.rotate(luluRot);
-      hctx.drawImage(handImgs.handLulu, -luluW, -luluH * 0.48, luluW, luluH);
+      hctx.drawImage(handImgs.handLulu, -luluW, -luluH * 0.52, luluW, luluH);
       hctx.restore();
     }
 
@@ -621,16 +616,16 @@ function renderCoverHands(now) {
     drawLuluXdBubble(
       hctx,
       hcW * (isPortrait ? 0.77 : 0.785) - mouse.sx * 7,
-      luluTopY + luluH * (isPortrait ? 0.16 : 0.21) - mouse.sy * 4,
+      hcH * (isPortrait ? 0.27 : isShortLandscape ? 0.23 : 0.24) - mouse.sy * 4,
       sc * (isPortrait ? 0.88 : 1.0),
       t
     );
 
-    // 3. Citra's throbbing crimson anger vein ("💢") anchored cleanly beside Citra's plaid cuff/hand (below Lulu's sleeve!)
+    // 3. Citra's throbbing crimson anger vein ("💢") right beside her fresh annoyed hand/cuff
     drawCitraAngerEmote(
       hctx,
-      citraAnchorX + citraW * (isPortrait ? 0.62 : 0.62) - mouse.sx * 7,
-      citraAnchorY + citraH * (isPortrait ? 0.57 : 0.57) - mouse.sy * 4,
+      citraLeft + citraW * (isPortrait ? 0.56 : 0.585) - mouse.sx * 7,
+      citraTop + citraH * (isPortrait ? 0.72 : 0.66) - mouse.sy * 4,
       sc * (isPortrait ? 0.90 : 1.02),
       t
     );
