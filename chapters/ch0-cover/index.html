@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=23" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
@@ -145,7 +145,7 @@
 
     </div>
 
-    <!-- Recruiter Quick View Modal (Fast-Track CV Summary + Instant PDF & Links) -->
+    <!-- Recruiter Quick View Modal (Gilded Black-and-Ivory Editorial Dossier) -->
     <div
       class="quick-cv-modal"
       id="quickCvModal"
@@ -155,75 +155,132 @@
       hidden
     >
       <div class="quick-cv-card" id="quickCvCard">
-        <header class="qcv-header">
-          <div class="qcv-header-top">
-            <div class="qcv-identity">
-              <div class="qcv-eyebrow">RECRUITER QUICK VIEW · CURRICULUM VITAE</div>
-              <h2 class="qcv-name" id="quickCvTitle">Mochamad Rizkyka Zainal Rafi’i</h2>
-              <p class="qcv-role">
-                AI &amp; Systems Engineering · Computer Science Student — Telkom University
-              </p>
-              <div class="qcv-meta">
-                <span>Bandung, Indonesia</span>
-                <span class="qcv-sep" aria-hidden="true">·</span>
-                <span>mochamadrizkyka@gmail.com</span>
-                <span class="qcv-sep" aria-hidden="true">·</span>
-                <span>081324930778</span>
-              </div>
-            </div>
-            <button
-              class="qcv-close-btn"
-              id="quickCvCloseBtn"
-              type="button"
-              aria-label="Close Quick CV (Esc)"
-              title="Close (Esc)"
-            >×</button>
-          </div>
+        <!-- Corner Editorial Filigree Accents -->
+        <span class="qcv-corner qcv-c-tl" aria-hidden="true"></span>
+        <span class="qcv-corner qcv-c-tr" aria-hidden="true"></span>
+        <span class="qcv-corner qcv-c-bl" aria-hidden="true"></span>
+        <span class="qcv-corner qcv-c-br" aria-hidden="true"></span>
 
-          <div class="qcv-actions">
-            <a
-              class="qcv-btn qcv-btn-primary"
-              id="quickCvDownloadLink"
-              href="../ch1-detective/assets/CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
-              download="CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
-            >
-              DOWNLOAD CV (PDF) ↓
-            </a>
-            <button class="qcv-btn qcv-btn-outline" id="quickCvCopyEmailBtn" type="button">
-              COPY EMAIL
-            </button>
-            <a
-              class="qcv-btn qcv-btn-outline"
-              href="https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LINKEDIN ↗
-            </a>
-            <a
-              class="qcv-btn qcv-btn-outline"
-              href="https://github.com/Japiahh"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GITHUB ↗
-            </a>
+        <!-- Obsidian Gilded Masthead (echoes Cover Page 1's jet-black banner) -->
+        <header class="qcv-header">
+          <div class="qcv-header-halftone" aria-hidden="true"></div>
+          <div class="qcv-header-inner">
+            <div class="qcv-header-top">
+              <div class="qcv-identity">
+                <div class="qcv-eyebrow-row">
+                  <img
+                    class="qcv-crest-mini"
+                    src="../../shared/assets/vita_logo_lulu.png?v=1"
+                    alt=""
+                    draggable="false"
+                  />
+                  <span class="qcv-eyebrow">RECRUITER QUICK VIEW · CURRICULUM VITAE</span>
+                  <span class="qcv-status-pill">
+                    <span class="qcv-status-dot" aria-hidden="true"></span>
+                    OPEN TO ROLES
+                  </span>
+                </div>
+
+                <h2 class="qcv-name" id="quickCvTitle">Mochamad Rizkyka Zainal Rafi’i</h2>
+                <p class="qcv-role">
+                  AI &amp; Systems Engineering · Computer Science Student — Telkom University
+                </p>
+
+                <div class="qcv-meta">
+                  <span class="qcv-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                    Bandung, Indonesia
+                  </span>
+                  <span class="qcv-sep" aria-hidden="true">✦</span>
+                  <span class="qcv-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+                    mochamadrizkyka@gmail.com
+                  </span>
+                  <span class="qcv-sep" aria-hidden="true">✦</span>
+                  <span class="qcv-meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L9.1 11a16 16 0 0 0 3.9 3.9l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg>
+                    081324930778
+                  </span>
+                </div>
+              </div>
+
+              <button
+                class="qcv-close-btn"
+                id="quickCvCloseBtn"
+                type="button"
+                aria-label="Close Quick CV (Esc)"
+                title="Close (Esc)"
+              >×</button>
+            </div>
+
+            <div class="qcv-actions">
+              <a
+                class="qcv-btn qcv-btn-primary"
+                id="quickCvDownloadLink"
+                href="../ch1-detective/assets/CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
+                download="CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+                DOWNLOAD CV (PDF)
+              </a>
+              <button class="qcv-btn qcv-btn-outline" id="quickCvCopyEmailBtn" type="button">
+                COPY EMAIL
+              </button>
+              <a
+                class="qcv-btn qcv-btn-outline"
+                href="https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LINKEDIN ↗
+              </a>
+              <a
+                class="qcv-btn qcv-btn-outline"
+                href="https://github.com/Japiahh"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GITHUB ↗
+              </a>
+            </div>
           </div>
         </header>
 
+        <!-- Scannable 3-Pillar Recruiter Highlights Bar -->
+        <div class="qcv-highlights" aria-label="Key Highlights">
+          <div class="qcv-hl-item">
+            <span class="qcv-hl-val">98.5% F1</span>
+            <span class="qcv-hl-lbl">Hoax Buster Indonesia</span>
+          </div>
+          <span class="qcv-hl-div" aria-hidden="true">✦</span>
+          <div class="qcv-hl-item">
+            <span class="qcv-hl-val">AI LAB ASST</span>
+            <span class="qcv-hl-lbl">Telkom University</span>
+          </div>
+          <span class="qcv-hl-div" aria-hidden="true">✦</span>
+          <div class="qcv-hl-item">
+            <span class="qcv-hl-val">S.KOM. CS</span>
+            <span class="qcv-hl-lbl">Telkom Univ · TKJ 89.93</span>
+          </div>
+        </div>
+
         <div class="qcv-body" id="quickCvBody">
           <section class="qcv-section">
-            <h3 class="qcv-section-title">SUMMARY &amp; CORE EXPERTISE</h3>
+            <h3 class="qcv-section-title">
+              <span class="qcv-sec-num">I</span>
+              <span>SUMMARY &amp; CORE EXPERTISE</span>
+              <span class="qcv-sec-rule" aria-hidden="true"></span>
+            </h3>
             <p class="qcv-summary">
               AI-focused Computer Science student with hands-on experience supporting university AI research operations
               and diagnosing end-user hardware/systems. Focused on Python, machine learning, deep learning, NLP, and
               building reliable, explainable systems from research prototypes to deployment.
             </p>
             <div class="qcv-tags">
-              <span>Machine Learning</span>
-              <span>Deep Learning</span>
-              <span>PyTorch</span>
-              <span>NLP</span>
+              <span class="is-core">Machine Learning</span>
+              <span class="is-core">Deep Learning</span>
+              <span class="is-core">PyTorch</span>
+              <span class="is-core">NLP</span>
               <span>Python</span>
               <span>Data Analysis</span>
               <span>Streamlit</span>
@@ -232,9 +289,14 @@
           </section>
 
           <section class="qcv-section">
-            <h3 class="qcv-section-title">EXPERIENCE &amp; INVOLVEMENT</h3>
-            <div class="qcv-list">
+            <h3 class="qcv-section-title">
+              <span class="qcv-sec-num">II</span>
+              <span>EXPERIENCE &amp; INVOLVEMENT</span>
+              <span class="qcv-sec-rule" aria-hidden="true"></span>
+            </h3>
+            <div class="qcv-timeline">
               <article class="qcv-item">
+                <span class="qcv-tl-node" aria-hidden="true"></span>
                 <div class="qcv-item-head">
                   <strong>Assistant Laboratory</strong>
                   <span class="qcv-date">May 2026 · Bandung</span>
@@ -247,6 +309,7 @@
               </article>
 
               <article class="qcv-item">
+                <span class="qcv-tl-node" aria-hidden="true"></span>
                 <div class="qcv-item-head">
                   <strong>Study Group Member</strong>
                   <span class="qcv-date">Oct 2025 – Mar 2026 · Bandung</span>
@@ -258,6 +321,7 @@
               </article>
 
               <article class="qcv-item">
+                <span class="qcv-tl-node" aria-hidden="true"></span>
                 <div class="qcv-item-head">
                   <strong>Computer Technician</strong>
                   <span class="qcv-date">Jul 2024 – Oct 2024 · Bandung</span>
@@ -270,9 +334,10 @@
               </article>
 
               <article class="qcv-item">
+                <span class="qcv-tl-node" aria-hidden="true"></span>
                 <div class="qcv-item-head">
                   <strong>Core Team &amp; Student Organizations</strong>
-                  <span class="qcv-date">2025 – Present · Telkom University</span>
+                  <span class="qcv-date">2025 – Present · Telkom Univ</span>
                 </div>
                 <div class="qcv-org">GDGoC Telkom University (ML Mentor &amp; Curriculum) · BPM HIMA IF / HIMA IF</div>
                 <p class="qcv-desc">
@@ -283,7 +348,11 @@
           </section>
 
           <section class="qcv-section">
-            <h3 class="qcv-section-title">SELECTED PROJECTS</h3>
+            <h3 class="qcv-section-title">
+              <span class="qcv-sec-num">III</span>
+              <span>SELECTED PROJECTS</span>
+              <span class="qcv-sec-rule" aria-hidden="true"></span>
+            </h3>
             <div class="qcv-projects-grid">
               <a
                 class="qcv-project-card"
@@ -291,13 +360,17 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <div class="qcv-proj-bar">
+                  <span class="qcv-proj-idx">01 · NLP / EXPLAINABLE AI</span>
+                  <span class="qcv-proj-badge">98.5% F1</span>
+                </div>
                 <div class="qcv-proj-top">
                   <strong>Hoax Buster Indonesia</strong>
                   <span class="qcv-proj-ext">GitHub ↗</span>
                 </div>
                 <p class="qcv-proj-desc">
-                  Indonesian news &amp; PDF hoax classifier trained on 23,944 samples (<strong>98.5% F1 &amp; accuracy</strong>)
-                  with Streamlit UI and Gemini 2.0 Flash Lite explainability.
+                  Indonesian news &amp; PDF hoax classifier trained on 23,944 samples with Streamlit UI and
+                  Gemini 2.0 Flash Lite explainability.
                 </p>
                 <span class="qcv-proj-stack">Python · NLP · Streamlit · Gemini 2.0 Flash Lite</span>
               </a>
@@ -308,12 +381,16 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <div class="qcv-proj-bar">
+                  <span class="qcv-proj-idx">02 · RESEARCH PROTOTYPE</span>
+                  <span class="qcv-proj-badge">PyTorch</span>
+                </div>
                 <div class="qcv-proj-top">
                   <strong>Gita: Self-Models</strong>
                   <span class="qcv-proj-ext">GitHub ↗</span>
                 </div>
                 <p class="qcv-proj-desc">
-                  PyTorch cognitive architecture prototype exploring persistent internal state, meta-cognition,
+                  PyTorch cognitive architecture exploring persistent internal state, meta-cognition,
                   and dynamic homeostasis inspired by the Free Energy Principle.
                 </p>
                 <span class="qcv-proj-stack">PyTorch · Deep Learning · Active Inference</span>
@@ -325,6 +402,10 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <div class="qcv-proj-bar">
+                  <span class="qcv-proj-idx">03 · LANGUAGE PIPELINE</span>
+                  <span class="qcv-proj-badge">ID NLP</span>
+                </div>
                 <div class="qcv-proj-top">
                   <strong>Pavita: Indonesian Morphological Preprocessing</strong>
                   <span class="qcv-proj-ext">GitHub ↗</span>
@@ -342,6 +423,10 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <div class="qcv-proj-bar">
+                  <span class="qcv-proj-idx">04 · INFRASTRUCTURE</span>
+                  <span class="qcv-proj-badge">Debian NAS</span>
+                </div>
                 <div class="qcv-proj-top">
                   <strong>Home Server / Debian NAS</strong>
                   <span class="qcv-proj-ext">GitHub ↗</span>
@@ -356,8 +441,12 @@
           </section>
 
           <section class="qcv-section qcv-two-col">
-            <div>
-              <h3 class="qcv-section-title">EDUCATION</h3>
+            <div class="qcv-folio-box">
+              <h3 class="qcv-section-title">
+                <span class="qcv-sec-num">IV</span>
+                <span>EDUCATION</span>
+                <span class="qcv-sec-rule" aria-hidden="true"></span>
+              </h3>
               <div class="qcv-compact-list">
                 <div class="qcv-compact-entry">
                   <strong>Telkom University</strong>
@@ -370,8 +459,12 @@
               </div>
             </div>
 
-            <div>
-              <h3 class="qcv-section-title">CERTIFICATIONS &amp; TRAINING</h3>
+            <div class="qcv-folio-box">
+              <h3 class="qcv-section-title">
+                <span class="qcv-sec-num">V</span>
+                <span>CERTIFICATIONS</span>
+                <span class="qcv-sec-rule" aria-hidden="true"></span>
+              </h3>
               <div class="qcv-compact-list">
                 <div class="qcv-compact-entry">
                   <strong>AI Engineer Professional Certificate</strong>
@@ -390,7 +483,11 @@
           </section>
 
           <section class="qcv-section">
-            <h3 class="qcv-section-title">DIRECT PROFILES</h3>
+            <h3 class="qcv-section-title">
+              <span class="qcv-sec-num">VI</span>
+              <span>DIRECT PROFILES</span>
+              <span class="qcv-sec-rule" aria-hidden="true"></span>
+            </h3>
             <div class="qcv-links-row">
               <a class="qcv-link-chip" href="mailto:mochamadrizkyka@gmail.com">Email</a>
               <a class="qcv-link-chip" href="https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -402,7 +499,10 @@
         </div>
 
         <footer class="qcv-footer">
-          <span class="qcv-footer-note">Prefer the full narrative showcase?</span>
+          <span class="qcv-footer-note">
+            <span class="qcv-foot-glyph" aria-hidden="true">✦</span>
+            Prefer the full narrative showcase?
+          </span>
           <div class="qcv-footer-actions">
             <button class="qcv-foot-btn" id="quickCvCloseFootBtn" type="button">CLOSE</button>
             <button class="qcv-foot-btn qcv-foot-story" id="quickCvStoryBtn" type="button">ENTER STORY →</button>
