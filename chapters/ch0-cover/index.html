@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@400;500&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="style.css?v=22" />
 </head>
 <body>
   <main class="cover-shell" id="coverShell">
@@ -23,6 +23,19 @@
           <div class="banner-halftone"></div>
           <div class="banner-border-ornament"></div>
         </div>
+
+        <button
+          class="quick-cv-trigger"
+          id="quickCvBtn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="quickCvModal"
+          title="Recruiter Quick View — CV &amp; Direct Links"
+        >
+          <span class="qcv-trigger-dot" aria-hidden="true"></span>
+          <span>DIRECT CV</span>
+          <span class="qcv-trigger-arrow" aria-hidden="true">↗</span>
+        </button>
 
         <canvas id="handsCanvas" aria-hidden="true"></canvas>
 
@@ -132,6 +145,272 @@
 
     </div>
 
+    <!-- Recruiter Quick View Modal (Fast-Track CV Summary + Instant PDF & Links) -->
+    <div
+      class="quick-cv-modal"
+      id="quickCvModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quickCvTitle"
+      hidden
+    >
+      <div class="quick-cv-card" id="quickCvCard">
+        <header class="qcv-header">
+          <div class="qcv-header-top">
+            <div class="qcv-identity">
+              <div class="qcv-eyebrow">RECRUITER QUICK VIEW · CURRICULUM VITAE</div>
+              <h2 class="qcv-name" id="quickCvTitle">Mochamad Rizkyka Zainal Rafi’i</h2>
+              <p class="qcv-role">
+                AI &amp; Systems Engineering · Computer Science Student — Telkom University
+              </p>
+              <div class="qcv-meta">
+                <span>Bandung, Indonesia</span>
+                <span class="qcv-sep" aria-hidden="true">·</span>
+                <span>mochamadrizkyka@gmail.com</span>
+                <span class="qcv-sep" aria-hidden="true">·</span>
+                <span>081324930778</span>
+              </div>
+            </div>
+            <button
+              class="qcv-close-btn"
+              id="quickCvCloseBtn"
+              type="button"
+              aria-label="Close Quick CV (Esc)"
+              title="Close (Esc)"
+            >×</button>
+          </div>
+
+          <div class="qcv-actions">
+            <a
+              class="qcv-btn qcv-btn-primary"
+              id="quickCvDownloadLink"
+              href="../ch1-detective/assets/CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
+              download="CV_Mochamad_Rizkyka_Zainal_Rafii.pdf"
+            >
+              DOWNLOAD CV (PDF) ↓
+            </a>
+            <button class="qcv-btn qcv-btn-outline" id="quickCvCopyEmailBtn" type="button">
+              COPY EMAIL
+            </button>
+            <a
+              class="qcv-btn qcv-btn-outline"
+              href="https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LINKEDIN ↗
+            </a>
+            <a
+              class="qcv-btn qcv-btn-outline"
+              href="https://github.com/Japiahh"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GITHUB ↗
+            </a>
+          </div>
+        </header>
+
+        <div class="qcv-body" id="quickCvBody">
+          <section class="qcv-section">
+            <h3 class="qcv-section-title">SUMMARY &amp; CORE EXPERTISE</h3>
+            <p class="qcv-summary">
+              AI-focused Computer Science student with hands-on experience supporting university AI research operations
+              and diagnosing end-user hardware/systems. Focused on Python, machine learning, deep learning, NLP, and
+              building reliable, explainable systems from research prototypes to deployment.
+            </p>
+            <div class="qcv-tags">
+              <span>Machine Learning</span>
+              <span>Deep Learning</span>
+              <span>PyTorch</span>
+              <span>NLP</span>
+              <span>Python</span>
+              <span>Data Analysis</span>
+              <span>Streamlit</span>
+              <span>Systems &amp; Linux NAS</span>
+            </div>
+          </section>
+
+          <section class="qcv-section">
+            <h3 class="qcv-section-title">EXPERIENCE &amp; INVOLVEMENT</h3>
+            <div class="qcv-list">
+              <article class="qcv-item">
+                <div class="qcv-item-head">
+                  <strong>Assistant Laboratory</strong>
+                  <span class="qcv-date">May 2026 · Bandung</span>
+                </div>
+                <div class="qcv-org">Telkom University Artificial Intelligence Laboratory</div>
+                <p class="qcv-desc">
+                  Managed laboratory equipment &amp; consumable inventory, coordinated hardware repairs/procurement,
+                  and maintained the AI Laboratory website.
+                </p>
+              </article>
+
+              <article class="qcv-item">
+                <div class="qcv-item-head">
+                  <strong>Study Group Member</strong>
+                  <span class="qcv-date">Oct 2025 – Mar 2026 · Bandung</span>
+                </div>
+                <div class="qcv-org">Telkom University Artificial Intelligence Laboratory</div>
+                <p class="qcv-desc">
+                  Built collaborative Python, ML, and AI projects with emphasis on data preprocessing and model evaluation.
+                </p>
+              </article>
+
+              <article class="qcv-item">
+                <div class="qcv-item-head">
+                  <strong>Computer Technician</strong>
+                  <span class="qcv-date">Jul 2024 – Oct 2024 · Bandung</span>
+                </div>
+                <div class="qcv-org">Jaya Plaza</div>
+                <p class="qcv-desc">
+                  Assembled and tuned custom PC systems, hardened OS installations, diagnosed desktop/laptop faults,
+                  and streamlined refurbishing workflows.
+                </p>
+              </article>
+
+              <article class="qcv-item">
+                <div class="qcv-item-head">
+                  <strong>Core Team &amp; Student Organizations</strong>
+                  <span class="qcv-date">2025 – Present · Telkom University</span>
+                </div>
+                <div class="qcv-org">GDGoC Telkom University (ML Mentor &amp; Curriculum) · BPM HIMA IF / HIMA IF</div>
+                <p class="qcv-desc">
+                  Mentored peers in machine learning curriculum and contributed to Computer Science student governance.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section class="qcv-section">
+            <h3 class="qcv-section-title">SELECTED PROJECTS</h3>
+            <div class="qcv-projects-grid">
+              <a
+                class="qcv-project-card"
+                href="https://github.com/Japiahh/HoaxBusterIndonesia"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="qcv-proj-top">
+                  <strong>Hoax Buster Indonesia</strong>
+                  <span class="qcv-proj-ext">GitHub ↗</span>
+                </div>
+                <p class="qcv-proj-desc">
+                  Indonesian news &amp; PDF hoax classifier trained on 23,944 samples (<strong>98.5% F1 &amp; accuracy</strong>)
+                  with Streamlit UI and Gemini 2.0 Flash Lite explainability.
+                </p>
+                <span class="qcv-proj-stack">Python · NLP · Streamlit · Gemini 2.0 Flash Lite</span>
+              </a>
+
+              <a
+                class="qcv-project-card"
+                href="https://github.com/Japiahh/Self-Models"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="qcv-proj-top">
+                  <strong>Gita: Self-Models</strong>
+                  <span class="qcv-proj-ext">GitHub ↗</span>
+                </div>
+                <p class="qcv-proj-desc">
+                  PyTorch cognitive architecture prototype exploring persistent internal state, meta-cognition,
+                  and dynamic homeostasis inspired by the Free Energy Principle.
+                </p>
+                <span class="qcv-proj-stack">PyTorch · Deep Learning · Active Inference</span>
+              </a>
+
+              <a
+                class="qcv-project-card"
+                href="https://github.com/Japiahh/Pavita-Indonesian-Morphological-Preprocessing"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="qcv-proj-top">
+                  <strong>Pavita: Indonesian Morphological Preprocessing</strong>
+                  <span class="qcv-proj-ext">GitHub ↗</span>
+                </div>
+                <p class="qcv-proj-desc">
+                  Modular Bahasa Indonesia NLP pipeline unifying tokenization, POS tagging, syntactic trees, and
+                  dependency graphs into structured JSON.
+                </p>
+                <span class="qcv-proj-stack">Python · Indonesian NLP · Parsing</span>
+              </a>
+
+              <a
+                class="qcv-project-card"
+                href="https://github.com/Japiahh/Home-Server-NAS-Configuration"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div class="qcv-proj-top">
+                  <strong>Home Server / Debian NAS</strong>
+                  <span class="qcv-proj-ext">GitHub ↗</span>
+                </div>
+                <p class="qcv-proj-desc">
+                  Self-hosted Debian Linux home server and network-attached storage architecture for reliable local
+                  infrastructure and services.
+                </p>
+                <span class="qcv-proj-stack">Debian Linux · Networking · Systems</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="qcv-section qcv-two-col">
+            <div>
+              <h3 class="qcv-section-title">EDUCATION</h3>
+              <div class="qcv-compact-list">
+                <div class="qcv-compact-entry">
+                  <strong>Telkom University</strong>
+                  <span>B.Sc. Computer Science (S.Kom.) · Sep 2025 – Present</span>
+                </div>
+                <div class="qcv-compact-entry">
+                  <strong>SMK Telkom Bandung</strong>
+                  <span>Computer Systems, Networking &amp; Telecom (TKJ) · Jul 2022 – May 2025 · Grade 89.93/100</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="qcv-section-title">CERTIFICATIONS &amp; TRAINING</h3>
+              <div class="qcv-compact-list">
+                <div class="qcv-compact-entry">
+                  <strong>AI Engineer Professional Certificate</strong>
+                  <span>Udemy · Jul 2025</span>
+                </div>
+                <div class="qcv-compact-entry">
+                  <strong>AI Dev with Qwen 2.5 &amp; Ollama (Local AI Apps)</strong>
+                  <span>Udemy · Jun 2025</span>
+                </div>
+                <div class="qcv-compact-entry">
+                  <strong>Junior Graphic Designer</strong>
+                  <span>BNSP National Certification</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="qcv-section">
+            <h3 class="qcv-section-title">DIRECT PROFILES</h3>
+            <div class="qcv-links-row">
+              <a class="qcv-link-chip" href="mailto:mochamadrizkyka@gmail.com">Email</a>
+              <a class="qcv-link-chip" href="https://www.linkedin.com/in/mochamad-rizkyka-zainal-rafi-i-794542343" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+              <a class="qcv-link-chip" href="https://github.com/Japiahh" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a class="qcv-link-chip" href="https://www.kaggle.com/mochamadrizkyka" target="_blank" rel="noopener noreferrer">Kaggle ↗</a>
+              <a class="qcv-link-chip" href="https://medium.com/@mochamadrizkyka" target="_blank" rel="noopener noreferrer">Medium ↗</a>
+            </div>
+          </section>
+        </div>
+
+        <footer class="qcv-footer">
+          <span class="qcv-footer-note">Prefer the full narrative showcase?</span>
+          <div class="qcv-footer-actions">
+            <button class="qcv-foot-btn" id="quickCvCloseFootBtn" type="button">CLOSE</button>
+            <button class="qcv-foot-btn qcv-foot-story" id="quickCvStoryBtn" type="button">ENTER STORY →</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
     <!-- Cinematic Blackout Narration Intro -> Silver Coin SFX -> Seamless Fade into Chapter 1! -->
     <section class="ch1-intro-stage" id="ch1IntroStage" hidden aria-live="polite" aria-label="Chapter 1 Prologue Narration">
       <div class="ch1-intro-veil" id="ch1IntroVeil" aria-hidden="true"></div>
@@ -145,6 +424,6 @@
   </main>
 
   <script src="../../shared/pause_guard.js?v=2"></script>
-  <script src="cover.js?v=17"></script>
+  <script src="cover.js?v=18"></script>
 </body>
 </html>

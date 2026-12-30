@@ -38,6 +38,14 @@ const ch1IntroEyebrow = document.getElementById("ch1IntroEyebrow");
 const ch1IntroLine = document.getElementById("ch1IntroLine");
 const ch1IntroHint = document.getElementById("ch1IntroHint");
 const ch1IntroSkip = document.getElementById("ch1IntroSkip");
+const quickCvBtn = document.getElementById("quickCvBtn");
+const quickCvModal = document.getElementById("quickCvModal");
+const quickCvCard = document.getElementById("quickCvCard");
+const quickCvBody = document.getElementById("quickCvBody");
+const quickCvCloseBtn = document.getElementById("quickCvCloseBtn");
+const quickCvCloseFootBtn = document.getElementById("quickCvCloseFootBtn");
+const quickCvStoryBtn = document.getElementById("quickCvStoryBtn");
+const quickCvCopyEmailBtn = document.getElementById("quickCvCopyEmailBtn");
 
 let currentPage = 0; // 0 = Page 1 (Cover), 1 = Page 2 (Dark Prologue VN)
 let scrollLockedUntil = 0;
@@ -47,6 +55,8 @@ let prologueReady = false;
 let stageTimers = [];
 let introAdvanceResolve = null;
 let introSkipRequested = false;
+let quickCvOpen = false;
+let quickCvCloseTimer = null;
 
 try {
   if (localStorage.getItem(SOUND_PREF_KEY) === "off") soundEnabled = false;
@@ -896,11 +906,113 @@ function startPrologueSequence() {
 }
 
 // =========================================================================
+// RECRUITER QUICK VIEW MODAL (Cover Page 1 Direct CV Overlay)
+// =========================================================================
+function openQuickCvModal() {
+  if (!quickCvModal || quickCvOpen || isEnteringCh1) return;
+  if (quickCvCloseTimer) {
+    clearTimeout(quickCvCloseTimer);
+    quickCvCloseTimer = null;
+  }
+  quickCvOpen = true;
+  playVnClickSfx();
+  quickCvModal.hidden = false;
+  if (quickCvBody) quickCvBody.scrollTop = 0;
+  void quickCvModal.offsetWidth;
+  quickCvModal.classList.add("is-open");
+  if (quickCvCloseBtn) quickCvCloseBtn.focus({ preventScroll: true });
+}
+
+function closeQuickCvModal(silent = false) {
+  if (!quickCvModal || !quickCvOpen) return;
+  quickCvOpen = false;
+  if (!silent) playVnClickSfx();
+  quickCvModal.classList.remove("is-open");
+  quickCvCloseTimer = setTimeout(() => {
+    quickCvCloseTimer = null;
+    if (!quickCvOpen && quickCvModal) quickCvModal.hidden = true;
+  }, 270);
+}
+
+if (quickCvBtn) {
+  quickCvBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openQuickCvModal();
+  });
+}
+
+if (quickCvCloseBtn) {
+  quickCvCloseBtn.addEventListener("click", () => closeQuickCvModal());
+}
+
+if (quickCvCloseFootBtn) {
+  quickCvCloseFootBtn.addEventListener("click", () => closeQuickCvModal());
+}
+
+if (quickCvStoryBtn) {
+  quickCvStoryBtn.addEventListener("click", () => {
+    closeQuickCvModal(true);
+    playVnClickSfx();
+    goToPage(1);
+  });
+}
+
+if (quickCvModal) {
+  quickCvModal.addEventListener("click", (e) => {
+    if (e.target === quickCvModal) closeQuickCvModal();
+  });
+}
+
+if (quickCvCopyEmailBtn) {
+  let copyResetTimer = null;
+  quickCvCopyEmailBtn.addEventListener("click", () => {
+    const email = "mochamadrizkyka@gmail.com";
+    playVnClickSfx();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).catch(() => {});
+    } else {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = email;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+    }
+    quickCvCopyEmailBtn.textContent = "COPIED ✓";
+    quickCvCopyEmailBtn.classList.add("is-copied");
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      quickCvCopyEmailBtn.textContent = "COPY EMAIL";
+      quickCvCopyEmailBtn.classList.remove("is-copied");
+    }, 2200);
+  });
+}
+
+// Capture-phase Escape closes Quick CV without triggering parent Vita navbar toggle
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (!quickCvOpen) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeQuickCvModal();
+    }
+  },
+  true
+);
+
+// =========================================================================
 // FIXED 1-STEP CROSSFADE TRANSITION (Page 1 <-> Page 2)
 // =========================================================================
 function goToPage(pageIdx) {
   const next = pageIdx === 1 ? 1 : 0;
   if (next === currentPage || isEnteringCh1) return;
+  if (quickCvOpen) closeQuickCvModal(true);
   currentPage = next;
   scrollLockedUntil = performance.now() + 920;
 
@@ -939,6 +1051,7 @@ if (backCoverBtn) {
 window.addEventListener(
   "wheel",
   (e) => {
+    if (quickCvOpen) return;
     e.preventDefault();
     const now = performance.now();
     if (now < scrollLockedUntil) return;
@@ -950,9 +1063,11 @@ window.addEventListener(
 // One-way touch swipe: only Page 1 -> Page 2
 let touchStartY = 0;
 window.addEventListener("touchstart", (e) => {
+  if (quickCvOpen) return;
   if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
 }, { passive: true });
 window.addEventListener("touchend", (e) => {
+  if (quickCvOpen) return;
   if (e.changedTouches.length !== 1) return;
   const dy = touchStartY - e.changedTouches[0].clientY;
   if (dy > 40 && currentPage === 0) goToPage(1);
@@ -987,7 +1102,9 @@ window.addEventListener("message", (e) => {
     }
   } else if (e.data.type === "PORTFOLIO_DEV_ACTION") {
     if (e.data.action === "ch0_cover") {
-      if (isEnteringCh1) {
+      if (quickCvOpen) return;
+
+  if (isEnteringCh1) {
         window.location.reload();
       } else {
         goToPage(0);
@@ -1027,6 +1144,8 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
+
+  if (quickCvOpen) return;
 
   if (isEnteringCh1) {
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
